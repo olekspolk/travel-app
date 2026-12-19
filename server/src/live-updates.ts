@@ -4,8 +4,8 @@ import type { Duplex } from 'node:stream';
 import {
   Inject,
   Injectable,
+  type BeforeApplicationShutdown,
   type OnApplicationBootstrap,
-  type OnApplicationShutdown,
 } from '@nestjs/common';
 import { HttpAdapterHost } from '@nestjs/core';
 
@@ -15,7 +15,7 @@ import { createSocketHub } from './socket/socket-hub';
 
 /** Puts the socket hub on Nest's HTTP server: upgrades to `/socket` go to it. */
 @Injectable()
-export class LiveUpdates implements OnApplicationBootstrap, OnApplicationShutdown {
+export class LiveUpdates implements OnApplicationBootstrap, BeforeApplicationShutdown {
   private readonly hub;
 
   constructor(
@@ -35,7 +35,8 @@ export class LiveUpdates implements OnApplicationBootstrap, OnApplicationShutdow
     });
   }
 
-  onApplicationShutdown() {
+  /** Ends the socket connections first: the HTTP server can't close while they are open. */
+  beforeApplicationShutdown() {
     this.hub.close();
   }
 }
