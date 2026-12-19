@@ -1,7 +1,14 @@
 // The REST API as clients see it, from docs/specs/mock-api.md: status codes, validation and
 // bodies that match the contract, over HTTP on a random port.
 
-import { AirportSchema, ApiErrorSchema, OfferSchema, SearchSchema } from '@contrail/contract';
+import {
+  AirportSchema,
+  ApiErrorSchema,
+  HoldSchema,
+  OfferSchema,
+  SavedFlightSchema,
+  SearchSchema,
+} from '@contrail/contract';
 import type { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { z } from 'zod';
@@ -117,6 +124,16 @@ describe('offers', () => {
     });
   });
 
+  test('answers 400 for a path with a broken percent-encoding', async () => {
+    const response = await get('/api/offers/%FF?currency=CAD');
+
+    expect(response.status).toBe(400);
+    expect(await bodyOf(response, ApiErrorSchema)).toEqual({
+      error: 'invalid-request',
+      field: 'path',
+    });
+  });
+
   test('answers 404 for an unknown offer', async () => {
     const response = await get('/api/offers/nothing?currency=CAD');
 
@@ -126,18 +143,194 @@ describe('offers', () => {
 });
 
 describe('holds', () => {
-  test.todo('answers 201 with a new hold and 200 with the same hold for a repeat');
-  test.todo('answers 400 for a hold without an idempotency key');
-  test.todo('answers 422 when an idempotency key is reused for another request');
-  test.todo('answers 409 with the current price when the price changed');
-  test.todo('answers 409 when the offer is sold out');
-  test.todo('answers 204 when releasing a hold');
-  test.todo('answers 404 for an unknown hold');
+  const offerId = 'YYZ-YVR.2027-01-15.AC115.1.economy';
+  const standard = {
+    offerId,
+    fareId: 'standard',
+    expectedPrice: { amount: 45500, currency: 'CAD' },
+  };
+
+  const placeHold = (body: unknown, key?: string) =>
+    fetch(`${base}/api/holds`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        ...(key === undefined ? {} : { 'Idempotency-Key': key }),
+      },
+      body: typeof body === 'string' ? body : JSON.stringify(body),
+    });
+
+  const releaseHold = (holdId: string) =>
+    fetch(`${base}/api/holds/${holdId}`, { method: 'DELETE' });
+
+  async function seatsLeft() {
+    return (await bodyOf(await get(`/api/offers/${offerId}?currency=CAD`), OfferSchema)).seatsLeft;
+  }
+
+  test('answers 201 with a new hold and 200 with the same hold for a repeat', async () => {
+    const created = await placeHold(standard, 'k1');
+    const repeated = await placeHold(standard, 'k1');
+
+    expect(created.status).toBe(201);
+    const hold = await bodyOf(created, HoldSchema);
+    expect(hold).toMatchObject({
+      offerId,
+      fareId: 'standard',
+      price: { amount: 45500, currency: 'CAD' },
+      status: 'active',
+      expiresAt: '2026-12-20T14:32:00.000Z',
+    });
+    expect(repeated.status).toBe(200);
+    expect((await bodyOf(repeated, HoldSchema)).id).toBe(hold.id);
+    expect(await seatsLeft()).toBe(3);
+  });
+
+  test('answers the hold by its id', async () => {
+    const hold = await bodyOf(await placeHold(standard, 'k1'), HoldSchema);
+
+    const response = await get(`/api/holds/${hold.id}`);
+
+    expect(response.status).toBe(200);
+    expect(await bodyOf(response, HoldSchema)).toMatchObject({ id: hold.id, status: 'active' });
+  });
+
+  test('answers 400 for a hold without an idempotency key', async () => {
+    const response = await placeHold(standard);
+
+    expect(response.status).toBe(400);
+    expect(await bodyOf(response, ApiErrorSchema)).toEqual({
+      error: 'invalid-request',
+      field: 'Idempotency-Key',
+    });
+  });
+
+  test('answers 400 naming the field of a malformed hold', async () => {
+    const response = await placeHold({ ...standard, fareId: 'first' }, 'k1');
+
+    expect(response.status).toBe(400);
+    expect(await bodyOf(response, ApiErrorSchema)).toEqual({
+      error: 'invalid-request',
+      field: 'fareId',
+    });
+  });
+
+  test('answers 400 for a hold whose body is not JSON', async () => {
+    const response = await placeHold('hold, please', 'k1');
+
+    expect(response.status).toBe(400);
+    expect(await bodyOf(response, ApiErrorSchema)).toEqual({
+      error: 'invalid-request',
+      field: 'body',
+    });
+  });
+
+  test('answers 422 when an idempotency key is reused for another request', async () => {
+    await placeHold(standard, 'k1');
+
+    const flex = { ...standard, fareId: 'flex', expectedPrice: { amount: 58900, currency: 'CAD' } };
+    const response = await placeHold(flex, 'k1');
+
+    expect(response.status).toBe(422);
+    expect(await bodyOf(response, ApiErrorSchema)).toEqual({ error: 'idempotency-key-reused' });
+  });
+
+  test('answers 409 with the current price when the price changed', async () => {
+    const response = await placeHold(
+      { ...standard, expectedPrice: { amount: 44900, currency: 'CAD' } },
+      'k2',
+    );
+
+    expect(response.status).toBe(409);
+    expect(await bodyOf(response, ApiErrorSchema)).toEqual({
+      error: 'price-changed',
+      price: { amount: 45500, currency: 'CAD' },
+    });
+  });
+
+  test('answers 409 when the offer is sold out', async () => {
+    // AC 115 has 4 seats left; nine adults don't fit.
+    const nineAdults = {
+      offerId: 'YYZ-YVR.2027-01-15.AC115.9.economy',
+      fareId: 'standard',
+      expectedPrice: { amount: 409500, currency: 'CAD' },
+    };
+
+    const response = await placeHold(nineAdults, 'k3');
+
+    expect(response.status).toBe(409);
+    expect(await bodyOf(response, ApiErrorSchema)).toEqual({ error: 'sold-out' });
+  });
+
+  test('answers 404 when holding an unknown offer', async () => {
+    const response = await placeHold({ ...standard, offerId: 'nothing' }, 'k4');
+
+    expect(response.status).toBe(404);
+    expect(await bodyOf(response, ApiErrorSchema)).toEqual({ error: 'not-found' });
+  });
+
+  test('answers 204 when releasing a hold, also once it is no longer active', async () => {
+    const hold = await bodyOf(await placeHold(standard, 'k1'), HoldSchema);
+
+    expect((await releaseHold(hold.id)).status).toBe(204);
+    expect((await releaseHold(hold.id)).status).toBe(204);
+    expect(await seatsLeft()).toBe(4);
+  });
+
+  test('answers 404 for an unknown hold', async () => {
+    const found = await get('/api/holds/nothing');
+    const released = await releaseHold('nothing');
+
+    expect([found.status, released.status]).toEqual([404, 404]);
+    expect(await bodyOf(found, ApiErrorSchema)).toEqual({ error: 'not-found' });
+  });
 });
 
 describe('saved flights', () => {
-  test.todo('answers 204 when saving or removing a saved flight');
-  test.todo('answers 404 when saving an unknown offer');
+  const offerId = 'YYZ-YVR.2027-01-15.AC115.1.economy';
+  const save = (id = offerId) => fetch(`${base}/api/saved/${id}`, { method: 'PUT' });
+  const unsave = (id = offerId) => fetch(`${base}/api/saved/${id}`, { method: 'DELETE' });
+
+  async function savedIds() {
+    const response = await get('/api/saved?currency=USD');
+    expect(response.status).toBe(200);
+    return (await bodyOf(response, z.array(SavedFlightSchema))).map((saved) => saved.offer.id);
+  }
+
+  test('answers 204 when saving or removing a saved flight', async () => {
+    const saved = await save();
+    const listed = await savedIds();
+    const removed = await unsave();
+
+    expect([saved.status, removed.status]).toEqual([204, 204]);
+    expect(listed).toEqual([offerId]);
+    expect(await savedIds()).toEqual([]);
+  });
+
+  test('answers saved flights in the currency asked for', async () => {
+    await save();
+
+    const response = await get('/api/saved?currency=USD');
+
+    const [saved] = await bodyOf(response, z.array(SavedFlightSchema));
+    expect(saved?.savedPrice).toEqual({ amount: 28397, currency: 'USD' });
+  });
+
+  test('answers 400 for saved flights without a currency', async () => {
+    const response = await get('/api/saved');
+
+    expect(response.status).toBe(400);
+    expect(await bodyOf(response, ApiErrorSchema)).toEqual({
+      error: 'invalid-request',
+      field: 'currency',
+    });
+  });
+
+  test('answers 404 when saving an unknown offer', async () => {
+    const response = await save('nothing');
+
+    expect(response.status).toBe(404);
+    expect(await bodyOf(response, ApiErrorSchema)).toEqual({ error: 'not-found' });
+  });
 });
 
 describe('failure on demand', () => {

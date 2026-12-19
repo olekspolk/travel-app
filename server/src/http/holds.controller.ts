@@ -1,0 +1,55 @@
+import { HoldRequestSchema } from '@contrail/contract';
+import { Body, Controller, Delete, Get, Headers, Inject, Param, Post, Res } from '@nestjs/common';
+import type { Response } from 'express';
+
+import type { HoldResult } from '../market/holds';
+import type { Market } from '../market/market';
+import { empty, failed, fieldOf, invalid, notFound } from './replies';
+import { MARKET } from './tokens';
+
+function replyTo(response: Response, result: HoldResult) {
+  switch (result.kind) {
+    case 'created':
+      response.status(201);
+      return result.hold;
+    case 'repeated':
+      response.status(200);
+      return result.hold;
+    case 'not-found':
+      return notFound(response);
+    case 'key-reused':
+      return failed(response, 422, { error: 'idempotency-key-reused' });
+    case 'sold-out':
+      return failed(response, 409, { error: 'sold-out' });
+    case 'price-changed':
+      return failed(response, 409, { error: 'price-changed', price: result.price });
+  }
+}
+
+@Controller('api/holds')
+export class HoldsController {
+  constructor(@Inject(MARKET) private readonly market: Market) {}
+
+  @Post()
+  place(
+    @Headers('idempotency-key') key: unknown,
+    @Body() body: unknown,
+    @Res({ passthrough: true }) response: Response,
+  ) {
+    if (typeof key !== 'string' || key === '') return invalid(response, 'Idempotency-Key');
+    const hold = HoldRequestSchema.safeParse(body);
+    if (!hold.success) return invalid(response, fieldOf(hold.error.issues, 'body'));
+    return replyTo(response, this.market.placeHold({ ...hold.data, key }));
+  }
+
+  @Get(':holdId')
+  find(@Param('holdId') holdId: string, @Res({ passthrough: true }) response: Response) {
+    return this.market.hold(holdId) ?? notFound(response);
+  }
+
+  @Delete(':holdId')
+  release(@Param('holdId') holdId: string, @Res({ passthrough: true }) response: Response) {
+    if (this.market.releaseHold(holdId) === 'not-found') return notFound(response);
+    return empty(response);
+  }
+}
