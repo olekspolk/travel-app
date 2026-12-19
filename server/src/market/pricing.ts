@@ -1,4 +1,11 @@
-import type { Cabin, Currency, Fare, FareId, Price } from '@contrail/contract';
+import {
+  FareIdSchema,
+  type Cabin,
+  type Currency,
+  type Fare,
+  type FareId,
+  type Price,
+} from '@contrail/contract';
 
 /** What Standard and Flex cost on top of Basic, per adult, in CAD cents. */
 const FARE_EXTRA: Record<FareId, number> = { basic: 0, standard: 6600, flex: 20000 };
@@ -13,11 +20,17 @@ export function inCurrency(cad: number, currency: Currency): Price {
   return { amount, currency };
 }
 
-/** Basic, Standard and Flex for all adults, from the Basic economy price of one adult in CAD cents. */
-export function faresOf(economyPrice: number, request: { cabin: Cabin; adults: number }): Fare[] {
+/**
+ * Basic, Standard and Flex for all adults in the request's currency, from the Basic economy
+ * price of one adult in CAD cents.
+ */
+export function faresOf(
+  economyPrice: number,
+  request: { cabin: Cabin; adults: number; currency: Currency },
+): Fare[] {
   const basic = Math.round((economyPrice * CABIN_TENTHS[request.cabin]) / 1000) * 100;
-  return (['basic', 'standard', 'flex'] as const).map((id) => ({
+  return FareIdSchema.options.map((id) => ({
     id,
-    price: { amount: (basic + FARE_EXTRA[id]) * request.adults, currency: 'CAD' },
+    price: inCurrency((basic + FARE_EXTRA[id]) * request.adults, request.currency),
   }));
 }

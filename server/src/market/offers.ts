@@ -7,7 +7,7 @@ import {
 } from '@contrail/contract';
 
 import { airportByCode } from './airports';
-import { faresOf, inCurrency } from './pricing';
+import { faresOf } from './pricing';
 import type { ScheduledFlight } from './schedules';
 import { instantOf, localIso } from './zoned-time';
 
@@ -42,13 +42,11 @@ function segmentsOf(flight: ScheduledFlight, query: SearchQuery): Segment[] {
 
 export function offerOf(flight: ScheduledFlight, state: FlightState, query: SearchQuery): Offer {
   const segments = segmentsOf(flight, query);
-  const fares = faresOf(state.economyPrice, query).map((fare) => ({
-    ...fare,
-    price: inCurrency(fare.price.amount, query.currency),
-  }));
+  const fares = faresOf(state.economyPrice, query);
+  const [basic] = fares;
   const first = segments[0];
   const last = segments.at(-1);
-  if (!first || !last) throw new Error('A scheduled flight has at least one leg.');
+  if (!first || !last || !basic) throw new Error('An offer has at least one leg and one fare.');
   return {
     id: offerIdOf(flight, query),
     airline: flight.airline,
@@ -56,7 +54,7 @@ export function offerOf(flight: ScheduledFlight, state: FlightState, query: Sear
     stops: segments.length - 1,
     durationMinutes: (Date.parse(last.arrival.at) - Date.parse(first.departure.at)) / 60_000,
     fares,
-    price: fares[0]?.price ?? inCurrency(0, query.currency),
+    price: basic.price,
     seatsLeft: state.seatsLeft,
     status: state.seatsLeft === 0 ? 'sold-out' : 'available',
     version: state.version,

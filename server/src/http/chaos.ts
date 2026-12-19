@@ -1,3 +1,5 @@
+import { setTimeout as delay } from 'node:timers/promises';
+
 import type { ApiError } from '@contrail/contract';
 import {
   Inject,
@@ -26,18 +28,13 @@ const ChaosSchema = z
 /** The chaos the environment asks for; none when it asks for none. */
 export const chaosOf = (env: NodeJS.ProcessEnv) => ChaosSchema.parse(env);
 
-const delay = (milliseconds: number) =>
-  new Promise((resolve) => {
-    setTimeout(resolve, milliseconds);
-  });
-
 /** Delays every answer, and fails its share of requests before they reach the market. */
 @Injectable()
 export class ChaosInterceptor implements NestInterceptor {
   constructor(@Inject(CHAOS) private readonly chaos: Chaos) {}
 
   async intercept(context: ExecutionContext, next: CallHandler) {
-    await delay(this.chaos.latencyMs);
+    if (this.chaos.latencyMs > 0) await delay(this.chaos.latencyMs);
     if (Math.random() < this.chaos.errorRate) {
       const error: ApiError = { error: 'unavailable' };
       context.switchToHttp().getResponse<Response>().status(503);

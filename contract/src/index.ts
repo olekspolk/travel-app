@@ -1,5 +1,6 @@
 export { AirportSchema, type Airport } from './airport';
 export {
+  AirportCodeSchema,
   CabinSchema,
   CurrencySchema,
   FareIdSchema,
@@ -23,6 +24,7 @@ export { HoldRequestSchema, HoldSchema, type Hold, type HoldRequest } from './ho
 export { SavedFlightSchema, type SavedFlight } from './saved';
 export { ApiErrorSchema, type ApiError } from './error';
 export {
+  channelOf,
   SocketMessageSchema,
   SocketRequestSchema,
   type SocketMessage,

@@ -44,17 +44,15 @@ function serve(market: Market, client: WebSocket) {
   });
   client.on('close', () => {
     for (const stop of subscriptions.values()) stop();
-    subscriptions.clear();
   });
 }
 
 export function createSocketHub(market: Market): SocketHub {
   const server = new WebSocketServer({ noServer: true });
-  server.on('connection', (client) => serve(market, client));
 
   return {
     upgrade(request, socket, head) {
-      server.handleUpgrade(request, socket, head, (client) => server.emit('connection', client));
+      server.handleUpgrade(request, socket, head, (client) => serve(market, client));
     },
     close() {
       for (const client of server.clients) client.terminate();

@@ -1,16 +1,26 @@
 import { HoldRequestSchema } from '@contrail/contract';
-import { Body, Controller, Delete, Get, Headers, Inject, Param, Post, Res } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Headers,
+  HttpCode,
+  Inject,
+  Param,
+  Post,
+  Res,
+} from '@nestjs/common';
 import type { Response } from 'express';
 
 import type { HoldResult } from '../market/holds';
 import type { Market } from '../market/market';
-import { empty, failed, fieldOf, invalid, notFound } from './replies';
+import { failed, fieldOf, invalid, notFound } from './replies';
 import { MARKET } from './tokens';
 
 function replyTo(response: Response, result: HoldResult) {
   switch (result.kind) {
     case 'created':
-      response.status(201);
       return result.hold;
     case 'repeated':
       response.status(200);
@@ -48,8 +58,9 @@ export class HoldsController {
   }
 
   @Delete(':holdId')
+  @HttpCode(204)
   release(@Param('holdId') holdId: string, @Res({ passthrough: true }) response: Response) {
     if (this.market.releaseHold(holdId) === 'not-found') return notFound(response);
-    return empty(response);
+    return undefined;
   }
 }

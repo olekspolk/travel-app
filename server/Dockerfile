@@ -10,6 +10,5 @@ RUN npm ci -w @contrail/server -w @contrail/contract
 COPY contract contract
 COPY server server
 
-ENV PORT=3000
 EXPOSE 3000
 CMD ["npm", "start", "-w", "@contrail/server"]

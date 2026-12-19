@@ -5,7 +5,7 @@ import { createMarket, type Market } from '../market/market';
 import { AirportsController } from './airports.controller';
 import { CHAOS, ChaosInterceptor, chaosOf } from './chaos';
 import { HoldsController } from './holds.controller';
-import { MalformedRequestFilter } from './malformed-request.filter';
+import { UnservedRequestFilter } from './unserved-request.filter';
 import { OffersController } from './offers.controller';
 import { SavedController } from './saved.controller';
 import { MARKET } from './tokens';
@@ -15,7 +15,7 @@ import { MARKET } from './tokens';
   controllers: [AirportsController, OffersController, HoldsController, SavedController],
   providers: [
     { provide: MARKET, useFactory: createMarket },
-    { provide: APP_FILTER, useClass: MalformedRequestFilter },
+    { provide: APP_FILTER, useClass: UnservedRequestFilter },
     { provide: CHAOS, useFactory: () => chaosOf(process.env) },
     { provide: APP_INTERCEPTOR, useClass: ChaosInterceptor },
   ],

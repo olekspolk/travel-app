@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 
-import type { Fare, Hold, HoldRequest, Price } from '@contrail/contract';
+import { channelOf, type Fare, type Hold, type HoldRequest, type Price } from '@contrail/contract';
 
 import type { FlightBook } from './flight-book';
 import { searchOfOfferId } from './offers';
@@ -74,7 +74,7 @@ export function createHolds(flights: FlightBook, send: (channel: string, data: u
     const ended = { ...hold, status };
     holds.set(hold.id, ended);
     flights.takeSeats(hold.offerId, -1);
-    send(`hold:${hold.id}`, sent(ended));
+    send(channelOf.hold(hold.id), sent(ended));
   }
 
   return {

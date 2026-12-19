@@ -15,6 +15,7 @@ import { z } from 'zod';
 
 import { ApiModule } from './api.module';
 import { CHAOS, type Chaos } from './chaos';
+import { fakeDateOnly } from '../test/fake-date';
 
 // Today is 2026-12-20 at every airport in these tests (9:12 in Toronto). Only Date is fake:
 // the server needs real time.
@@ -34,21 +35,7 @@ async function start(chaos: Chaos) {
 }
 
 beforeEach(async () => {
-  jest.useFakeTimers({
-    now: NOW,
-    doNotFake: [
-      'hrtime',
-      'nextTick',
-      'performance',
-      'queueMicrotask',
-      'setImmediate',
-      'clearImmediate',
-      'setInterval',
-      'clearInterval',
-      'setTimeout',
-      'clearTimeout',
-    ],
-  });
+  fakeDateOnly(NOW);
   await start({ latencyMs: 0, errorRate: 0 });
 });
 afterEach(async () => {
@@ -62,6 +49,13 @@ const torontoToVancouver = '/api/offers?from=YYZ&to=YVR&date=2027-01-15&adults=1
 async function bodyOf<T>(response: Response, schema: z.ZodType<T>) {
   return schema.parse(await response.json());
 }
+
+test('answers 404 with the contract body for a path the API does not serve', async () => {
+  const response = await get('/api/flights');
+
+  expect(response.status).toBe(404);
+  expect(await bodyOf(response, ApiErrorSchema)).toEqual({ error: 'not-found' });
+});
 
 describe('airports', () => {
   test('answers the airports that match the query', async () => {

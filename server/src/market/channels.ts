@@ -13,6 +13,10 @@ export function createChannels() {
         if (set.size === 0) listeners.delete(channel);
       };
     },
+    /** Whether anyone listens: data nobody receives needn't be built. */
+    has(channel: string): boolean {
+      return listeners.has(channel);
+    },
     send(channel: string, data: unknown): void {
       for (const listener of listeners.get(channel) ?? []) listener(data);
     },

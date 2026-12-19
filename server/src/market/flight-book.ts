@@ -1,4 +1,10 @@
-import type { Currency, Offer, SearchQuery } from '@contrail/contract';
+import {
+  channelOf,
+  CurrencySchema,
+  type Currency,
+  type Offer,
+  type SearchQuery,
+} from '@contrail/contract';
 
 import { offerIdOf, offerOf, searchOfOfferId, type FlightState } from './offers';
 import { scheduleOf, type ScheduledFlight } from './schedules';
@@ -12,20 +18,22 @@ type Watch = {
   offers: Map<string, SearchQuery>;
 };
 
-type Send = (channel: string, data: unknown) => void;
+/** Where the flight book sends changes: only to channels someone listens to. */
+type Channels = { has(channel: string): boolean; send(channel: string, data: unknown): void };
 
 /** One flight on one date, whatever the adults, cabin and currency. */
 const flightKeyOf = (flight: ScheduledFlight, query: SearchQuery) =>
   offerIdOf(flight, { ...query, adults: 1, cabin: 'economy' });
 
 /** Sends a flight's new state on every search and offer channel it was seen in. */
-function announce(send: Send, { flight, searches, offers }: Watch, state: FlightState) {
-  for (const [searchId, query] of searches) {
-    send(`search:${searchId}`, offerOf(flight, state, query));
-  }
+function announce(channels: Channels, { flight, searches, offers }: Watch, state: FlightState) {
+  const sendOffer = (channel: string, query: SearchQuery) => {
+    if (channels.has(channel)) channels.send(channel, offerOf(flight, state, query));
+  };
+  for (const [searchId, query] of searches) sendOffer(channelOf.search(searchId), query);
   for (const [offerId, query] of offers) {
-    for (const currency of ['CAD', 'USD'] as const) {
-      send(`offer:${offerId}:${currency}`, offerOf(flight, state, { ...query, currency }));
+    for (const currency of CurrencySchema.options) {
+      sendOffer(channelOf.offer(offerId, currency), { ...query, currency });
     }
   }
 }
@@ -57,7 +65,7 @@ function withSeatsTaken(state: FlightState, seats: number): FlightState {
 export type FlightBook = ReturnType<typeof createFlightBook>;
 
 /** The state of every flight seen so far, and who watches it. */
-export function createFlightBook(send: Send) {
+export function createFlightBook(channels: Channels) {
   const states = new Map<string, FlightState>();
   const watched = new Map<string, Watch>();
 
@@ -74,14 +82,14 @@ export function createFlightBook(send: Send) {
   function update(key: string, state: FlightState) {
     states.set(key, state);
     const watch = watched.get(key);
-    if (watch) announce(send, watch, state);
+    if (watch) announce(channels, watch, state);
   }
 
   const offerFor = (flight: ScheduledFlight, query: SearchQuery): Offer =>
     offerOf(flight, stateOf(flightKeyOf(flight, query), flight), query);
 
   return {
-    offerOf: offerFor,
+    offerFor,
     /** The offer as it stands now, found by its id alone. */
     findOffer(offerId: string, currency: Currency): Offer | undefined {
       const found = flightOfOffer(offerId, currency);

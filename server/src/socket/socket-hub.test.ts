@@ -8,6 +8,7 @@ import { WebSocket } from 'ws';
 
 import { createMarket, type Market } from '../market/market';
 import { createSocketHub, type SocketHub } from './socket-hub';
+import { fakeDateOnly } from '../test/fake-date';
 
 // Today is 2026-12-20 at every airport in these tests. Only Date is fake: sockets need real time.
 const NOW = new Date('2026-12-20T14:12:00Z');
@@ -25,21 +26,7 @@ let server: Server;
 const clients: WebSocket[] = [];
 
 beforeEach(async () => {
-  jest.useFakeTimers({
-    now: NOW,
-    doNotFake: [
-      'hrtime',
-      'nextTick',
-      'performance',
-      'queueMicrotask',
-      'setImmediate',
-      'clearImmediate',
-      'setInterval',
-      'clearInterval',
-      'setTimeout',
-      'clearTimeout',
-    ],
-  });
+  fakeDateOnly(NOW);
   market = createMarket();
   // The market sends changes only of offers someone searched for or saved.
   market.search({

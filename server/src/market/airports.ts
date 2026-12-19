@@ -206,8 +206,10 @@ const AIRPORTS: readonly Airport[] = [
   },
 ];
 
+const AIRPORT_BY_CODE = new Map(AIRPORTS.map((airport) => [airport.code, airport]));
+
 export function airportByCode(code: string): Airport | undefined {
-  return AIRPORTS.find((airport) => airport.code === code);
+  return AIRPORT_BY_CODE.get(code);
 }
 
 /** Lower case, accents removed, split into words: "Montréal–Trudeau" → ["montreal", "trudeau"]. */

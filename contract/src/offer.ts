@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
-const airportCode = z.string().regex(/^[A-Z]{3}$/);
+/** An airport's three-letter IATA code. */
+export const AirportCodeSchema = z.string().regex(/^[A-Z]{3}$/);
 
 export const CurrencySchema = z.enum(['CAD', 'USD']);
 export type Currency = z.infer<typeof CurrencySchema>;
@@ -17,8 +18,8 @@ export type Cabin = z.infer<typeof CabinSchema>;
 
 /** A search as the query string of `GET /api/offers` carries it. */
 export const SearchQuerySchema = z.object({
-  from: airportCode,
-  to: airportCode,
+  from: AirportCodeSchema,
+  to: AirportCodeSchema,
   date: z.iso.date(),
   adults: z.coerce.number().int().min(1).max(9),
   cabin: CabinSchema,
@@ -34,8 +35,8 @@ const LocalTimeSchema = z.object({
 
 export const SegmentSchema = z.object({
   flightNumber: z.string(),
-  from: airportCode,
-  to: airportCode,
+  from: AirportCodeSchema,
+  to: AirportCodeSchema,
   departure: LocalTimeSchema,
   arrival: LocalTimeSchema,
   aircraft: z.string(),

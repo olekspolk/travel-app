@@ -48,10 +48,12 @@ const server = {
   displayName: 'server',
   testEnvironment: 'node',
   roots: ['<rootDir>/server', '<rootDir>/contract'],
-  // SWC compiles Nest's decorators. Like tsx, which runs the server, it emits no decorator
-  // metadata, so a missing @Inject fails here too.
+  // SWC compiles the server's decorators, and Nest, which ships only ES modules, to CommonJS.
+  // Like tsx, which runs the server, it emits no decorator metadata, so a missing @Inject fails
+  // here too.
+  transformIgnorePatterns: ['/node_modules/(?!@nestjs/)'],
   transform: {
-    '\\.ts$': [
+    '\\.[jt]s$': [
       '@swc/jest',
       {
         jsc: {

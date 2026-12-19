@@ -1,11 +1,6 @@
 import type { ApiError } from '@contrail/contract';
 import type { Response } from 'express';
 
-/** Answers 204 with no body. */
-export function empty(response: Response) {
-  response.status(204);
-}
-
 /** Sets the status of a failure and gives its body, for a handler to return. */
 export function failed(response: Response, status: number, error: ApiError) {
   response.status(status);

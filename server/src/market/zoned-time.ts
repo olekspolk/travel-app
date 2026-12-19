@@ -1,6 +1,17 @@
+/** One formatter per time zone: building one costs far more than using it. */
+const offsetFormats = new Map<string, Intl.DateTimeFormat>();
+
+function offsetFormatOf(timeZone: string) {
+  const format =
+    offsetFormats.get(timeZone) ??
+    new Intl.DateTimeFormat('en-US', { timeZone, timeZoneName: 'longOffset' });
+  offsetFormats.set(timeZone, format);
+  return format;
+}
+
 /** Minutes the time zone is ahead of UTC at that instant: -300 for Toronto in January. */
 function offsetMinutes(instant: Date, timeZone: string): number {
-  const name = new Intl.DateTimeFormat('en-US', { timeZone, timeZoneName: 'longOffset' })
+  const name = offsetFormatOf(timeZone)
     .formatToParts(instant)
     .find((part) => part.type === 'timeZoneName')?.value;
   const match = /GMT([+-])(\d{2}):(\d{2})/.exec(name ?? '');

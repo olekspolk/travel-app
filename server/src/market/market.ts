@@ -36,15 +36,15 @@ export type Market = {
   unsave(offerId: string): void;
   /** Saved flights, newest first, in the currency. */
   saved(currency: Currency): SavedFlight[];
-  /**
-   * Listens to a channel: `search:<searchId>`, `offer:<offerId>:<currency>` or `hold:<holdId>`.
-   * A hold that already ended is sent at once. Returns a function that stops listening.
-   */
   /** Fixes a fare's price for 20 minutes. A repeated `key` answers with the hold it made. */
   placeHold(request: HoldRequest & { key: string }): HoldResult;
   hold(holdId: string): Hold | undefined;
   /** Ends an active hold early and gives its seats back. */
   releaseHold(holdId: string): 'released' | 'not-found';
+  /**
+   * Listens to a channel named by `channelOf` from the contract. A hold that already ended is
+   * sent at once. Returns a function that stops listening.
+   */
   on(channel: string, listener: (data: unknown) => void): () => void;
   /** Stops the market's timers. */
   close(): void;
@@ -52,7 +52,7 @@ export type Market = {
 
 export function createMarket(): Market {
   const channels = createChannels();
-  const flights = createFlightBook(channels.send);
+  const flights = createFlightBook(channels);
   const holds = createHolds(flights, channels.send);
   const saved = createSavedFlights(flights);
 
@@ -68,7 +68,7 @@ export function createMarket(): Market {
       if (check.kind === 'invalid') return check;
       const scheduled = check.kind === 'published' ? scheduleOf(query.from, query.to) : [];
       const searchId = searchIdOf(query);
-      const offers = scheduled.map((flight) => flights.offerOf(flight, query));
+      const offers = scheduled.map((flight) => flights.offerFor(flight, query));
       for (const flight of scheduled) flights.watch(flight, query, searchId);
       return { kind: 'found', search: { searchId, offers } };
     },
