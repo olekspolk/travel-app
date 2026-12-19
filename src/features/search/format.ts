@@ -26,13 +26,14 @@ function clockMinutes(isoWithOffset: string): number {
   return Date.UTC(year ?? 0, (month ?? 1) - 1, day ?? 1, hours, minutes) / 60_000;
 }
 
-/** "8:00 a.m." or "8 h 00": the time on the airport's clock. */
+/** "8:00 a.m." or "8 h 00": the time on the airport's clock, the same on every device. */
 export function formatClockTime(isoWithOffset: string, locale: Locale): string {
-  return new Intl.DateTimeFormat(locale, {
-    hour: 'numeric',
-    minute: '2-digit',
-    timeZone: 'UTC',
-  }).format(clockMinutes(isoWithOffset) * 60_000);
+  const minutesOfDay = clockMinutes(isoWithOffset) % MINUTES_PER_DAY;
+  const hours = Math.floor(minutesOfDay / 60);
+  const minutes = String(minutesOfDay % 60).padStart(2, '0');
+  if (locale === 'fr-CA') return `${hours} h ${minutes}`;
+  const halfDayHours = hours % 12 === 0 ? 12 : hours % 12;
+  return `${halfDayHours}:${minutes} ${hours < 12 ? 'a.m.' : 'p.m.'}`;
 }
 
 /** How many calendar days after the departure, each on its own airport's clock, a flight lands. */
