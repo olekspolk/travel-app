@@ -1,14 +1,14 @@
 # Travel app
 
-Mobile app for iOS and Android: Expo SDK 58, Expo Router, React Native 0.88, React 19 with the React Compiler, TypeScript in strict mode, Redux Toolkit with RTK Query, live updates over a WebSocket. Tests: Jest, React Native Testing Library, MSW. No web target.
+Mobile app for iPhone with iOS 26 and its native UI (`docs/adr/0005-native-ui-on-ios-26.md`): Expo SDK 58, Expo Router, React Native 0.88, React 19 with the React Compiler, TypeScript in strict mode, Redux Toolkit with RTK Query, live updates over a WebSocket. Tests: Jest, React Native Testing Library, MSW. No Android, iPad or web target.
 
 ## Expo has changed: do not trust your training data
 
 Expo ships breaking changes every SDK release. Before writing code that touches an Expo, EAS or React Native API, read the SDK 58 docs: https://docs.expo.dev/versions/v58.0.0/. For anything else start from https://docs.expo.dev/llms.txt and follow its links; append `.md` to any docs URL to get Markdown.
 
 - Add packages with `npx expo install <package>` (append `-- --save-dev` for tooling), never plain `npm install <package>`: it picks versions that match the SDK.
-- `ios/` and `android/` are generated (Continuous Native Generation) and git-ignored. Configure native behaviour in `app.json` and config plugins.
-- A library with native code needs a development build (`npx expo run:ios`, `npx expo run:android`); Expo Go has only its bundled modules. Prefer Expo modules over third-party ones.
+- `ios/` is generated (Continuous Native Generation) and git-ignored. Configure native behaviour in `app.json` and config plugins.
+- A library with native code needs a development build (`npx expo run:ios`); Expo Go has only its bundled modules. Prefer Expo modules over third-party ones.
 
 ## Where code goes
 
