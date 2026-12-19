@@ -18,7 +18,7 @@ Expo ships breaking changes every SDK release. Before writing code that touches 
 - `src/store/`: the Redux store, the one RTK Query `api` and `streamUpdates`. `src/realtime/`: the shared WebSocket connection. `src/config.ts`: `EXPO_PUBLIC_*` settings from `.env`.
 - Tests sit next to the code they test: `fare.ts` → `fare.test.ts`. Route-level tests use `renderRouter`, as in `src/routes.test.tsx`.
 - Specs: `docs/specs/<feature>.md` (start from `docs/specs/_template.md`). Decisions: `docs/adr/`. Domain terms: `GLOSSARY.md`. There is no issue tracker.
-- There is no form or schema-validation library yet. Propose one, with an ADR, before the first feature that needs it.
+- `contract/` holds the API contract: Zod schemas shared by the app and `server/` (`docs/adr/0004-shared-api-contract.md`). There is no form library yet. Propose one, with an ADR, before the first feature that needs it.
 
 ## Data
 
