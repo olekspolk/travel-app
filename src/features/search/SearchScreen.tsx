@@ -143,24 +143,27 @@ function TripControls({
           }}
         />
       </Host>
-      <Host matchContents={{ vertical: true }}>
-        <Picker
-          testID="search-cabin"
-          label={t('cabin')}
-          selection={form.cabin}
-          onSelectionChange={(selection) => {
-            const cabin = CabinSchema.safeParse(selection);
-            if (cabin.success) change({ kind: 'cabin', cabin: cabin.data });
-          }}
-          modifiers={[pickerStyle('menu')]}
-        >
-          {CabinSchema.options.map((cabin: Cabin) => (
-            <NativeText key={cabin} modifiers={[tag(cabin)]}>
-              {t(cabin)}
-            </NativeText>
-          ))}
-        </Picker>
-      </Host>
+      <View style={styles.controlRow}>
+        <Text style={styles.controlLabel}>{t('cabin')}</Text>
+        <Host matchContents>
+          <Picker
+            testID="search-cabin"
+            label={t('cabin')}
+            selection={form.cabin}
+            onSelectionChange={(selection) => {
+              const cabin = CabinSchema.safeParse(selection);
+              if (cabin.success) change({ kind: 'cabin', cabin: cabin.data });
+            }}
+            modifiers={[pickerStyle('menu')]}
+          >
+            {CabinSchema.options.map((cabin: Cabin) => (
+              <NativeText key={cabin} modifiers={[tag(cabin)]}>
+                {t(cabin)}
+              </NativeText>
+            ))}
+          </Picker>
+        </Host>
+      </View>
     </View>
   );
 }
@@ -173,6 +176,8 @@ const styles = StyleSheet.create({
     backgroundColor: PlatformColor('secondarySystemGroupedBackground'),
   },
   controls: { gap: 12, paddingHorizontal: 18, paddingVertical: 12 },
+  controlRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  controlLabel: { fontSize: 17, color: PlatformColor('label') },
   field: { gap: 2, paddingHorizontal: 18, paddingVertical: 14 },
   separator: {
     height: StyleSheet.hairlineWidth,
