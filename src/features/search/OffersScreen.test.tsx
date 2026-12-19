@@ -6,6 +6,7 @@ import { http, HttpResponse } from 'msw';
 import { PlatformColor } from 'react-native';
 
 import { config } from '@/config';
+import { chooseInNativePicker } from '@/test/native-controls';
 import { server } from '@/test/server';
 
 import { ac115, f8641, pd2391, torontoToVancouver, torontoToVancouverLink } from './test-offers';
@@ -68,6 +69,19 @@ test('lists the offers in the Best order', async () => {
 
   await screen.findByText('AC 115');
   expect(flightNumbersShown()).toEqual(['WS 701', 'AC 115', 'PD 2391', 'F8 641']);
+});
+
+test.each([
+  ['cheapest', ['F8 641', 'WS 701', 'AC 115', 'PD 2391']],
+  ['fastest', ['PD 2391', 'AC 115', 'WS 701', 'F8 641']],
+])('lists the offers in the %s order the traveller picks', async (order, flights) => {
+  answerSearches(() => HttpResponse.json(torontoToVancouver));
+  await renderRouter('./src/app', { initialUrl: torontoToVancouverLink });
+  await screen.findByText('AC 115');
+
+  await chooseInNativePicker('offer-order', order);
+
+  expect(flightNumbersShown()).toEqual(flights);
 });
 
 test('shows a nonstop offer with its times, duration, seats and price', async () => {

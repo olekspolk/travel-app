@@ -1,5 +1,6 @@
 import type { SearchQuery } from '@contrail/contract';
 import { Stack } from 'expo-router';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FlatList, PlatformColor, Pressable, StyleSheet, Text, View } from 'react-native';
 
@@ -8,7 +9,8 @@ import { useLocale } from '@/i18n';
 import { useSearchQuery } from './api';
 import { formatSearchDate } from './format';
 import { OfferCard } from './OfferCard';
-import { orderOffers } from './offer-order';
+import { orderOffers, type Order } from './offer-order';
+import { OrderPicker } from './OrderPicker';
 import { OfferSkeletons } from './OfferSkeletons';
 import { searchOfLink } from './search-link';
 
@@ -36,6 +38,7 @@ function SearchOffersContent({ search }: { search: SearchQuery }) {
   const { t } = useTranslation('search');
   const locale = useLocale();
   const { data, isLoading, isError, refetch } = useSearchQuery(search);
+  const [order, setOrder] = useState<Order>('best');
   if (isLoading) return <OfferSkeletons />;
   if (isError || !data) {
     return <Message text={t('loadFailed')} action={{ label: t('tryAgain'), onPress: refetch }} />;
@@ -49,10 +52,15 @@ function SearchOffersContent({ search }: { search: SearchQuery }) {
     <FlatList
       contentInsetAdjustmentBehavior="automatic"
       contentContainerStyle={styles.list}
-      data={orderOffers(data.offers, 'best')}
+      data={orderOffers(data.offers, order)}
       keyExtractor={(offer) => offer.id}
       renderItem={({ item }) => <OfferCard offer={item} />}
-      ListHeaderComponent={<Text style={styles.summary}>{summary}</Text>}
+      ListHeaderComponent={
+        <View style={styles.header}>
+          <Text style={styles.summary}>{summary}</Text>
+          <OrderPicker order={order} onChange={setOrder} />
+        </View>
+      }
       ListEmptyComponent={<Text style={styles.message}>{t('noFlights')}</Text>}
     />
   );
@@ -79,6 +87,7 @@ function Message({
 
 const styles = StyleSheet.create({
   list: { gap: 12, padding: 16 },
+  header: { gap: 12 },
   summary: { fontSize: 15, color: PlatformColor('secondaryLabel') },
   centered: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 16, padding: 32 },
   message: { fontSize: 17, textAlign: 'center', color: PlatformColor('label') },

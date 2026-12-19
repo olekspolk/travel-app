@@ -19,6 +19,10 @@ const en = {
   laterDay: '{{time}} +{{days}}',
   offerLabel:
     '{{flight}}, {{airline}}, {{departure}} to {{arrival}}, {{duration}}, {{stops}}, {{seats}}, {{price}}',
+  best: 'Best',
+  cheapest: 'Cheapest',
+  fastest: 'Fastest',
+  order: 'Order',
   noFlights: 'No flights on this date',
   loadFailed: "Couldn't load flights",
   tryAgain: 'Try again',
@@ -46,6 +50,10 @@ export const searchStrings: Strings<keyof typeof en> = {
     laterDay: '{{time}} +{{days}}',
     offerLabel:
       '{{flight}}, {{airline}}, {{departure}} à {{arrival}}, {{duration}}, {{stops}}, {{seats}}, {{price}}',
+    best: 'Meilleur',
+    cheapest: 'Moins cher',
+    fastest: 'Plus rapide',
+    order: 'Ordre',
     noFlights: 'Aucun vol à cette date',
     loadFailed: 'Impossible de charger les vols',
     tryAgain: 'Réessayer',
