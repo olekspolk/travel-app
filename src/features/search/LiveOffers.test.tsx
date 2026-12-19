@@ -113,3 +113,24 @@ test('loads the search again after the connection comes back, keeping the price 
   expect(card('AC 115').getByText('↑ $12')).toBeOnTheScreen();
   expect(screen.getByText('Live')).toBeOnTheScreen();
 });
+
+test('keeps a change newer than the search loaded again after the connection comes back', async () => {
+  jest.useFakeTimers();
+  const socketServer = await openOffersListening();
+  await act(() => socketServer.send(channel, ac115At(40100, 2)));
+  await card('AC 115').findByText('$401');
+
+  await act(() => socketServer.goDown());
+  await screen.findByText('Reconnecting…');
+  const { promise: loadedAgain, resolve: answered } = Promise.withResolvers<void>();
+  answerSearches(() => {
+    answered();
+    return HttpResponse.json(torontoToVancouver);
+  });
+  socketServer.restart();
+  await act(() => jest.advanceTimersByTimeAsync(1_000));
+  await act(() => loadedAgain);
+  await screen.findByText('Live');
+
+  expect(card('AC 115').getByText('$401')).toBeOnTheScreen();
+});

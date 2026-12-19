@@ -19,14 +19,19 @@ type LiveSearch = {
   firstPrices: Record<string, Price>;
 };
 
-/** Puts a change the market sent in place of its offer, unless the offer shown is as new or newer. */
+/** The newer of two copies of an offer: an older copy never replaces a newer one. */
+function newer(shown: Offer | undefined, arrived: Offer): Offer {
+  return shown && shown.version > arrived.version ? shown : arrived;
+}
+
+/** Puts a change the market sent in place of its offer, unless the offer shown is newer. */
 function applyOfferChange(search: LiveSearch, data: unknown) {
   const parsed = OfferSchema.safeParse(data);
   if (!parsed.success) return;
   const changed = parsed.data;
   const index = search.offers.findIndex((offer) => offer.id === changed.id);
   const shown = search.offers[index];
-  if (shown && changed.version > shown.version) search.offers[index] = changed;
+  if (shown) search.offers[index] = newer(shown, changed);
 }
 
 const AirportsSchema = AirportSchema.array();
@@ -58,9 +63,11 @@ const searchApi = api.injectEndpoints({
           firstPrices: Object.fromEntries(offers.map((offer) => [offer.id, offer.price])),
         };
       },
-      // A search loaded again keeps the prices of its first load, so price changes still count from them.
+      // A search loaded again keeps the prices of its first load, so price changes still count from
+      // them, and the offers the market changed since it answered.
       merge: (shown, loaded) => {
-        shown.offers = loaded.offers;
+        const shownById = new Map(shown.offers.map((offer) => [offer.id, offer]));
+        shown.offers = loaded.offers.map((offer) => newer(shownById.get(offer.id), offer));
         shown.firstPrices = { ...loaded.firstPrices, ...shown.firstPrices };
       },
       onCacheEntryAdded: (search, lifecycle) =>
