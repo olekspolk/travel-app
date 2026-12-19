@@ -34,6 +34,14 @@ _Avoid_: Tariff, ticket type, fare class
 An amount of money in minor units of a currency: CAD 389.00 is 38900 CAD.
 _Avoid_: Cost, amount (alone)
 
+**Price change**:
+How far an **Offer**'s **Price** has moved since the **Traveller**'s search first loaded it: "↓ $12" or "↑ $9".
+_Avoid_: Delta, price diff
+
+**Order**:
+How a **Search**'s **Offers** are listed: Best (fewest stops, then lowest **Price**, then earliest departure), Cheapest or Fastest.
+_Avoid_: Sort, ranking
+
 ### Keeping a fare
 
 **Hold**:
