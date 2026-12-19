@@ -1,6 +1,6 @@
 // The market's behaviour, from docs/specs/mock-api.md. Each todo becomes a test, then code, one at a time.
 
-import type { SearchQuery } from '@contrail/contract';
+import { OfferSchema, type SearchQuery } from '@contrail/contract';
 
 import { createMarket, type Market } from './market';
 
@@ -35,6 +35,28 @@ function offerOf(query: SearchQuery, flightNumber: string) {
 
 const farePrices = (offer: { fares: { price: { amount: number; currency: string } }[] }) =>
   offer.fares.map((fare) => `${fare.price.amount} ${fare.price.currency}`);
+
+/** Everything the market sends on a channel, with the time it was sent. */
+function listen(channel: string) {
+  const received: { at: number; data: unknown }[] = [];
+  market.on(channel, (data) => received.push({ at: Date.now(), data }));
+  return received;
+}
+
+function searchIdOf(query: SearchQuery) {
+  const result = market.search(query);
+  if (result.kind !== 'found') throw new Error(`The search was refused: ${result.field}`);
+  return result.search.searchId;
+}
+
+/** Every copy of the offers the market sent while time ran on, oldest first, per offer id. */
+function historyOf(query: SearchQuery, milliseconds: number) {
+  const sent = listen(`search:${searchIdOf(query)}`);
+  const first = offersOf(query);
+  jest.advanceTimersByTime(milliseconds);
+  const changed = sent.map((change) => OfferSchema.parse(change.data));
+  return first.map((offer) => [offer, ...changed.filter((each) => each.id === offer.id)]);
+}
 
 function offersOf(query: SearchQuery) {
   const result = market.search(query);
@@ -167,19 +189,107 @@ describe('search', () => {
 });
 
 describe('offer', () => {
-  test.todo('finds an offer by its id without a search');
-  test.todo('finds no offer for an unknown id');
+  test('finds an offer by its id without a search', () => {
+    const searched = offerOf({ ...torontoToVancouver, adults: 2, cabin: 'business' }, 'AC 115');
+    market.close();
+    market = createMarket();
+
+    expect(market.offer(searched.id, 'CAD')).toEqual(searched);
+  });
+
+  test('finds no offer for an unknown id', () => {
+    expect(market.offer('YYZ-YVR.2027-01-15.AC999.1.economy', 'CAD')).toBeUndefined();
+    expect(market.offer('not an offer', 'CAD')).toBeUndefined();
+  });
 });
 
 describe('market', () => {
-  test.todo('changes watched offers every 5 to 15 seconds');
-  test.todo('leaves offers nobody searched for or saved unchanged');
-  test.todo('moves a Basic price by 3 to 8 percent, rounded to the whole dollar');
-  test.todo('keeps Standard and Flex at their difference to Basic');
-  test.todo('keeps a price within 50 to 200 percent of its starting price');
-  test.todo('marks an offer sold out when its last seat goes');
-  test.todo('adds 1 to the version of a changed offer');
-  test.todo('sends a changed offer on its search channels and its offer channel in each currency');
+  test('changes watched offers every 5 to 15 seconds', () => {
+    const changes = listen(`search:${searchIdOf(torontoToVancouver)}`);
+
+    jest.advanceTimersByTime(4_999);
+    expect(changes).toEqual([]);
+    jest.advanceTimersByTime(115_001);
+
+    const tickTimes = [...new Set(changes.map((change) => change.at))];
+    const waits = tickTimes.map((time, i) => time - (tickTimes[i - 1] ?? NOW.getTime()));
+    expect(tickTimes.length).toBeGreaterThanOrEqual(8);
+    for (const wait of waits) expect(wait).toBeGreaterThanOrEqual(5_000);
+    for (const wait of waits) expect(wait).toBeLessThanOrEqual(15_000);
+  });
+  test('leaves offers nobody searched for or saved unchanged', () => {
+    const offerId = offerOf(torontoToVancouver, 'AC 115').id;
+    market.close();
+    market = createMarket();
+    const changes = listen(`offer:${offerId}:CAD`);
+
+    jest.advanceTimersByTime(120_000);
+
+    expect(changes).toEqual([]);
+    expect(market.offer(offerId, 'CAD')?.version).toBe(0);
+  });
+  test('moves a Basic price by 3 to 8 percent, rounded to the whole dollar', () => {
+    for (const offers of historyOf(torontoToVancouver, 3_600_000)) {
+      const prices = offers.map((offer) => offer.price.amount);
+      const moves = prices.slice(1).map((price, i) => [prices[i] ?? 0, price] as const);
+      for (const [before, after] of moves.filter(([before, after]) => before !== after)) {
+        expect(after % 100).toBe(0);
+        expect(Math.abs(after - before)).toBeGreaterThanOrEqual(before * 0.03 - 50);
+        expect(Math.abs(after - before)).toBeLessThanOrEqual(before * 0.08 + 50);
+      }
+    }
+  });
+  test('keeps Standard and Flex at their difference to Basic', () => {
+    for (const offers of historyOf({ ...torontoToVancouver, adults: 2 }, 600_000)) {
+      for (const [basic, standard, flex] of offers.map((offer) => offer.fares)) {
+        expect((standard?.price.amount ?? 0) - (basic?.price.amount ?? 0)).toBe(13200);
+        expect((flex?.price.amount ?? 0) - (basic?.price.amount ?? 0)).toBe(40000);
+      }
+    }
+  });
+  test('marks an offer sold out when its last seat goes, and stops changing it', () => {
+    const [ac115] = historyOf(torontoToVancouver, 3_600_000).filter(
+      (offers) => offers[0]?.segments[0]?.flightNumber === 'AC 115',
+    );
+    const last = ac115?.at(-1);
+
+    expect(last).toMatchObject({ seatsLeft: 0, status: 'sold-out' });
+    expect(ac115?.filter((offer) => offer.status === 'sold-out')).toHaveLength(1);
+  });
+  test('adds 1 to the version of a changed offer', () => {
+    const offerId = offerOf(torontoToVancouver, 'AC 115').id;
+    const changes = listen(`offer:${offerId}:CAD`);
+
+    jest.advanceTimersByTime(600_000);
+
+    const versions = changes.map((change) => OfferSchema.parse(change.data).version);
+    expect(versions.length).toBeGreaterThan(0);
+    expect(versions).toEqual(versions.map((_, i) => i + 1));
+    expect(market.offer(offerId, 'CAD')?.version).toBe(versions.at(-1));
+  });
+  test('sends a changed offer on its search channels and its offer channel in each currency', () => {
+    const inUsd = { ...torontoToVancouver, currency: 'USD' } as const;
+    const offerId = offerOf(torontoToVancouver, 'AC 115').id;
+    const searches = [
+      listen(`search:${searchIdOf(torontoToVancouver)}`),
+      listen(`search:${searchIdOf(inUsd)}`),
+    ];
+    const cad = listen(`offer:${offerId}:CAD`);
+    const usd = listen(`offer:${offerId}:USD`);
+
+    jest.advanceTimersByTime(600_000);
+
+    const latestCad = OfferSchema.parse(cad.at(-1)?.data);
+    const latestUsd = OfferSchema.parse(usd.at(-1)?.data);
+    expect(latestUsd.version).toBe(latestCad.version);
+    expect(latestUsd.price.currency).toBe('USD');
+    for (const search of searches) {
+      const offers = search.map((change) => OfferSchema.parse(change.data));
+      expect(offers.filter((offer) => offer.id === offerId).at(-1)?.version).toBe(
+        latestCad.version,
+      );
+    }
+  });
 });
 
 describe('holds', () => {

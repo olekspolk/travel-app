@@ -1,4 +1,10 @@
-import type { Offer, SearchQuery, Segment } from '@contrail/contract';
+import {
+  SearchQuerySchema,
+  type Currency,
+  type Offer,
+  type SearchQuery,
+  type Segment,
+} from '@contrail/contract';
 
 import { airportByCode } from './airports';
 import { faresOf, inCurrency } from './pricing';
@@ -61,4 +67,18 @@ export function offerOf(flight: ScheduledFlight, state: FlightState, query: Sear
 export function offerIdOf(flight: ScheduledFlight, query: SearchQuery): string {
   const number = flight.legs[0]?.flightNumber.replace(' ', '') ?? '';
   return [`${query.from}-${query.to}`, query.date, number, query.adults, query.cabin].join('.');
+}
+
+/** The search an offer id names, or undefined for an id the market never made. */
+export function searchOfOfferId(id: string, currency: Currency): SearchQuery | undefined {
+  const [route = '', date, , adults, cabin] = id.split('.');
+  const [from, to] = route.split('-');
+  const query = SearchQuerySchema.safeParse({ from, to, date, adults, cabin, currency });
+  return query.success ? query.data : undefined;
+}
+
+/** "YYZ-YVR.2027-01-15.1.economy.CAD": the same for the same search. */
+export function searchIdOf(query: SearchQuery): string {
+  const { from, to, date, adults, cabin, currency } = query;
+  return [`${from}-${to}`, date, adults, cabin, currency].join('.');
 }
