@@ -5,7 +5,7 @@ import { ScrollView } from 'react-native';
 export function SearchScreen() {
   return (
     <>
-      <Stack.Screen options={{ title: 'Search' }} />
+      <Stack.Title large>Search</Stack.Title>
       <ScrollView contentInsetAdjustmentBehavior="automatic" />
     </>
   );

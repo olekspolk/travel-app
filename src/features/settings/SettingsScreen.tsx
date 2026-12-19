@@ -5,7 +5,7 @@ import { ScrollView } from 'react-native';
 export function SettingsScreen() {
   return (
     <>
-      <Stack.Screen options={{ title: 'Settings' }} />
+      <Stack.Title large>Settings</Stack.Title>
       <ScrollView contentInsetAdjustmentBehavior="automatic" />
     </>
   );
