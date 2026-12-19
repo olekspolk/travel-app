@@ -19,3 +19,4 @@ export {
   type SearchQuery,
   type Segment,
 } from './offer';
+export { HoldRequestSchema, HoldSchema, type Hold, type HoldRequest } from './hold';

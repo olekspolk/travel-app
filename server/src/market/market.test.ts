@@ -1,11 +1,11 @@
 // The market's behaviour, from docs/specs/mock-api.md. Each todo becomes a test, then code, one at a time.
 
-import { OfferSchema, type SearchQuery } from '@contrail/contract';
+import { HoldSchema, OfferSchema, type FareId, type SearchQuery } from '@contrail/contract';
 
 import { createMarket, type Market } from './market';
 
-// Today is 2026-12-20 at every airport in these tests (noon in Toronto).
-const NOW = new Date('2026-12-20T17:00:00Z');
+// Today is 2026-12-20 at every airport in these tests (9:12 in Toronto).
+const NOW = new Date('2026-12-20T14:12:00Z');
 
 let market: Market;
 beforeEach(() => {
@@ -57,6 +57,31 @@ function historyOf(query: SearchQuery, milliseconds: number) {
   const changed = sent.map((change) => OfferSchema.parse(change.data));
   return first.map((offer) => [offer, ...changed.filter((each) => each.id === offer.id)]);
 }
+
+/** Holds the AC 115 fare at its current price, as a traveller who just saw it would. */
+function holdAc115(query: SearchQuery, fareId: FareId, key: string) {
+  const offer = offerOf(query, 'AC 115');
+  const expectedPrice = offer.fares.find((fare) => fare.id === fareId)?.price ?? offer.price;
+  return market.placeHold({ key, offerId: offer.id, fareId, expectedPrice });
+}
+
+function heldOf(result: ReturnType<Market['placeHold']>) {
+  if (result.kind !== 'created' && result.kind !== 'repeated') {
+    throw new Error(`The hold was refused: ${result.kind}`);
+  }
+  return result.hold;
+}
+
+/** Holds AC 115 Standard found by its id alone: nobody searched for it, so the market leaves it be. */
+function holdQuietAc115(key: string) {
+  const offerId = offerOf(torontoToVancouver, 'AC 115').id;
+  market.close();
+  market = createMarket();
+  const expectedPrice = { amount: 45500, currency: 'CAD' } as const;
+  return heldOf(market.placeHold({ key, offerId, fareId: 'standard', expectedPrice }));
+}
+
+const seatsLeftOf = (offerId: string) => market.offer(offerId, 'CAD')?.seatsLeft;
 
 function offersOf(query: SearchQuery) {
   const result = market.search(query);
@@ -293,17 +318,173 @@ describe('market', () => {
 });
 
 describe('holds', () => {
-  test.todo('holds a fare at its current price for 20 minutes');
-  test.todo('sets aside a seat per adult while a hold is active');
-  test.todo('returns the same hold for a repeated idempotency key');
-  test.todo('refuses an idempotency key reused for another request');
-  test.todo('refuses a hold at a price that is no longer current');
-  test.todo('refuses a hold when too few seats are left');
-  test.todo('keeps the held price while the market moves the offer');
-  test.todo('expires a hold after 20 minutes and gives its seats back');
-  test.todo('releases an active hold and gives its seats back');
-  test.todo('sends a hold on its channel when its status changes');
-  test.todo('sends a hold that is no longer active as soon as someone listens');
+  test('holds a fare at its current price for 20 minutes', () => {
+    const offer = offerOf(torontoToVancouver, 'AC 115');
+
+    const result = market.placeHold({
+      key: 'k1',
+      offerId: offer.id,
+      fareId: 'standard',
+      expectedPrice: { amount: 45500, currency: 'CAD' },
+    });
+
+    expect(result).toEqual({
+      kind: 'created',
+      hold: {
+        id: expect.any(String),
+        offerId: offer.id,
+        fareId: 'standard',
+        price: { amount: 45500, currency: 'CAD' },
+        status: 'active',
+        expiresAt: '2026-12-20T14:32:00.000Z',
+        serverTime: '2026-12-20T14:12:00.000Z',
+      },
+    });
+  });
+  test('sets aside a seat per adult while a hold is active', () => {
+    const offerId = offerOf(torontoToVancouver, 'AC 115').id;
+    const forTwo = { ...torontoToVancouver, adults: 2 };
+
+    heldOf(holdAc115(torontoToVancouver, 'standard', 'k1'));
+    expect(seatsLeftOf(offerId)).toBe(3);
+    heldOf(holdAc115(forTwo, 'basic', 'k2'));
+    expect(seatsLeftOf(offerId)).toBe(1);
+  });
+  test('returns the same hold for a repeated idempotency key', () => {
+    const first = heldOf(holdAc115(torontoToVancouver, 'standard', 'k1'));
+
+    const again = holdAc115(torontoToVancouver, 'standard', 'k1');
+
+    expect(again).toEqual({ kind: 'repeated', hold: first });
+    expect(seatsLeftOf(first.offerId)).toBe(3);
+  });
+  test('refuses an idempotency key reused for another request', () => {
+    heldOf(holdAc115(torontoToVancouver, 'standard', 'k1'));
+
+    expect(holdAc115(torontoToVancouver, 'flex', 'k1')).toEqual({ kind: 'key-reused' });
+    expect(seatsLeftOf(offerOf(torontoToVancouver, 'AC 115').id)).toBe(3);
+  });
+  test('refuses a hold at a price that is no longer current', () => {
+    const offerId = offerOf(torontoToVancouver, 'AC 115').id;
+
+    const result = market.placeHold({
+      key: 'k2',
+      offerId,
+      fareId: 'standard',
+      expectedPrice: { amount: 44900, currency: 'CAD' },
+    });
+
+    expect(result).toEqual({ kind: 'price-changed', price: { amount: 45500, currency: 'CAD' } });
+    expect(seatsLeftOf(offerId)).toBe(4);
+  });
+  test('refuses a hold when too few seats are left', () => {
+    const forFive = { ...torontoToVancouver, adults: 5 };
+
+    expect(holdAc115(forFive, 'basic', 'k1')).toEqual({ kind: 'sold-out' });
+    heldOf(holdAc115({ ...torontoToVancouver, adults: 4 }, 'basic', 'k2'));
+    expect(holdAc115(torontoToVancouver, 'basic', 'k3')).toEqual({ kind: 'sold-out' });
+  });
+
+  test('refuses a hold on an offer the market never made', () => {
+    const result = market.placeHold({
+      key: 'k1',
+      offerId: 'YYZ-YVR.2027-01-15.AC999.1.economy',
+      fareId: 'basic',
+      expectedPrice: { amount: 38900, currency: 'CAD' },
+    });
+
+    expect(result).toEqual({ kind: 'not-found' });
+  });
+  test('keeps the held price while the market moves the offer', () => {
+    const { id } = heldOf(holdAc115(torontoToVancouver, 'standard', 'k1'));
+
+    jest.advanceTimersByTime(19 * 60_000);
+
+    expect(market.hold(id)).toMatchObject({
+      price: { amount: 45500, currency: 'CAD' },
+      status: 'active',
+    });
+  });
+  test('expires a hold after 20 minutes and gives its seats back', () => {
+    const { id, offerId } = holdQuietAc115('k1');
+
+    jest.advanceTimersByTime(20 * 60_000 - 1);
+    expect(market.hold(id)?.status).toBe('active');
+    expect(seatsLeftOf(offerId)).toBe(3);
+    jest.advanceTimersByTime(1);
+
+    expect(market.hold(id)).toMatchObject({
+      status: 'expired',
+      serverTime: '2026-12-20T14:32:00.000Z',
+    });
+    expect(seatsLeftOf(offerId)).toBe(4);
+  });
+
+  test('finds no hold for an unknown id', () => {
+    expect(market.hold('not a hold')).toBeUndefined();
+  });
+  test('releases an active hold and gives its seats back', () => {
+    const { id, offerId } = holdQuietAc115('k1');
+
+    expect(market.releaseHold(id)).toBe('released');
+
+    expect(market.hold(id)?.status).toBe('released');
+    expect(seatsLeftOf(offerId)).toBe(4);
+  });
+
+  test('releases a hold that is no longer active without giving seats back twice', () => {
+    const { id, offerId } = holdQuietAc115('k1');
+    jest.advanceTimersByTime(20 * 60_000);
+
+    expect(market.releaseHold(id)).toBe('released');
+    expect(market.releaseHold(id)).toBe('released');
+
+    expect(market.hold(id)?.status).toBe('expired');
+    expect(seatsLeftOf(offerId)).toBe(4);
+  });
+
+  test('releases no hold for an unknown id', () => {
+    expect(market.releaseHold('not a hold')).toBe('not-found');
+  });
+  test('sends a hold on its channel when its status changes', () => {
+    const expiring = holdQuietAc115('k1');
+    const released = heldOf(
+      market.placeHold({
+        key: 'k2',
+        offerId: expiring.offerId,
+        fareId: 'standard',
+        expectedPrice: expiring.price,
+      }),
+    );
+    const expiringSent = listen(`hold:${expiring.id}`);
+    const releasedSent = listen(`hold:${released.id}`);
+
+    jest.advanceTimersByTime(60_000);
+    market.releaseHold(released.id);
+    jest.advanceTimersByTime(19 * 60_000);
+
+    const statuses = (sent: { data: unknown }[]) =>
+      sent.map((each) => HoldSchema.parse(each.data).status);
+    expect(statuses(releasedSent)).toEqual(['released']);
+    expect(statuses(expiringSent)).toEqual(['expired']);
+  });
+  test('sends a hold that is no longer active as soon as someone listens', () => {
+    const active = holdQuietAc115('k1');
+    const released = heldOf(
+      market.placeHold({
+        key: 'k2',
+        offerId: active.offerId,
+        fareId: 'standard',
+        expectedPrice: active.price,
+      }),
+    );
+    market.releaseHold(released.id);
+
+    expect(listen(`hold:${active.id}`)).toEqual([]);
+    expect(listen(`hold:${released.id}`)).toEqual([
+      { at: NOW.getTime(), data: { ...released, status: 'released' } },
+    ]);
+  });
 });
 
 describe('saved flights', () => {

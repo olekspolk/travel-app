@@ -1,9 +1,18 @@
-import type { Airport, Currency, Offer, Search, SearchQuery } from '@contrail/contract';
+import type {
+  Airport,
+  Currency,
+  Hold,
+  HoldRequest,
+  Offer,
+  Search,
+  SearchQuery,
+} from '@contrail/contract';
 
 import { findAirports } from './airports';
 import { createChannels } from './channels';
 import { createFlightBook } from './flight-book';
-import { offerIdOf, searchIdOf, searchOfOfferId } from './offers';
+import { createHolds, type HoldResult } from './holds';
+import { searchIdOf } from './offers';
 import { scheduleOf } from './schedules';
 import { checkSearch } from './search-rules';
 import { nextWait } from './simulator';
@@ -19,7 +28,15 @@ export type Market = {
   search(query: SearchQuery): SearchResult;
   /** The offer as it stands now, found by its id alone (deep links, saved flights). */
   offer(offerId: string, currency: Currency): Offer | undefined;
-  /** Listens to a channel: `search:<searchId>`, `offer:<offerId>:<currency>`. Returns a function that stops. */
+  /**
+   * Listens to a channel: `search:<searchId>`, `offer:<offerId>:<currency>` or `hold:<holdId>`.
+   * A hold that already ended is sent at once. Returns a function that stops listening.
+   */
+  /** Fixes a fare's price for 20 minutes. A repeated `key` answers with the hold it made. */
+  placeHold(request: HoldRequest & { key: string }): HoldResult;
+  hold(holdId: string): Hold | undefined;
+  /** Ends an active hold early and gives its seats back. */
+  releaseHold(holdId: string): 'released' | 'not-found';
   on(channel: string, listener: (data: unknown) => void): () => void;
   /** Stops the market's timers. */
   close(): void;
@@ -28,6 +45,7 @@ export type Market = {
 export function createMarket(): Market {
   const channels = createChannels();
   const flights = createFlightBook(channels.send);
+  const holds = createHolds(flights, channels.send);
 
   let timer = setTimeout(function tick() {
     flights.changeSome();
@@ -45,17 +63,19 @@ export function createMarket(): Market {
       for (const flight of scheduled) flights.watch(flight, query, searchId);
       return { kind: 'found', search: { searchId, offers } };
     },
-    offer(offerId, currency) {
-      const query = searchOfOfferId(offerId, currency);
-      if (!query) return undefined;
-      const flight = scheduleOf(query.from, query.to).find(
-        (each) => offerIdOf(each, query) === offerId,
-      );
-      return flight && flights.offerOf(flight, query);
+    offer: flights.findOffer,
+    placeHold: holds.place,
+    hold: holds.find,
+    releaseHold: holds.release,
+    on(channel, listener) {
+      const stop = channels.on(channel, listener);
+      const ended = holds.endedOn(channel);
+      if (ended) listener(ended);
+      return stop;
     },
-    on: channels.on,
     close: () => {
       clearTimeout(timer);
+      holds.close();
     },
   };
 }

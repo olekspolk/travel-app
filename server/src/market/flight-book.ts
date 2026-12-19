@@ -1,7 +1,7 @@
-import type { Offer, SearchQuery } from '@contrail/contract';
+import type { Currency, Offer, SearchQuery } from '@contrail/contract';
 
-import { offerIdOf, offerOf, type FlightState } from './offers';
-import type { ScheduledFlight } from './schedules';
+import { offerIdOf, offerOf, searchOfOfferId, type FlightState } from './offers';
+import { scheduleOf, type ScheduledFlight } from './schedules';
 import { change, pickChanged } from './simulator';
 
 /** A flight someone searched for, with every search and offer it was seen in. */
@@ -18,6 +18,32 @@ type Send = (channel: string, data: unknown) => void;
 const flightKeyOf = (flight: ScheduledFlight, query: SearchQuery) =>
   offerIdOf(flight, { ...query, adults: 1, cabin: 'economy' });
 
+/** Sends a flight's new state on every search and offer channel it was seen in. */
+function announce(send: Send, { flight, searches, offers }: Watch, state: FlightState) {
+  for (const [searchId, query] of searches) {
+    send(`search:${searchId}`, offerOf(flight, state, query));
+  }
+  for (const [offerId, query] of offers) {
+    for (const currency of ['CAD', 'USD'] as const) {
+      send(`offer:${offerId}:${currency}`, offerOf(flight, state, { ...query, currency }));
+    }
+  }
+}
+
+/** The scheduled flight and the search an offer id names. */
+function flightOfOffer(offerId: string, currency: Currency) {
+  const query = searchOfOfferId(offerId, currency);
+  const flight =
+    query && scheduleOf(query.from, query.to).find((each) => offerIdOf(each, query) === offerId);
+  return query && flight && { query, flight };
+}
+
+function withSeatsTaken(state: FlightState, seats: number): FlightState {
+  return { ...state, seatsLeft: state.seatsLeft - seats, version: state.version + 1 };
+}
+
+export type FlightBook = ReturnType<typeof createFlightBook>;
+
 /** The state of every flight seen so far, and who watches it. */
 export function createFlightBook(send: Send) {
   const states = new Map<string, FlightState>();
@@ -33,20 +59,28 @@ export function createFlightBook(send: Send) {
     return state;
   }
 
-  function announce({ flight, searches, offers }: Watch, state: FlightState) {
-    for (const [searchId, query] of searches) {
-      send(`search:${searchId}`, offerOf(flight, state, query));
-    }
-    for (const [offerId, query] of offers) {
-      for (const currency of ['CAD', 'USD'] as const) {
-        send(`offer:${offerId}:${currency}`, offerOf(flight, state, { ...query, currency }));
-      }
-    }
+  function update(key: string, state: FlightState) {
+    states.set(key, state);
+    const watch = watched.get(key);
+    if (watch) announce(send, watch, state);
   }
 
+  const offerFor = (flight: ScheduledFlight, query: SearchQuery): Offer =>
+    offerOf(flight, stateOf(flightKeyOf(flight, query), flight), query);
+
   return {
-    offerOf(flight: ScheduledFlight, query: SearchQuery): Offer {
-      return offerOf(flight, stateOf(flightKeyOf(flight, query), flight), query);
+    offerOf: offerFor,
+    /** The offer as it stands now, found by its id alone. */
+    findOffer(offerId: string, currency: Currency): Offer | undefined {
+      const found = flightOfOffer(offerId, currency);
+      return found && offerFor(found.flight, found.query);
+    },
+    /** Sets aside the offer's seats for its adults (`count` 1), or gives them back (`count` -1). */
+    takeSeats(offerId: string, count: 1 | -1) {
+      const found = flightOfOffer(offerId, 'CAD');
+      if (!found) return;
+      const key = flightKeyOf(found.flight, found.query);
+      update(key, withSeatsTaken(stateOf(key, found.flight), count * found.query.adults));
     },
     /** Keeps the flight changing, and sends its changes on the search's and the offer's channels. */
     watch(flight: ScheduledFlight, query: SearchQuery, searchId: string) {
@@ -62,9 +96,7 @@ export function createFlightBook(send: Send) {
         (watch) => stateOf(watch.key, watch.flight).seatsLeft > 0,
       );
       for (const watch of pickChanged(open)) {
-        const state = change(stateOf(watch.key, watch.flight), watch.flight.basePrice);
-        states.set(watch.key, state);
-        announce(watch, state);
+        update(watch.key, change(stateOf(watch.key, watch.flight), watch.flight.basePrice));
       }
     },
   };
