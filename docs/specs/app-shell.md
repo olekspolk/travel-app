@@ -1,0 +1,42 @@
+# App shell
+
+## Problem
+
+Every feature of the app lives in one of three places: searching for flights, the flights the traveller saved, and settings. The app needs that frame before any feature: the native iOS 26 tab bar with its Liquid Glass look, and one stack per tab so each place keeps where the traveller left it.
+
+## Behaviour
+
+Terms are those of `GLOSSARY.md`.
+
+1. The app runs on iPhone with iOS 26 or later.
+2. The app follows the system's light or dark appearance. A choice of its own comes with the settings feature.
+3. The tab bar is the system's: Search, Saved and Settings, in that order, each with an SF Symbol.
+4. The app opens on Search.
+5. Each tab keeps its own stack. Switching to another tab and back shows the screen the traveller left.
+6. Each tab's first screen has a large title: "Search", "Saved", "Settings". Until its feature lands, it shows only that title.
+7. Deep links open the matching tab: `travelapp:///saved` opens Saved.
+
+## Examples
+
+| Given                  | When                                  | Then                                                          |
+| ---------------------- | ------------------------------------- | ------------------------------------------------------------- |
+| —                      | the app starts                        | Search is selected, its screen titled "Search"                |
+| —                      | the traveller taps Saved              | the screen titled "Saved"                                     |
+| —                      | the app opens `travelapp:///settings` | Settings is selected, its screen titled "Settings"            |
+| —                      | the tab bar is shown                  | Search `magnifyingglass`, Saved `heart`, Settings `gearshape` |
+| system appearance dark | the app starts                        | dark tab bar and screens                                      |
+
+## Out of scope
+
+- Android and iPad: the app targets iPhone only.
+- Translations, the theme choice and every other setting: the settings feature.
+- Screens' content: each feature brings its own.
+- A screen for unknown links: Expo Router's default stays.
+
+## Edge cases
+
+- A link to a path no tab has shows Expo Router's "unmatched route" screen.
+
+## Open questions
+
+- None.
