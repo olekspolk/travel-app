@@ -1,0 +1,8 @@
+{
+  "name": "@contrail/contract",
+  "version": "1.0.0",
+  "private": true,
+  "description": "The API contract shared by the app and the mock API (docs/adr/0004-shared-api-contract.md).",
+  "main": "src/index.ts",
+  "types": "src/index.ts"
+}

@@ -1,0 +1,12 @@
+{
+  "name": "@contrail/server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Mock fare API: REST and live updates on one port (docs/specs/mock-api.md).",
+  "scripts": {
+    "dev": "tsx src/main.ts"
+  },
+  "devDependencies": {
+    "tsx": "^4.23.16"
+  }
+}

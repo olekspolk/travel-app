@@ -21,12 +21,18 @@ const esmPackages = [
 process.env.EXPO_PUBLIC_USE_RN_FETCH = '1';
 
 const [expoPackagesPattern, ...otherIgnorePatterns] = expoPreset.transformIgnorePatterns;
+const typescript = expoPreset.transform['\\.[jt]sx?$'];
 
-module.exports = {
+const shared = { clearMocks: true, restoreMocks: true };
+
+const app = {
+  ...shared,
+  displayName: 'app',
   preset: 'jest-expo',
   setupFilesAfterEnv: ['<rootDir>/src/test/setup.ts'],
+  testPathIgnorePatterns: ['/node_modules/', '<rootDir>/server/', '<rootDir>/contract/'],
   // Reuses jest-expo's Babel transform (its own babel-jest, hence the knip.json ignore).
-  transform: { '\\.mjs$': expoPreset.transform['\\.[jt]sx?$'] },
+  transform: { '\\.mjs$': typescript },
   transformIgnorePatterns: [
     expoPackagesPattern.replace('(?!(', `(?!(${esmPackages.join('|')}|`),
     ...otherIgnorePatterns,
@@ -34,6 +40,15 @@ module.exports = {
   // MSW delivers WebSocket events on microtasks and immediates. Faking those stalls them,
   // so fake timers here cover setTimeout, setInterval and Date only.
   fakeTimers: { doNotFake: ['nextTick', 'setImmediate', 'queueMicrotask'] },
-  clearMocks: true,
-  restoreMocks: true,
 };
+
+// The mock API (docs/adr/0003-mock-api-on-nestjs.md) runs in Node, not React Native.
+const server = {
+  ...shared,
+  displayName: 'server',
+  testEnvironment: 'node',
+  roots: ['<rootDir>/server', '<rootDir>/contract'],
+  transform: { '\\.[jt]sx?$': typescript },
+};
+
+module.exports = { projects: [app, server] };

@@ -187,5 +187,11 @@ module.exports = defineConfig([
       'max-nested-callbacks': 'off',
     },
   },
+  {
+    // The mock API and the API contract run outside the app, so the app's data-layer
+    // boundaries (one RTK Query API, one shared socket, feature indexes) don't apply.
+    files: ['server/**', 'contract/**'],
+    rules: { 'no-restricted-imports': 'off', 'no-restricted-globals': 'off' },
+  },
   prettierConfig,
 ]);
