@@ -1,4 +1,4 @@
-import type { Offer } from '@contrail/contract';
+import type { Offer, Price } from '@contrail/contract';
 import { useTranslation } from 'react-i18next';
 import { PlatformColor, StyleSheet, Text, View } from 'react-native';
 
@@ -45,7 +45,7 @@ function useOfferTexts(offer: Offer) {
 }
 
 /** One offer of a search: its flight, times, stops, seats left and price. */
-export function OfferCard({ offer }: { offer: Offer }) {
+export function OfferCard({ offer, firstPrice }: { offer: Offer; firstPrice: Price | undefined }) {
   const { t } = useTranslation('search');
   const texts = useOfferTexts(offer);
   const fewSeats = offer.status === 'available' && offer.seatsLeft <= FEW_SEATS;
@@ -65,9 +65,28 @@ export function OfferCard({ offer }: { offer: Offer }) {
       </View>
       <View style={styles.row}>
         <Text style={[styles.secondary, fewSeats && styles.fewSeats]}>{texts.seats}</Text>
-        <Text style={styles.price}>{texts.price}</Text>
+        <View style={styles.priceRow}>
+          {offer.status === 'available' && firstPrice ? (
+            <PriceChange from={firstPrice} to={offer.price} />
+          ) : null}
+          <Text style={styles.price}>{texts.price}</Text>
+        </View>
       </View>
     </View>
+  );
+}
+
+/** "↓ $12" in green or "↑ $12" in red; nothing while the price hasn't moved. */
+function PriceChange({ from, to }: { from: Price; to: Price }) {
+  const { t } = useTranslation('search');
+  const locale = useLocale();
+  const moved = to.amount - from.amount;
+  if (moved === 0) return null;
+  const amount = formatPrice({ amount: Math.abs(moved), currency: to.currency }, locale);
+  return moved < 0 ? (
+    <Text style={[styles.change, styles.down]}>{t('priceDown', { amount })}</Text>
+  ) : (
+    <Text style={[styles.change, styles.up]}>{t('priceUp', { amount })}</Text>
   );
 }
 
@@ -90,6 +109,10 @@ const styles = StyleSheet.create({
   },
   secondary: { fontSize: 13, color: PlatformColor('secondaryLabel') },
   fewSeats: { color: PlatformColor('systemRed') },
+  priceRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  change: { fontSize: 12, fontWeight: '600' },
+  down: { color: PlatformColor('systemGreen') },
+  up: { color: PlatformColor('systemRed') },
   price: {
     fontSize: 21,
     fontWeight: '700',

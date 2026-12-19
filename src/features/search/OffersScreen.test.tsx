@@ -45,11 +45,19 @@ test('searches what the link asks for, in CAD', async () => {
 });
 
 test('shows skeleton cards while the search loads', async () => {
-  answerSearches(() => HttpResponse.json(torontoToVancouver));
+  const { promise: answered, resolve: answer } = Promise.withResolvers<void>();
+  searchesSent.length = 0;
+  server.use(
+    http.get(`${config.apiUrl}/api/offers`, async () => {
+      await answered;
+      return HttpResponse.json(torontoToVancouver);
+    }),
+  );
 
   await renderRouter('./src/app', { initialUrl: torontoToVancouverLink });
 
   expect(screen.getByLabelText('Loading flights')).toBeOnTheScreen();
+  answer();
   expect(await screen.findByText('AC 115')).toBeOnTheScreen();
   expect(screen.queryByLabelText('Loading flights')).not.toBeOnTheScreen();
 });

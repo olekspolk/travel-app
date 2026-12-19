@@ -1,0 +1,120 @@
+// The offers screen kept live by the market (docs/specs/search.md, rules 13, 16–18).
+
+import { act, renderRouter, screen, within } from 'expo-router/testing-library';
+import { http, HttpResponse } from 'msw';
+import { PlatformColor } from 'react-native';
+
+import { config } from '@/config';
+import { fakeSocketServer } from '@/test/fake-socket-server';
+import { server } from '@/test/server';
+
+import type { Offer } from '@contrail/contract';
+
+import { ac115, torontoToVancouver, torontoToVancouverLink } from './test-offers';
+
+const channel = `search:${torontoToVancouver.searchId}`;
+
+function answerSearches(search = torontoToVancouver) {
+  server.use(http.get(`${config.apiUrl}/api/offers`, () => HttpResponse.json(search)));
+}
+
+const card = (flightNumber: string) =>
+  within(screen.getByLabelText(new RegExp(`^${flightNumber},`)));
+
+const flightNumbersShown = () =>
+  screen.getAllByText(/^(F8 641|PD 2391|AC 115|WS 701)$/).map((text) => text.props.children);
+
+const ac115At = (amount: number, version: number): Offer => ({
+  ...ac115,
+  price: { amount, currency: 'CAD' },
+  version,
+});
+
+async function openOffersListening() {
+  const socketServer = fakeSocketServer();
+  answerSearches();
+  await renderRouter('./src/app', { initialUrl: torontoToVancouverLink });
+  await screen.findByText('AC 115');
+  await screen.findByText('Live');
+  return socketServer;
+}
+
+test('shows no price change before the market moves', async () => {
+  await openOffersListening();
+
+  expect(card('AC 115').queryByText(/[↑↓]/)).not.toBeOnTheScreen();
+});
+
+test('updates an offer the market changes, with its price change', async () => {
+  const socketServer = await openOffersListening();
+
+  await act(() => socketServer.send(channel, ac115At(37700, 1)));
+
+  expect(await card('AC 115').findByText('$377')).toBeOnTheScreen();
+  expect(card('AC 115').getByText('↓ $12')).toHaveStyle({ color: PlatformColor('systemGreen') });
+});
+
+test('ignores a change older than the offer shown', async () => {
+  const socketServer = await openOffersListening();
+
+  await act(() => socketServer.send(channel, ac115At(40100, 2)));
+  await card('AC 115').findByText('$401');
+  await act(() => socketServer.send(channel, ac115At(37700, 1)));
+  await act(() => socketServer.send(channel, { ...ac115At(40100, 3), seatsLeft: 3 }));
+
+  expect(await card('AC 115').findByText('3 seats left')).toBeOnTheScreen();
+  expect(card('AC 115').getByText('$401')).toBeOnTheScreen();
+  expect(card('AC 115').getByText('↑ $12')).toHaveStyle({ color: PlatformColor('systemRed') });
+});
+
+test('ignores a message that is not an offer', async () => {
+  const socketServer = await openOffersListening();
+
+  await act(() => socketServer.send(channel, { id: ac115.id, price: 1 }));
+  await act(() => socketServer.send(channel, { ...ac115At(40100, 1), seatsLeft: 3 }));
+
+  expect(await card('AC 115').findByText('3 seats left')).toBeOnTheScreen();
+});
+
+test('shows an offer the market sells out as sold out', async () => {
+  const socketServer = await openOffersListening();
+
+  await act(() =>
+    socketServer.send(channel, { ...ac115, seatsLeft: 0, status: 'sold-out', version: 1 }),
+  );
+
+  expect(await card('AC 115').findByText('Sold out')).toBeOnTheScreen();
+});
+
+test('orders the offers again when a change moves one', async () => {
+  const socketServer = await openOffersListening();
+
+  await act(() => socketServer.send(channel, ac115At(33000, 1)));
+
+  await card('AC 115').findByText('$330');
+  expect(flightNumbersShown()).toEqual(['AC 115', 'WS 701', 'PD 2391', 'F8 641']);
+});
+
+test('says it is reconnecting while the connection is down', async () => {
+  const socketServer = await openOffersListening();
+
+  await act(() => socketServer.goDown());
+
+  expect(await screen.findByText('Reconnecting…')).toBeOnTheScreen();
+  expect(screen.queryByText('Live')).not.toBeOnTheScreen();
+});
+
+test('loads the search again after the connection comes back, keeping the price change', async () => {
+  jest.useFakeTimers();
+  const socketServer = await openOffersListening();
+
+  await act(() => socketServer.goDown());
+  await screen.findByText('Reconnecting…');
+  answerSearches({ ...torontoToVancouver, offers: [ac115At(40100, 3)] });
+  socketServer.restart();
+  await act(() => jest.advanceTimersByTimeAsync(1_000));
+
+  expect(await card('AC 115').findByText('$401')).toBeOnTheScreen();
+  expect(card('AC 115').getByText('↑ $12')).toBeOnTheScreen();
+  expect(screen.getByText('Live')).toBeOnTheScreen();
+});

@@ -8,6 +8,7 @@ import { useLocale } from '@/i18n';
 
 import { useSearchQuery } from './api';
 import { formatSearchDate } from './format';
+import { LiveStatus } from './LiveStatus';
 import { OfferCard } from './OfferCard';
 import { orderOffers, type Order } from './offer-order';
 import { OrderPicker } from './OrderPicker';
@@ -37,7 +38,9 @@ function SearchOffers({ search }: { search: SearchQuery }) {
 function SearchOffersContent({ search }: { search: SearchQuery }) {
   const { t } = useTranslation('search');
   const locale = useLocale();
-  const { data, isLoading, isError, refetch } = useSearchQuery(search);
+  const { data, isLoading, isError, refetch } = useSearchQuery(search, {
+    refetchOnReconnect: true,
+  });
   const [order, setOrder] = useState<Order>('best');
   if (isLoading) return <OfferSkeletons />;
   if (isError || !data) {
@@ -54,10 +57,11 @@ function SearchOffersContent({ search }: { search: SearchQuery }) {
       contentContainerStyle={styles.list}
       data={orderOffers(data.offers, order)}
       keyExtractor={(offer) => offer.id}
-      renderItem={({ item }) => <OfferCard offer={item} />}
+      renderItem={({ item }) => <OfferCard offer={item} firstPrice={data.firstPrices[item.id]} />}
       ListHeaderComponent={
         <View style={styles.header}>
           <Text style={styles.summary}>{summary}</Text>
+          <LiveStatus />
           <OrderPicker order={order} onChange={setOrder} />
         </View>
       }
