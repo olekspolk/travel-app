@@ -8,10 +8,11 @@ import {
 
 import { offerIdOf, offerOf, searchOfOfferId, type FlightState } from './offers';
 import { scheduleOf, type ScheduledFlight } from './schedules';
+import { checkSearch } from './search-rules';
 import { change, pickChanged } from './market-moves';
 
-/** A flight someone searched for, with every search and offer it was seen in. */
-type Watch = {
+/** Who hears about a flight's changes: every search and offer it was seen or listened to in. */
+type Audience = {
   key: string;
   flight: ScheduledFlight;
   searches: Map<string, SearchQuery>;
@@ -26,7 +27,7 @@ const flightKeyOf = (flight: ScheduledFlight, query: SearchQuery) =>
   offerIdOf(flight, { ...query, adults: 1, cabin: 'economy' });
 
 /** Sends a flight's new state on every search and offer channel it was seen in. */
-function announce(channels: Channels, { flight, searches, offers }: Watch, state: FlightState) {
+function announce(channels: Channels, { flight, searches, offers }: Audience, state: FlightState) {
   const sendOffer = (channel: string, query: SearchQuery) => {
     if (channels.has(channel)) channels.send(channel, offerOf(flight, state, query));
   };
@@ -38,51 +39,59 @@ function announce(channels: Channels, { flight, searches, offers }: Watch, state
   }
 }
 
-/** The scheduled flight and the search an offer id names. */
+/** The scheduled flight and the search an offer id names, if that search is one airlines publish. */
 function flightOfOffer(offerId: string, currency: Currency) {
   const query = searchOfOfferId(offerId, currency);
-  const flight =
-    query && scheduleOf(query.from, query.to).find((each) => offerIdOf(each, query) === offerId);
-  return query && flight && { query, flight };
+  if (!query || checkSearch(query, new Date()).kind !== 'published') return undefined;
+  const flight = scheduleOf(query.from, query.to).find(
+    (each) => offerIdOf(each, query) === offerId,
+  );
+  return flight && { query, flight };
 }
 
-/** Watches a flight seen in an offer, and in a search if it came from one. */
-function addWatch(
-  watched: Map<string, Watch>,
+/** Adds an offer, and the search it came from if any, to its flight's audience; returns the key. */
+function addAudience(
+  audiences: Map<string, Audience>,
   { flight, query, searchId }: { flight: ScheduledFlight; query: SearchQuery; searchId?: string },
 ) {
   const key = flightKeyOf(flight, query);
-  const watch = watched.get(key) ?? { key, flight, searches: new Map(), offers: new Map() };
-  if (searchId !== undefined) watch.searches.set(searchId, query);
-  watch.offers.set(offerIdOf(flight, query), query);
-  watched.set(key, watch);
+  const audience = audiences.get(key) ?? { key, flight, searches: new Map(), offers: new Map() };
+  if (searchId !== undefined) audience.searches.set(searchId, query);
+  audience.offers.set(offerIdOf(flight, query), query);
+  audiences.set(key, audience);
+  return key;
 }
 
 function withSeatsTaken(state: FlightState, seats: number): FlightState {
   return { ...state, seatsLeft: state.seatsLeft - seats, version: state.version + 1 };
 }
 
+/** A flight's state, starting from its schedule the first time anyone asks. */
+function stateIn(states: Map<string, FlightState>, key: string, flight: ScheduledFlight) {
+  const state = states.get(key) ?? {
+    economyPrice: flight.basePrice,
+    seatsLeft: flight.seats,
+    version: 0,
+  };
+  states.set(key, state);
+  return state;
+}
+
 export type FlightBook = ReturnType<typeof createFlightBook>;
 
-/** The state of every flight seen so far, and who watches it. */
+/** The state of every flight seen so far, who hears about it, and which ones the market moves. */
 export function createFlightBook(channels: Channels) {
   const states = new Map<string, FlightState>();
-  const watched = new Map<string, Watch>();
+  const audiences = new Map<string, Audience>();
+  /** Flights in a search or saved: the market moves only these. */
+  const watched = new Set<string>();
 
-  function stateOf(key: string, flight: ScheduledFlight): FlightState {
-    const state = states.get(key) ?? {
-      economyPrice: flight.basePrice,
-      seatsLeft: flight.seats,
-      version: 0,
-    };
-    states.set(key, state);
-    return state;
-  }
+  const stateOf = (key: string, flight: ScheduledFlight) => stateIn(states, key, flight);
 
   function update(key: string, state: FlightState) {
     states.set(key, state);
-    const watch = watched.get(key);
-    if (watch) announce(channels, watch, state);
+    const audience = audiences.get(key);
+    if (audience) announce(channels, audience, state);
   }
 
   const offerFor = (flight: ScheduledFlight, query: SearchQuery): Offer =>
@@ -104,20 +113,26 @@ export function createFlightBook(channels: Channels) {
     },
     /** Keeps the flight changing, and sends its changes on the search's and the offer's channels. */
     watch(flight: ScheduledFlight, query: SearchQuery, searchId: string) {
-      addWatch(watched, { flight, query, searchId });
+      watched.add(addAudience(audiences, { flight, query, searchId }));
     },
     /** Keeps a saved offer's flight changing, and sends its changes on the offer's channels. */
     watchOffer(offerId: string) {
       const found = flightOfOffer(offerId, 'CAD');
-      if (found) addWatch(watched, found);
+      if (found) watched.add(addAudience(audiences, found));
+    },
+    /** Sends the offer's changes on its channels, without making the market move it. */
+    follow(offerId: string) {
+      const found = flightOfOffer(offerId, 'CAD');
+      if (found) addAudience(audiences, found);
     },
     /** Changes 1–3 watched flights that still have seats, and sends each change. */
     changeSome() {
-      const open = [...watched.values()].filter(
-        (watch) => stateOf(watch.key, watch.flight).seatsLeft > 0,
-      );
-      for (const watch of pickChanged(open)) {
-        update(watch.key, change(stateOf(watch.key, watch.flight), watch.flight.basePrice));
+      const open = [...watched].flatMap((key) => {
+        const audience = audiences.get(key);
+        return audience && stateOf(key, audience.flight).seatsLeft > 0 ? [audience] : [];
+      });
+      for (const { key, flight } of pickChanged(open)) {
+        update(key, change(stateOf(key, flight), flight.basePrice));
       }
     },
   };

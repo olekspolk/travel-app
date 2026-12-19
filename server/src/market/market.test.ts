@@ -222,6 +222,14 @@ describe('offer', () => {
     expect(market.offer(searched.id, 'CAD')).toEqual(searched);
   });
 
+  test.each([
+    ['a date before today', 'YYZ-YVR.2026-12-19.AC115.1.economy'],
+    ['a date not published yet', 'YYZ-YVR.2027-11-16.AC115.1.economy'],
+    ['an unknown airport', 'ZZZ-YVR.2027-01-15.AC115.1.economy'],
+  ])('finds no offer for an id with %s', (_case, offerId) => {
+    expect(market.offer(offerId, 'CAD')).toBeUndefined();
+  });
+
   test('finds no offer for an unknown id', () => {
     expect(market.offer('YYZ-YVR.2027-01-15.AC999.1.economy', 'CAD')).toBeUndefined();
     expect(market.offer('not an offer', 'CAD')).toBeUndefined();
@@ -314,6 +322,44 @@ describe('market', () => {
         latestCad.version,
       );
     }
+  });
+});
+
+describe('offer channels', () => {
+  const ac115 = (adults: number) => `YYZ-YVR.2027-01-15.AC115.${adults}.economy`;
+  const standard = { amount: 45500, currency: 'CAD' } as const;
+
+  test('sends a hold on an offer reached by its id alone to its listeners', () => {
+    const sent = listen(`offer:${ac115(1)}:CAD`);
+
+    heldOf(
+      market.placeHold({
+        key: 'k1',
+        offerId: ac115(1),
+        fareId: 'standard',
+        expectedPrice: standard,
+      }),
+    );
+
+    expect(sent.map((each) => OfferSchema.parse(each.data).seatsLeft)).toEqual([3]);
+  });
+
+  test('sends a change of a flight on the offer channels of every adults count listened to', () => {
+    offersOf(torontoToVancouver);
+    const sent = listen(`offer:${ac115(2)}:USD`);
+
+    heldOf(
+      market.placeHold({
+        key: 'k1',
+        offerId: ac115(1),
+        fareId: 'standard',
+        expectedPrice: standard,
+      }),
+    );
+
+    expect(sent.map((each) => OfferSchema.parse(each.data))).toMatchObject([
+      { id: ac115(2), seatsLeft: 3, version: 1, price: { currency: 'USD' } },
+    ]);
   });
 });
 

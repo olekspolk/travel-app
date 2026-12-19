@@ -10,7 +10,7 @@ import type {
 } from '@contrail/contract';
 
 import { findAirports } from './airports';
-import { createChannels } from './channels';
+import { createChannels, offerIdOfChannel } from './channels';
 import { createFlightBook } from './flight-book';
 import { createHolds, type HoldResult } from './holds';
 import { searchIdOf } from './offers';
@@ -81,6 +81,8 @@ export function createMarket(): Market {
     saved: saved.list,
     on(channel, listener) {
       const stop = channels.on(channel, listener);
+      const offerId = offerIdOfChannel(channel);
+      if (offerId !== undefined) flights.follow(offerId);
       const ended = holds.endedOn(channel);
       if (ended) listener(ended);
       return stop;

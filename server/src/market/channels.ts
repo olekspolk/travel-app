@@ -1,5 +1,11 @@
 type Listener = (data: unknown) => void;
 
+/** The offer id an `offer:<offerId>:<currency>` channel names. */
+export function offerIdOfChannel(channel: string): string | undefined {
+  const [kind, offerId] = channel.split(':');
+  return kind === 'offer' ? offerId : undefined;
+}
+
 /** Who listens to which channel. A channel name is a string such as `search:<id>`. */
 export function createChannels() {
   const listeners = new Map<string, Set<Listener>>();
