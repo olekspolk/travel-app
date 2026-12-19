@@ -1,11 +1,23 @@
 import { fireEvent, screen } from '@testing-library/react-native';
 
-/**
- * Picks `value` in a SwiftUI picker from `@expo/ui`, as iOS reports it. Its options are native
- * views with no text in the test renderer, so the picker is found by its `testID`.
- */
+// SwiftUI controls from `@expo/ui` are native views with no text in the test renderer, so these
+// find them by `testID` and send the event iOS would send.
+
+/** Picks `value` in a `Picker`. */
 export async function chooseInNativePicker(testID: string, value: string | number) {
   await fireEvent(screen.getByTestId(testID), 'selectionChange', {
     nativeEvent: { selection: value },
   });
+}
+
+/** Picks the day of `date` in a `DatePicker`. */
+export async function chooseNativeDate(testID: string, date: Date) {
+  await fireEvent(screen.getByTestId(testID), 'dateChange', {
+    nativeEvent: { date: date.toISOString() },
+  });
+}
+
+/** Sets a `Stepper` to `value`. */
+export async function stepNativeStepper(testID: string, value: number) {
+  await fireEvent(screen.getByTestId(testID), 'valueChange', { nativeEvent: { value } });
 }

@@ -1,7 +1,9 @@
 import {
+  AirportSchema,
   channelOf,
   OfferSchema,
   SearchSchema,
+  type Airport,
   type Offer,
   type Price,
   type SearchQuery,
@@ -27,8 +29,21 @@ function applyOfferChange(search: LiveSearch, data: unknown) {
   if (shown && changed.version > shown.version) search.offers[index] = changed;
 }
 
+const AirportsSchema = AirportSchema.array();
+
 const searchApi = api.injectEndpoints({
   endpoints: (build) => ({
+    /** `GET /api/airports?q=`: the airports whose code, city or name starts with `q`. */
+    airports: build.query<Airport[], string>({
+      query: (q) => ({ url: 'api/airports', params: { q } }),
+      transformResponse: (response: unknown) => {
+        const parsed = AirportsSchema.safeParse(response);
+        if (!parsed.success) {
+          throw new Error('The airports answer breaks the contract.', { cause: parsed.error });
+        }
+        return parsed.data;
+      },
+    }),
     /** `GET /api/offers`: the offers of a search (docs/specs/mock-api.md, rules 3–10), kept live. */
     search: build.query<LiveSearch, SearchQuery>({
       query: (search) => ({ url: 'api/offers', params: search }),
@@ -59,4 +74,4 @@ const searchApi = api.injectEndpoints({
   }),
 });
 
-export const { useSearchQuery } = searchApi;
+export const { useAirportsQuery, useSearchQuery } = searchApi;
