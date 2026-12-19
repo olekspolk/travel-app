@@ -17,7 +17,7 @@ import { searchIdOf } from './offers';
 import { createSavedFlights } from './saved';
 import { scheduleOf } from './schedules';
 import { checkSearch } from './search-rules';
-import { nextWait } from './simulator';
+import { nextWait } from './market-moves';
 
 type SearchResult =
   { kind: 'found'; search: Search } | { kind: 'invalid'; field: keyof SearchQuery };

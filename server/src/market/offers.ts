@@ -23,18 +23,18 @@ function timeZoneOf(code: string): string {
 function segmentsOf(flight: ScheduledFlight, query: SearchQuery): Segment[] {
   let from = query.from;
   let departure = instantOf(query.date, flight.departs, timeZoneOf(from));
-  return flight.legs.map((leg) => {
-    departure = new Date(departure.getTime() + (leg.layoverMinutes ?? 0) * 60_000);
-    const arrival = new Date(departure.getTime() + leg.minutes * 60_000);
+  return flight.segments.map((planned) => {
+    departure = new Date(departure.getTime() + (planned.layoverMinutes ?? 0) * 60_000);
+    const arrival = new Date(departure.getTime() + planned.minutes * 60_000);
     const segment = {
-      flightNumber: leg.flightNumber,
+      flightNumber: planned.flightNumber,
       from,
-      to: leg.to,
+      to: planned.to,
       departure: { at: localIso(departure, timeZoneOf(from)), timeZone: timeZoneOf(from) },
-      arrival: { at: localIso(arrival, timeZoneOf(leg.to)), timeZone: timeZoneOf(leg.to) },
-      aircraft: leg.aircraft,
+      arrival: { at: localIso(arrival, timeZoneOf(planned.to)), timeZone: timeZoneOf(planned.to) },
+      aircraft: planned.aircraft,
     };
-    from = leg.to;
+    from = planned.to;
     departure = arrival;
     return segment;
   });
@@ -46,7 +46,7 @@ export function offerOf(flight: ScheduledFlight, state: FlightState, query: Sear
   const [basic] = fares;
   const first = segments[0];
   const last = segments.at(-1);
-  if (!first || !last || !basic) throw new Error('An offer has at least one leg and one fare.');
+  if (!first || !last || !basic) throw new Error('An offer has at least one segment and one fare.');
   return {
     id: offerIdOf(flight, query),
     airline: flight.airline,
@@ -63,7 +63,7 @@ export function offerOf(flight: ScheduledFlight, state: FlightState, query: Sear
 
 /** "YYZ-YVR.2027-01-15.AC115.1.economy": enough to find the offer again without a search. */
 export function offerIdOf(flight: ScheduledFlight, query: SearchQuery): string {
-  const number = flight.legs[0]?.flightNumber.replace(' ', '') ?? '';
+  const number = flight.segments[0]?.flightNumber.replace(' ', '') ?? '';
   return [`${query.from}-${query.to}`, query.date, number, query.adults, query.cabin].join('.');
 }
 

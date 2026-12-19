@@ -8,7 +8,7 @@ import {
 
 import { offerIdOf, offerOf, searchOfOfferId, type FlightState } from './offers';
 import { scheduleOf, type ScheduledFlight } from './schedules';
-import { change, pickChanged } from './simulator';
+import { change, pickChanged } from './market-moves';
 
 /** A flight someone searched for, with every search and offer it was seen in. */
 type Watch = {

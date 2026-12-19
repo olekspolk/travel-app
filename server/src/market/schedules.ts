@@ -1,14 +1,14 @@
-/** A flight that runs every day: its legs, and its starting price and seats for each date. */
+/** A flight that runs every day: its segments, and its starting price and seats for each date. */
 export type ScheduledFlight = {
   airline: { code: string; name: string };
   /** Local time at the origin airport, HH:MM. */
   departs: string;
-  legs: {
+  segments: {
     flightNumber: string;
     to: string;
     minutes: number;
     aircraft: string;
-    /** Minutes on the ground before this leg, at the airport the last leg landed at. */
+    /** Minutes on the ground before this segment, at the airport the last segment landed at. */
     layoverMinutes?: number;
   }[];
   /** Basic economy for one adult, in CAD cents. */
@@ -27,7 +27,7 @@ const FIXED: Record<string, ScheduledFlight[]> = {
     {
       airline: FLAIR,
       departs: '06:00',
-      legs: [
+      segments: [
         { flightNumber: 'F8 641', to: 'YYC', minutes: 275, aircraft: 'Boeing 737-800' },
         {
           flightNumber: 'F8 643',
@@ -43,21 +43,21 @@ const FIXED: Record<string, ScheduledFlight[]> = {
     {
       airline: PORTER,
       departs: '07:15',
-      legs: [{ flightNumber: 'PD 2391', to: 'YVR', minutes: 315, aircraft: 'Embraer E195-E2' }],
+      segments: [{ flightNumber: 'PD 2391', to: 'YVR', minutes: 315, aircraft: 'Embraer E195-E2' }],
       basePrice: 41800,
       seats: 12,
     },
     {
       airline: AIR_CANADA,
       departs: '08:00',
-      legs: [{ flightNumber: 'AC 115', to: 'YVR', minutes: 325, aircraft: 'Boeing 737 MAX 8' }],
+      segments: [{ flightNumber: 'AC 115', to: 'YVR', minutes: 325, aircraft: 'Boeing 737 MAX 8' }],
       basePrice: 38900,
       seats: 4,
     },
     {
       airline: WESTJET,
       departs: '10:30',
-      legs: [{ flightNumber: 'WS 701', to: 'YVR', minutes: 325, aircraft: 'Boeing 737-800' }],
+      segments: [{ flightNumber: 'WS 701', to: 'YVR', minutes: 325, aircraft: 'Boeing 737-800' }],
       basePrice: 34200,
       seats: 15,
     },
@@ -96,7 +96,7 @@ function generatedFlight(random: () => number, to: string): ScheduledFlight {
   return {
     airline,
     departs: `${hours}:${minutes}`,
-    legs: [
+    segments: [
       {
         flightNumber: `${airline.code} ${between(100, 2999)}`,
         to,
