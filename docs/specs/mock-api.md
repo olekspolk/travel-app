@@ -6,7 +6,7 @@ The app needs a fare API that behaves like a real one: prices change while the t
 
 ## Behaviour
 
-Terms are those of `GLOSSARY.md`. Prices are integers in minor units with a currency code. Server timestamps are UTC (`Z`); flight times carry the offset of their airport.
+Terms are those of `GLOSSARY.md`. Prices are integers in minor units with a currency code. Server timestamps are UTC (`Z`); flight times carry the offset of their airport. Failures answer with a body of `ApiErrorSchema` in `contract/`: a malformed request other than a search is a 400 `{ "error": "invalid-request", "field": "<name>" }`, an unknown id a 404 `{ "error": "not-found" }`.
 
 ### Airports
 

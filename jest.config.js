@@ -48,7 +48,21 @@ const server = {
   displayName: 'server',
   testEnvironment: 'node',
   roots: ['<rootDir>/server', '<rootDir>/contract'],
-  transform: { '\\.[jt]sx?$': typescript },
+  // SWC compiles Nest's decorators. Like tsx, which runs the server, it emits no decorator
+  // metadata, so a missing @Inject fails here too.
+  transform: {
+    '\\.ts$': [
+      '@swc/jest',
+      {
+        jsc: {
+          parser: { syntax: 'typescript', decorators: true },
+          transform: { legacyDecorator: true },
+          target: 'es2023',
+        },
+        module: { type: 'commonjs' },
+      },
+    ],
+  },
 };
 
 module.exports = { projects: [app, server] };

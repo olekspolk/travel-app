@@ -21,3 +21,4 @@ export {
 } from './offer';
 export { HoldRequestSchema, HoldSchema, type Hold, type HoldRequest } from './hold';
 export { SavedFlightSchema, type SavedFlight } from './saved';
+export { ApiErrorSchema, type ApiError } from './error';
