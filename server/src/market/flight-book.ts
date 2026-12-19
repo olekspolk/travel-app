@@ -38,6 +38,18 @@ function flightOfOffer(offerId: string, currency: Currency) {
   return query && flight && { query, flight };
 }
 
+/** Watches a flight seen in an offer, and in a search if it came from one. */
+function addWatch(
+  watched: Map<string, Watch>,
+  { flight, query, searchId }: { flight: ScheduledFlight; query: SearchQuery; searchId?: string },
+) {
+  const key = flightKeyOf(flight, query);
+  const watch = watched.get(key) ?? { key, flight, searches: new Map(), offers: new Map() };
+  if (searchId !== undefined) watch.searches.set(searchId, query);
+  watch.offers.set(offerIdOf(flight, query), query);
+  watched.set(key, watch);
+}
+
 function withSeatsTaken(state: FlightState, seats: number): FlightState {
   return { ...state, seatsLeft: state.seatsLeft - seats, version: state.version + 1 };
 }
@@ -84,11 +96,12 @@ export function createFlightBook(send: Send) {
     },
     /** Keeps the flight changing, and sends its changes on the search's and the offer's channels. */
     watch(flight: ScheduledFlight, query: SearchQuery, searchId: string) {
-      const key = flightKeyOf(flight, query);
-      const watch = watched.get(key) ?? { key, flight, searches: new Map(), offers: new Map() };
-      watch.searches.set(searchId, query);
-      watch.offers.set(offerIdOf(flight, query), query);
-      watched.set(key, watch);
+      addWatch(watched, { flight, query, searchId });
+    },
+    /** Keeps a saved offer's flight changing, and sends its changes on the offer's channels. */
+    watchOffer(offerId: string) {
+      const found = flightOfOffer(offerId, 'CAD');
+      if (found) addWatch(watched, found);
     },
     /** Changes 1–3 watched flights that still have seats, and sends each change. */
     changeSome() {

@@ -20,3 +20,4 @@ export {
   type Segment,
 } from './offer';
 export { HoldRequestSchema, HoldSchema, type Hold, type HoldRequest } from './hold';
+export { SavedFlightSchema, type SavedFlight } from './saved';

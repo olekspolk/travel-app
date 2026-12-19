@@ -4,6 +4,7 @@ import type {
   Hold,
   HoldRequest,
   Offer,
+  SavedFlight,
   Search,
   SearchQuery,
 } from '@contrail/contract';
@@ -13,6 +14,7 @@ import { createChannels } from './channels';
 import { createFlightBook } from './flight-book';
 import { createHolds, type HoldResult } from './holds';
 import { searchIdOf } from './offers';
+import { createSavedFlights } from './saved';
 import { scheduleOf } from './schedules';
 import { checkSearch } from './search-rules';
 import { nextWait } from './simulator';
@@ -28,6 +30,12 @@ export type Market = {
   search(query: SearchQuery): SearchResult;
   /** The offer as it stands now, found by its id alone (deep links, saved flights). */
   offer(offerId: string, currency: Currency): Offer | undefined;
+  /** Saves an offer with its current Basic price, which the first save keeps. */
+  save(offerId: string): 'saved' | 'not-found';
+  /** Forgets a saved flight; one that was never saved is fine too. */
+  unsave(offerId: string): void;
+  /** Saved flights, newest first, in the currency. */
+  saved(currency: Currency): SavedFlight[];
   /**
    * Listens to a channel: `search:<searchId>`, `offer:<offerId>:<currency>` or `hold:<holdId>`.
    * A hold that already ended is sent at once. Returns a function that stops listening.
@@ -46,6 +54,7 @@ export function createMarket(): Market {
   const channels = createChannels();
   const flights = createFlightBook(channels.send);
   const holds = createHolds(flights, channels.send);
+  const saved = createSavedFlights(flights);
 
   let timer = setTimeout(function tick() {
     flights.changeSome();
@@ -67,6 +76,9 @@ export function createMarket(): Market {
     placeHold: holds.place,
     hold: holds.find,
     releaseHold: holds.release,
+    save: saved.save,
+    unsave: saved.unsave,
+    saved: saved.list,
     on(channel, listener) {
       const stop = channels.on(channel, listener);
       const ended = holds.endedOn(channel);

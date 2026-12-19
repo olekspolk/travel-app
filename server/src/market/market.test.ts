@@ -488,9 +488,76 @@ describe('holds', () => {
 });
 
 describe('saved flights', () => {
-  test.todo('saves an offer with its current Basic price');
-  test.todo('keeps the first saved price when an offer is saved again');
-  test.todo('lists saved flights newest first in the requested currency');
-  test.todo('removes a saved flight, also one that was never saved');
-  test.todo('watches saved offers');
+  test('saves an offer with its current Basic price', () => {
+    const offer = offerOf(torontoToVancouver, 'AC 115');
+
+    expect(market.save(offer.id)).toBe('saved');
+
+    expect(market.saved('CAD')).toEqual([
+      {
+        offer,
+        savedPrice: { amount: 38900, currency: 'CAD' },
+        savedAt: '2026-12-20T14:12:00.000Z',
+      },
+    ]);
+  });
+
+  test('saves no offer the market never made', () => {
+    expect(market.save('YYZ-YVR.2027-01-15.AC999.1.economy')).toBe('not-found');
+    expect(market.saved('CAD')).toEqual([]);
+  });
+  test('keeps the first saved price when an offer is saved again', () => {
+    const offers = offersOf(torontoToVancouver);
+    for (const offer of offers) market.save(offer.id);
+    const moved = () =>
+      offers.find((offer) => market.offer(offer.id, 'CAD')?.price.amount !== offer.price.amount);
+    for (let tries = 0; tries < 720 && !moved(); tries++) jest.advanceTimersByTime(5_000);
+    const offer = moved();
+
+    market.save(offer?.id ?? '');
+
+    const savedAgain = market.saved('CAD').find((each) => each.offer.id === offer?.id);
+    expect(savedAgain?.savedPrice).toEqual(offer?.price);
+    expect(savedAgain?.offer.price).not.toEqual(offer?.price);
+  });
+  test('lists saved flights newest first in the requested currency', () => {
+    const ac115 = offerOf(torontoToVancouver, 'AC 115');
+    const ws701 = offerOf(torontoToVancouver, 'WS 701');
+    market.save(ac115.id);
+    jest.advanceTimersByTime(1_000);
+    market.save(ws701.id);
+
+    const saved = market.saved('USD');
+
+    expect(saved.map(({ offer, savedPrice, savedAt }) => [offer.id, savedPrice, savedAt])).toEqual([
+      [ws701.id, { amount: 24966, currency: 'USD' }, '2026-12-20T14:12:01.000Z'],
+      [ac115.id, { amount: 28397, currency: 'USD' }, '2026-12-20T14:12:00.000Z'],
+    ]);
+    expect(saved.map(({ offer }) => offer.price)).toEqual([
+      { amount: 24966, currency: 'USD' },
+      { amount: 28397, currency: 'USD' },
+    ]);
+  });
+  test('removes a saved flight, also one that was never saved', () => {
+    const ac115 = offerOf(torontoToVancouver, 'AC 115');
+    const ws701 = offerOf(torontoToVancouver, 'WS 701');
+    market.save(ac115.id);
+
+    market.unsave(ac115.id);
+    market.unsave(ws701.id);
+
+    expect(market.saved('CAD')).toEqual([]);
+  });
+  test('watches saved offers', () => {
+    const offerId = offerOf(torontoToVancouver, 'AC 115').id;
+    market.close();
+    market = createMarket();
+    market.save(offerId);
+    const changes = listen(`offer:${offerId}:CAD`);
+
+    jest.advanceTimersByTime(15_000);
+
+    expect(changes.length).toBeGreaterThan(0);
+    expect(OfferSchema.parse(changes[0]?.data).version).toBe(1);
+  });
 });
