@@ -10,7 +10,7 @@ The app speaks English and French, the two official languages of Canada, where i
 
 - Strings go through i18next and react-i18next: `useTranslation('<feature>')` and `t('key')`. Each feature keeps its English and French strings in its own folder and registers them as a namespace with `src/i18n/`.
 - The language is French when the device's first language (`getLocales()` from `expo-localization`) is French, and English otherwise.
-- Prices, times and durations are formatted with `Intl` in the language's Canadian locale, `en-CA` or `fr-CA`. A flight's local time is read from its ISO 8601 string, which carries the airport's offset, so no time-zone database is needed on the device.
+- Prices and dates are formatted with `Intl` in the language's Canadian locale, `en-CA` or `fr-CA`. Clock times ("8:00 a.m.", "8 h 00") are built by hand, because Hermes on iOS prints them in the system's own pattern ("8:00 AM"). A flight's local time is read from its ISO 8601 string, which carries the airport's offset, so no time-zone database is needed on the device.
 - The search form needs no form library: every field is a choice from a list, a picker or a stepper, with nothing typed to validate. The first form with typed input gets one, with its own ADR.
 
 ## Considered options

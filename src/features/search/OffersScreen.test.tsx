@@ -1,58 +1,47 @@
 // The offers screen of docs/specs/search.md, opened from a link (rules 11–15, 19, 20).
 
 import { userEvent } from '@testing-library/react-native';
-import { renderRouter, screen, within } from 'expo-router/testing-library';
-import { http, HttpResponse } from 'msw';
+import { renderRouter, screen } from 'expo-router/testing-library';
+import { HttpResponse } from 'msw';
 import { PlatformColor } from 'react-native';
 
-import { config } from '@/config';
 import { chooseInNativePicker } from '@/test/native-controls';
-import { server } from '@/test/server';
 
-import { ac115, f8641, pd2391, torontoToVancouver, torontoToVancouverLink } from './test-offers';
-
-const searchesSent: URLSearchParams[] = [];
-
-function answerSearches(answer: () => Response) {
-  searchesSent.length = 0;
-  server.use(
-    http.get(`${config.apiUrl}/api/offers`, ({ request }) => {
-      searchesSent.push(new URL(request.url).searchParams);
-      return answer();
-    }),
-  );
-}
-
-const flightNumbersShown = () =>
-  screen.getAllByText(/^(F8 641|PD 2391|AC 115|WS 701)$/).map((text) => text.props.children);
-
-const card = (flightNumber: string) => screen.getByLabelText(new RegExp(`^${flightNumber},`));
+import {
+  ac115,
+  answerSearches,
+  card,
+  f8641,
+  flightNumbersShown,
+  pd2391,
+  torontoToVancouver,
+  torontoToVancouverLink,
+} from './test-offers';
 
 test('searches what the link asks for, in CAD', async () => {
-  answerSearches(() => HttpResponse.json(torontoToVancouver));
+  const searchesSent = answerSearches();
 
   await renderRouter('./src/app', { initialUrl: torontoToVancouverLink });
 
   expect(await screen.findByText('AC 115')).toBeOnTheScreen();
-  expect(Object.fromEntries(searchesSent[0] ?? [])).toEqual({
-    from: 'YYZ',
-    to: 'YVR',
-    date: '2027-01-15',
-    adults: '1',
-    cabin: 'economy',
-    currency: 'CAD',
-  });
+  expect(searchesSent).toEqual([
+    {
+      from: 'YYZ',
+      to: 'YVR',
+      date: '2027-01-15',
+      adults: '1',
+      cabin: 'economy',
+      currency: 'CAD',
+    },
+  ]);
 });
 
 test('shows skeleton cards while the search loads', async () => {
   const { promise: answered, resolve: answer } = Promise.withResolvers<void>();
-  searchesSent.length = 0;
-  server.use(
-    http.get(`${config.apiUrl}/api/offers`, async () => {
-      await answered;
-      return HttpResponse.json(torontoToVancouver);
-    }),
-  );
+  answerSearches(async () => {
+    await answered;
+    return HttpResponse.json(torontoToVancouver);
+  });
 
   await renderRouter('./src/app', { initialUrl: torontoToVancouverLink });
 
@@ -63,7 +52,7 @@ test('shows skeleton cards while the search loads', async () => {
 });
 
 test('shows the search under the title', async () => {
-  answerSearches(() => HttpResponse.json(torontoToVancouver));
+  answerSearches();
 
   await renderRouter('./src/app', { initialUrl: torontoToVancouverLink });
 
@@ -71,7 +60,7 @@ test('shows the search under the title', async () => {
 });
 
 test('lists the offers in the Best order', async () => {
-  answerSearches(() => HttpResponse.json(torontoToVancouver));
+  answerSearches();
 
   await renderRouter('./src/app', { initialUrl: torontoToVancouverLink });
 
@@ -83,7 +72,7 @@ test.each([
   ['cheapest', ['F8 641', 'WS 701', 'AC 115', 'PD 2391']],
   ['fastest', ['PD 2391', 'AC 115', 'WS 701', 'F8 641']],
 ])('lists the offers in the %s order the traveller picks', async (order, flights) => {
-  answerSearches(() => HttpResponse.json(torontoToVancouver));
+  answerSearches();
   await renderRouter('./src/app', { initialUrl: torontoToVancouverLink });
   await screen.findByText('AC 115');
 
@@ -93,12 +82,12 @@ test.each([
 });
 
 test('shows a nonstop offer with its times, duration, seats and price', async () => {
-  answerSearches(() => HttpResponse.json(torontoToVancouver));
+  answerSearches();
 
   await renderRouter('./src/app', { initialUrl: torontoToVancouverLink });
 
   await screen.findByText('AC 115');
-  const ac = within(card('AC 115'));
+  const ac = card('AC 115');
   for (const text of ['Air Canada', '8:00 a.m.', '10:25 a.m.', '5h 25m', 'Nonstop', '$389']) {
     expect(ac.getByText(text)).toBeOnTheScreen();
   }
@@ -106,17 +95,17 @@ test('shows a nonstop offer with its times, duration, seats and price', async ()
 });
 
 test('shows the stops of an offer with a connection', async () => {
-  answerSearches(() => HttpResponse.json(torontoToVancouver));
+  answerSearches();
 
   await renderRouter('./src/app', { initialUrl: torontoToVancouverLink });
 
   await screen.findByText('F8 641');
-  const f8 = within(card('F8 641'));
+  const f8 = card('F8 641');
   for (const text of ['6:00 a.m.', '11:10 a.m.', '8h 10m', '1 stop · YYC']) {
     expect(f8.getByText(text)).toBeOnTheScreen();
   }
   expect(f8.getByText('6 seats left')).not.toHaveStyle({ color: PlatformColor('systemRed') });
-  expect(within(card('PD 2391')).getByText('9+ seats')).toBeOnTheScreen();
+  expect(card('PD 2391').getByText('9+ seats')).toBeOnTheScreen();
 });
 
 test('marks a flight that lands the next day', async () => {
@@ -141,8 +130,8 @@ test('shows a sold-out offer without its price', async () => {
   await renderRouter('./src/app', { initialUrl: torontoToVancouverLink });
 
   await screen.findByText('AC 115');
-  expect(within(card('AC 115')).getByText('Sold out')).toBeOnTheScreen();
-  expect(within(card('AC 115')).queryByText('$389')).not.toBeOnTheScreen();
+  expect(card('AC 115').getByText('Sold out')).toBeOnTheScreen();
+  expect(card('AC 115').queryByText('$389')).not.toBeOnTheScreen();
 });
 
 test('says so when the date has no flights', async () => {
@@ -158,7 +147,7 @@ test('offers to try again when the search fails', async () => {
   await renderRouter('./src/app', { initialUrl: torontoToVancouverLink });
   expect(await screen.findByText("Couldn't load flights")).toBeOnTheScreen();
 
-  answerSearches(() => HttpResponse.json(torontoToVancouver));
+  answerSearches();
   await userEvent.press(screen.getByRole('button', { name: 'Try again' }));
 
   expect(await screen.findByText('AC 115')).toBeOnTheScreen();
@@ -177,7 +166,7 @@ test.each([
   ['with 0 adults', '/search/offers?from=YYZ&to=YVR&date=2027-01-15&adults=0&cabin=economy'],
   ['with an unknown cabin', '/search/offers?from=YYZ&to=YVR&date=2027-01-15&adults=1&cabin=first'],
 ])('says a link %s is not complete and sends no search', async (_case, link) => {
-  answerSearches(() => HttpResponse.json(torontoToVancouver));
+  const searchesSent = answerSearches();
 
   await renderRouter('./src/app', { initialUrl: link });
 

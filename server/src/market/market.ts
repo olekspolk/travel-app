@@ -1,19 +1,19 @@
-import type {
-  Airport,
-  Currency,
-  Hold,
-  HoldRequest,
-  Offer,
-  SavedFlight,
-  Search,
-  SearchQuery,
+import {
+  searchIdOf,
+  type Airport,
+  type Currency,
+  type Hold,
+  type HoldRequest,
+  type Offer,
+  type SavedFlight,
+  type Search,
+  type SearchQuery,
 } from '@contrail/contract';
 
 import { findAirports } from './airports';
 import { createChannels, offerIdOfChannel } from './channels';
 import { createFlightBook } from './flight-book';
 import { createHolds, type HoldResult } from './holds';
-import { searchIdOf } from './offers';
 import { createSavedFlights } from './saved';
 import { scheduleOf } from './schedules';
 import { checkSearch } from './search-rules';

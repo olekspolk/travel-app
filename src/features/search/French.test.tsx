@@ -1,12 +1,8 @@
 // The offers screen when the device's first language is French (docs/specs/search.md, rule 21).
 
-import { renderRouter, screen, within } from 'expo-router/testing-library';
-import { http, HttpResponse } from 'msw';
+import { renderRouter, screen } from 'expo-router/testing-library';
 
-import { config } from '@/config';
-import { server } from '@/test/server';
-
-import { torontoToVancouver, torontoToVancouverLink } from './test-offers';
+import { answerSearches, card, torontoToVancouverLink } from './test-offers';
 
 // The device's languages come from a native module: here, French first.
 jest.mock('expo-localization', () => ({
@@ -17,12 +13,12 @@ jest.mock('expo-localization', () => ({
 const nbsp = '\u00a0';
 
 test('shows the offers in French', async () => {
-  server.use(http.get(`${config.apiUrl}/api/offers`, () => HttpResponse.json(torontoToVancouver)));
+  answerSearches();
 
   await renderRouter('./src/app', { initialUrl: torontoToVancouverLink });
 
   await screen.findByText('AC 115');
-  const ac = within(screen.getByLabelText(/^AC 115,/));
+  const ac = card('AC 115');
   for (const text of [
     '8 h 00',
     '10 h 25',
@@ -34,5 +30,5 @@ test('shows the offers in French', async () => {
     expect(ac.getByText(text)).toBeOnTheScreen();
   }
   expect(screen.getByText('ven. 15 janv. · 1 adulte · Économie')).toBeOnTheScreen();
-  expect(within(screen.getByLabelText(/^F8 641,/)).getByText('1 escale · YYC')).toBeOnTheScreen();
+  expect(card('F8 641').getByText('1 escale · YYC')).toBeOnTheScreen();
 });

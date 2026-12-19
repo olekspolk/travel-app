@@ -1,7 +1,8 @@
 import type { Offer } from '@contrail/contract';
 
-/** How the offers are listed (GLOSSARY.md: Order). */
-export type Order = 'best' | 'cheapest' | 'fastest';
+/** How the offers can be listed (GLOSSARY.md: Order), in the order the picker shows them. */
+export const ORDERS = ['best', 'cheapest', 'fastest'] as const;
+export type Order = (typeof ORDERS)[number];
 
 type Compare = (a: Offer, b: Offer) => number;
 

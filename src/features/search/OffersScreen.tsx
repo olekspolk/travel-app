@@ -22,10 +22,6 @@ export function OffersScreen({ params }: { params: Params }) {
   const { t } = useTranslation('search');
   const search = searchOfLink(params);
   if (!search) return <Message text={t('incompleteLink')} />;
-  return <SearchOffers search={search} />;
-}
-
-function SearchOffers({ search }: { search: SearchQuery }) {
   return (
     <>
       <Stack.Title>{`${search.from} → ${search.to}`}</Stack.Title>

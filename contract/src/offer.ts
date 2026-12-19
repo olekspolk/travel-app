@@ -16,16 +16,28 @@ export type Price = z.infer<typeof PriceSchema>;
 export const CabinSchema = z.enum(['economy', 'premium-economy', 'business']);
 export type Cabin = z.infer<typeof CabinSchema>;
 
+/** The most adults one search can carry. */
+export const MAX_ADULTS = 9;
+
+/** Airlines publish schedules this many days ahead. */
+export const PUBLISHED_DAYS = 330;
+
 /** A search as the query string of `GET /api/offers` carries it. */
 export const SearchQuerySchema = z.object({
   from: AirportCodeSchema,
   to: AirportCodeSchema,
   date: z.iso.date(),
-  adults: z.coerce.number().int().min(1).max(9),
+  adults: z.coerce.number().int().min(1).max(MAX_ADULTS),
   cabin: CabinSchema,
   currency: CurrencySchema,
 });
 export type SearchQuery = z.infer<typeof SearchQuerySchema>;
+
+/** "YYZ-YVR.2027-01-15.1.economy.CAD": the same for the same search, on both sides. */
+export function searchIdOf(query: SearchQuery): string {
+  const { from, to, date, adults, cabin, currency } = query;
+  return [`${from}-${to}`, date, adults, cabin, currency].join('.');
+}
 
 /** A local time at an airport: ISO 8601 with the airport's offset, plus its IANA time zone. */
 const LocalTimeSchema = z.object({

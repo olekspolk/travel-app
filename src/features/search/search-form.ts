@@ -18,9 +18,6 @@ export type FormChange =
   | { kind: 'adults'; adults: number }
   | { kind: 'cabin'; cabin: Cabin };
 
-/** How far ahead the date picker goes: airlines publish schedules 330 days ahead. */
-export const DAYS_AHEAD = 330;
-
 /** "2027-01-15" for that day on the device's calendar. */
 export function calendarDateOf(day: Date): string {
   const pad = (value: number) => String(value).padStart(2, '0');

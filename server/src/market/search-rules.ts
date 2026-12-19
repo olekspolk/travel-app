@@ -1,10 +1,7 @@
-import type { SearchQuery } from '@contrail/contract';
+import { PUBLISHED_DAYS, type SearchQuery } from '@contrail/contract';
 
 import { airportByCode } from './airports';
 import { localDate } from './zoned-time';
-
-/** Airlines publish schedules this many days ahead. */
-const PUBLISHED_DAYS = 330;
 
 export type SearchCheck =
   { kind: 'published' } | { kind: 'unpublished' } | { kind: 'invalid'; field: keyof SearchQuery };

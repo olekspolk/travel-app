@@ -18,17 +18,17 @@ import { useAirportsQuery } from './api';
 const TYPING_PAUSE_MS = 300;
 const MIN_LETTERS = 2;
 
-/** `text`, once it has stayed the same for `ms`. */
-function useSettled(text: string, ms: number): string {
+/** `text`, once the traveller has stopped typing it. */
+function useSettled(text: string): string {
   const [settled, setSettled] = useState(text);
   useEffect(() => {
     const timer = setTimeout(() => {
       setSettled(text);
-    }, ms);
+    }, TYPING_PAUSE_MS);
     return () => {
       clearTimeout(timer);
     };
-  }, [text, ms]);
+  }, [text]);
   return settled;
 }
 
@@ -45,7 +45,7 @@ export function AirportPicker({
 }) {
   const { t } = useTranslation('search');
   const [text, setText] = useState('');
-  const q = useSettled(text.trim(), TYPING_PAUSE_MS);
+  const q = useSettled(text.trim());
   const tooShort = text.trim().length < MIN_LETTERS;
   // currentData is the answer for this q only, so an older answer never shows in its place.
   const { currentData } = useAirportsQuery(q, { skip: q.length < MIN_LETTERS });
@@ -85,7 +85,7 @@ export function AirportPicker({
               style={styles.row}
             >
               <Text style={styles.city}>{item.city}</Text>
-              <Text style={styles.name}>{`${item.code} · ${item.name}`}</Text>
+              <Text style={styles.name}>{t('airportName', item)}</Text>
             </Pressable>
           )}
         />

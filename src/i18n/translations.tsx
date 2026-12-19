@@ -44,7 +44,9 @@ export function TranslationProvider({
 }
 
 /** The locale prices, dates and times are formatted in: the language, in Canada. */
-export function useLocale(): 'en-CA' | 'fr-CA' {
+export type Locale = 'en-CA' | 'fr-CA';
+
+export function useLocale(): Locale {
   const { i18n } = useTranslation();
   return i18n.language === 'fr' ? 'fr-CA' : 'en-CA';
 }

@@ -4,7 +4,7 @@ import { fireEvent, screen } from '@testing-library/react-native';
 // find them by `testID` and send the event iOS would send.
 
 /** Picks `value` in a `Picker`. */
-export async function chooseInNativePicker(testID: string, value: string | number) {
+export async function chooseInNativePicker(testID: string, value: string) {
   await fireEvent(screen.getByTestId(testID), 'selectionChange', {
     nativeEvent: { selection: value },
   });

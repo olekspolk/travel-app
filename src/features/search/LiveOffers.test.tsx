@@ -1,28 +1,23 @@
 // The offers screen kept live by the market (docs/specs/search.md, rules 13, 16–18).
 
-import { act, renderRouter, screen, within } from 'expo-router/testing-library';
-import { http, HttpResponse } from 'msw';
+import { act, renderRouter, screen } from 'expo-router/testing-library';
+import { HttpResponse } from 'msw';
 import { PlatformColor } from 'react-native';
 
-import { config } from '@/config';
 import { fakeSocketServer } from '@/test/fake-socket-server';
-import { server } from '@/test/server';
 
-import type { Offer } from '@contrail/contract';
+import { channelOf, type Offer } from '@contrail/contract';
 
-import { ac115, torontoToVancouver, torontoToVancouverLink } from './test-offers';
+import {
+  ac115,
+  answerSearches,
+  card,
+  flightNumbersShown,
+  torontoToVancouver,
+  torontoToVancouverLink,
+} from './test-offers';
 
-const channel = `search:${torontoToVancouver.searchId}`;
-
-function answerSearches(search = torontoToVancouver) {
-  server.use(http.get(`${config.apiUrl}/api/offers`, () => HttpResponse.json(search)));
-}
-
-const card = (flightNumber: string) =>
-  within(screen.getByLabelText(new RegExp(`^${flightNumber},`)));
-
-const flightNumbersShown = () =>
-  screen.getAllByText(/^(F8 641|PD 2391|AC 115|WS 701)$/).map((text) => text.props.children);
+const channel = channelOf.search(torontoToVancouver.searchId);
 
 const ac115At = (amount: number, version: number): Offer => ({
   ...ac115,
@@ -110,7 +105,7 @@ test('loads the search again after the connection comes back, keeping the price 
 
   await act(() => socketServer.goDown());
   await screen.findByText('Reconnecting…');
-  answerSearches({ ...torontoToVancouver, offers: [ac115At(40100, 3)] });
+  answerSearches(() => HttpResponse.json({ ...torontoToVancouver, offers: [ac115At(40100, 3)] }));
   socketServer.restart();
   await act(() => jest.advanceTimersByTimeAsync(1_000));
 

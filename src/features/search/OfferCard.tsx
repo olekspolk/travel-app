@@ -12,7 +12,7 @@ const FEW_SEATS = 5;
 const MANY_SEATS = 9;
 
 /** The texts an offer's card shows, in the traveller's language. */
-function useOfferTexts(offer: Offer) {
+function useOfferTexts(offer: Offer, firstPrice: Price | undefined) {
   const { t } = useTranslation('search');
   const locale = useLocale();
   const first = offer.segments[0];
@@ -22,7 +22,10 @@ function useOfferTexts(offer: Offer) {
   const arrival = formatClockTime(last.arrival.at, locale);
   const hours = Math.floor(offer.durationMinutes / 60);
   const minutes = offer.durationMinutes % 60;
-  return {
+  const moved =
+    firstPrice && offer.status === 'available' ? offer.price.amount - firstPrice.amount : 0;
+  const movedBy = formatPrice({ amount: Math.abs(moved), currency: offer.price.currency }, locale);
+  const texts = {
     flight: first.flightNumber,
     airline: offer.airline.name,
     departure: formatClockTime(first.departure.at, locale),
@@ -42,15 +45,24 @@ function useOfferTexts(offer: Offer) {
       offer.seatsLeft > MANY_SEATS ? t('manySeats') : t('seatsLeft', { count: offer.seatsLeft }),
     price: offer.status === 'sold-out' ? t('soldOut') : formatPrice(offer.price, locale),
   };
+  return {
+    ...texts,
+    label: t('offerLabel', texts),
+    /** "↓ $12" or "↑ $12" since the first load; none while the price hasn't moved. */
+    priceChange:
+      moved === 0
+        ? undefined
+        : { down: moved < 0, text: t(moved < 0 ? 'priceDown' : 'priceUp', { amount: movedBy }) },
+  };
 }
 
 /** One offer of a search: its flight, times, stops, seats left and price. */
 export function OfferCard({ offer, firstPrice }: { offer: Offer; firstPrice: Price | undefined }) {
-  const { t } = useTranslation('search');
-  const texts = useOfferTexts(offer);
+  const texts = useOfferTexts(offer, firstPrice);
+  const { priceChange } = texts;
   const fewSeats = offer.status === 'available' && offer.seatsLeft <= FEW_SEATS;
   return (
-    <View accessible accessibilityLabel={t('offerLabel', texts)} style={styles.card}>
+    <View accessible accessibilityLabel={texts.label} style={[cardShape, styles.card]}>
       <View style={styles.row}>
         <Text style={styles.flight}>{texts.flight}</Text>
         <Text style={styles.secondary}>{texts.airline}</Text>
@@ -66,8 +78,10 @@ export function OfferCard({ offer, firstPrice }: { offer: Offer; firstPrice: Pri
       <View style={styles.row}>
         <Text style={[styles.secondary, fewSeats && styles.fewSeats]}>{texts.seats}</Text>
         <View style={styles.priceRow}>
-          {offer.status === 'available' && firstPrice ? (
-            <PriceChange from={firstPrice} to={offer.price} />
+          {priceChange ? (
+            <Text style={[styles.change, priceChange.down ? styles.down : styles.up]}>
+              {priceChange.text}
+            </Text>
           ) : null}
           <Text style={styles.price}>{texts.price}</Text>
         </View>
@@ -76,28 +90,16 @@ export function OfferCard({ offer, firstPrice }: { offer: Offer; firstPrice: Pri
   );
 }
 
-/** "↓ $12" in green or "↑ $12" in red; nothing while the price hasn't moved. */
-function PriceChange({ from, to }: { from: Price; to: Price }) {
-  const { t } = useTranslation('search');
-  const locale = useLocale();
-  const moved = to.amount - from.amount;
-  if (moved === 0) return null;
-  const amount = formatPrice({ amount: Math.abs(moved), currency: to.currency }, locale);
-  return moved < 0 ? (
-    <Text style={[styles.change, styles.down]}>{t('priceDown', { amount })}</Text>
-  ) : (
-    <Text style={[styles.change, styles.up]}>{t('priceUp', { amount })}</Text>
-  );
-}
+/** The shape of an offer's card, which its skeleton shares. */
+export const cardShape = {
+  padding: 16,
+  borderRadius: 22,
+  borderCurve: 'continuous',
+  backgroundColor: PlatformColor('secondarySystemGroupedBackground'),
+} as const;
 
 const styles = StyleSheet.create({
-  card: {
-    gap: 12,
-    padding: 16,
-    borderRadius: 22,
-    borderCurve: 'continuous',
-    backgroundColor: PlatformColor('secondarySystemGroupedBackground'),
-  },
+  card: { gap: 12 },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   middle: { flex: 1, alignItems: 'center' },
   flight: { fontSize: 15, fontWeight: '600', color: PlatformColor('label') },

@@ -1,5 +1,10 @@
-import type { Airport, Cabin } from '@contrail/contract';
-import { CabinSchema } from '@contrail/contract';
+import {
+  CabinSchema,
+  MAX_ADULTS,
+  PUBLISHED_DAYS,
+  type Airport,
+  type Cabin,
+} from '@contrail/contract';
 import { DatePicker, Host, Picker, Stepper, Text as NativeText } from '@expo/ui/swift-ui';
 import { pickerStyle, tag } from '@expo/ui/swift-ui/modifiers';
 import { router, Stack } from 'expo-router';
@@ -11,7 +16,6 @@ import { AirportPicker } from './AirportPicker';
 import {
   calendarDateOf,
   changeForm,
-  DAYS_AHEAD,
   dayOnDevice,
   searchOfForm,
   startingForm,
@@ -20,15 +24,12 @@ import {
   type SearchForm,
 } from './search-form';
 
-const MAX_ADULTS = 9;
-
 /** The Search tab: the form that opens the offers of a search (docs/specs/search.md, rules 1–6). */
 export function SearchScreen() {
   const { t } = useTranslation('search');
   const [form, change] = useReducer(changeForm, new Date(), startingForm);
   const [picking, setPicking] = useState<AirportField>();
   const search = searchOfForm(form);
-  const other = (field: AirportField) => (field === 'from' ? form.to : form.from);
   return (
     <>
       <Stack.Title large>{t('flights')}</Stack.Title>
@@ -56,7 +57,7 @@ export function SearchScreen() {
             if (search)
               router.push({
                 pathname: '/search/offers',
-                params: { ...search, adults: String(search.adults) },
+                params: search,
               });
           }}
           style={[styles.button, !search && styles.disabled]}
@@ -66,7 +67,7 @@ export function SearchScreen() {
       </ScrollView>
       {picking ? (
         <AirportPicker
-          excluded={other(picking)}
+          excluded={picking === 'from' ? form.to : form.from}
           onCancel={() => {
             setPicking(undefined);
           }}
@@ -102,7 +103,7 @@ function AirportRow({
     >
       <Text style={styles.label}>{t(field)}</Text>
       <Text style={styles.city}>{airport?.city ?? t('chooseAirport')}</Text>
-      {airport ? <Text style={styles.label}>{`${airport.code} · ${airport.name}`}</Text> : null}
+      {airport ? <Text style={styles.label}>{t('airportName', airport)}</Text> : null}
     </Pressable>
   );
 }
@@ -124,7 +125,7 @@ function TripControls({
           testID="search-date"
           title={t('date')}
           selection={dayOnDevice(form.date)}
-          range={{ start: dayOnDevice(today), end: dayOnDevice(today, DAYS_AHEAD) }}
+          range={{ start: dayOnDevice(today), end: dayOnDevice(today, PUBLISHED_DAYS) }}
           displayedComponents={['date']}
           onDateChange={(day) => {
             change({ kind: 'date', date: calendarDateOf(day) });

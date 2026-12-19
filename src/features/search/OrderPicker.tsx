@@ -2,9 +2,7 @@ import { Host, Picker, Text } from '@expo/ui/swift-ui';
 import { pickerStyle, tag } from '@expo/ui/swift-ui/modifiers';
 import { useTranslation } from 'react-i18next';
 
-import type { Order } from './offer-order';
-
-const ORDERS: Order[] = ['best', 'cheapest', 'fastest'];
+import { ORDERS, type Order } from './offer-order';
 
 const isOrder = (value: unknown): value is Order => ORDERS.some((order) => order === value);
 

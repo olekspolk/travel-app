@@ -10,7 +10,7 @@ import { config } from '@/config';
 import { chooseInNativePicker, chooseNativeDate, stepNativeStepper } from '@/test/native-controls';
 import { server } from '@/test/server';
 
-import { torontoToVancouver } from './test-offers';
+import { answerSearches } from './test-offers';
 
 const zone = { timeZone: 'America/Toronto' };
 const billyBishop: Airport = {
@@ -28,7 +28,7 @@ const vancouver: Airport = {
 };
 
 const airportsAsked: string[] = [];
-const searchesSent: Record<string, string>[] = [];
+let searchesSent: Record<string, string>[];
 
 function answerAirports(answers: Record<string, Airport[] | Promise<Airport[]>>) {
   server.use(
@@ -37,10 +37,6 @@ function answerAirports(answers: Record<string, Airport[] | Promise<Airport[]>>)
       airportsAsked.push(q);
       return HttpResponse.json(await (answers[q] ?? []));
     }),
-    http.get(`${config.apiUrl}/api/offers`, ({ request }) => {
-      searchesSent.push(Object.fromEntries(new URL(request.url).searchParams));
-      return HttpResponse.json(torontoToVancouver);
-    }),
   );
 }
 
@@ -48,10 +44,10 @@ let user: ReturnType<typeof userEvent.setup>;
 
 beforeEach(() => {
   airportsAsked.length = 0;
-  searchesSent.length = 0;
   jest.useFakeTimers({ now: new Date(2027, 0, 14, 9, 30) });
   user = userEvent.setup({ advanceTimers: (ms) => jest.advanceTimersByTime(ms) });
   answerAirports({ tor: [billyBishop, pearson], van: [vancouver] });
+  searchesSent = answerSearches();
 });
 
 const field = (name: 'From' | 'To') => screen.getByRole('button', { name: new RegExp(`^${name}`) });

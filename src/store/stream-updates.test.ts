@@ -4,9 +4,9 @@ import { delay, http, HttpResponse } from 'msw';
 import { config } from '@/config';
 import { fakeSocketServer } from '@/test/fake-socket-server';
 import { server } from '@/test/server';
+import { createTestStore } from '@/test/store';
 
 import { api } from './api';
-import { makeStore, type AppStore } from './store';
 import { streamUpdates } from './stream-updates';
 
 type Flight = { number: string; gate: string };
@@ -32,24 +32,13 @@ const flightApi = api.injectEndpoints({
       },
       onCacheEntryAdded: (number, lifecycle) =>
         streamUpdates(lifecycle, {
-          channel: () => `flight:${number}`,
+          channel: `flight:${number}`,
           apply: (flight, data) => {
             if (isGateChange(data)) flight.gate = data.gate;
           },
         }),
     }),
   }),
-});
-
-// Removing the cache entries ends their socket subscriptions, so nothing outlives the test.
-const stores: AppStore[] = [];
-function createStore() {
-  const store = makeStore();
-  stores.push(store);
-  return store;
-}
-afterEach(() => {
-  for (const store of stores.splice(0)) store.dispatch(api.util.resetApiState());
 });
 
 const flightFromServer = http.get(`${config.apiUrl}/flights/:number`, ({ params }) =>
@@ -59,7 +48,7 @@ const flightFromServer = http.get(`${config.apiUrl}/flights/:number`, ({ params 
 test('applies messages from the channel to the cached response', async () => {
   server.use(flightFromServer);
   const socketServer = fakeSocketServer();
-  const store = createStore();
+  const store = createTestStore();
 
   await store.dispatch(flightApi.endpoints.getFlight.initiate('BA117'));
   await waitFor(() =>
@@ -78,7 +67,7 @@ test('applies messages from the channel to the cached response', async () => {
 test('stops listening when the cache entry is removed', async () => {
   server.use(flightFromServer);
   const socketServer = fakeSocketServer();
-  const store = createStore();
+  const store = createTestStore();
 
   await store.dispatch(flightApi.endpoints.getFlight.initiate('BA117'));
   await waitFor(() => expect(socketServer.openConnections()).toBe(1));
@@ -90,7 +79,7 @@ test('stops listening when the cache entry is removed', async () => {
 test('does not listen when the cache entry is removed before the first response', async () => {
   server.use(http.get(`${config.apiUrl}/flights/:number`, () => delay('infinite')));
   const socketServer = fakeSocketServer();
-  const store = createStore();
+  const store = createTestStore();
 
   void store.dispatch(flightApi.endpoints.getFlight.initiate('BA117'));
   store.dispatch(api.util.resetApiState());

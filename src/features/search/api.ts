@@ -2,6 +2,7 @@ import {
   AirportSchema,
   channelOf,
   OfferSchema,
+  searchIdOf,
   SearchSchema,
   type Airport,
   type Offer,
@@ -13,7 +14,6 @@ import { api, streamUpdates } from '@/store';
 
 /** A search as the app keeps it: its offers as they stand, and each one's price at first load. */
 type LiveSearch = {
-  searchId: string;
   offers: Offer[];
   /** By offer id: the price each offer had when the search first loaded it (GLOSSARY.md: Price change). */
   firstPrices: Record<string, Price>;
@@ -52,22 +52,20 @@ const searchApi = api.injectEndpoints({
         if (!parsed.success) {
           throw new Error('The search answer breaks the contract.', { cause: parsed.error });
         }
-        const { searchId, offers } = parsed.data;
+        const { offers } = parsed.data;
         return {
-          searchId,
           offers,
           firstPrices: Object.fromEntries(offers.map((offer) => [offer.id, offer.price])),
         };
       },
       // A search loaded again keeps the prices of its first load, so price changes still count from them.
       merge: (shown, loaded) => {
-        shown.searchId = loaded.searchId;
         shown.offers = loaded.offers;
         shown.firstPrices = { ...loaded.firstPrices, ...shown.firstPrices };
       },
-      onCacheEntryAdded: (_search, lifecycle) =>
+      onCacheEntryAdded: (search, lifecycle) =>
         streamUpdates(lifecycle, {
-          channel: (search) => channelOf.search(search.searchId),
+          channel: channelOf.search(searchIdOf(search)),
           apply: applyOfferChange,
         }),
     }),

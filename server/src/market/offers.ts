@@ -74,9 +74,3 @@ export function searchOfOfferId(id: string, currency: Currency): SearchQuery | u
   const query = SearchQuerySchema.safeParse({ from, to, date, adults, cabin, currency });
   return query.success ? query.data : undefined;
 }
-
-/** "YYZ-YVR.2027-01-15.1.economy.CAD": the same for the same search. */
-export function searchIdOf(query: SearchQuery): string {
-  const { from, to, date, adults, cabin, currency } = query;
-  return [`${from}-${to}`, date, adults, cabin, currency].join('.');
-}
