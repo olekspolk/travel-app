@@ -34,12 +34,13 @@ export function OffersScreen({ params }: { params: Params }) {
 function SearchOffersContent({ search }: { search: SearchQuery }) {
   const { t } = useTranslation('search');
   const locale = useLocale();
-  const { data, isLoading, isError, refetch } = useSearchQuery(search, {
+  const { data, isLoading, refetch } = useSearchQuery(search, {
     refetchOnReconnect: true,
   });
   const [order, setOrder] = useState<Order>('best');
   if (isLoading) return <OfferSkeletons />;
-  if (isError || !data) {
+  // A failed reload keeps the offers already shown: only a search with none to show has failed.
+  if (!data) {
     return <Message text={t('loadFailed')} action={{ label: t('tryAgain'), onPress: refetch }} />;
   }
   const summary = t('searchSummary', {

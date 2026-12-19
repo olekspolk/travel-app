@@ -1,6 +1,6 @@
 // The offers screen kept live by the market (docs/specs/search.md, rules 13, 16–18).
 
-import { act, renderRouter, screen } from 'expo-router/testing-library';
+import { act, renderRouter, screen, waitFor } from 'expo-router/testing-library';
 import { HttpResponse } from 'msw';
 import { PlatformColor } from 'react-native';
 
@@ -133,4 +133,22 @@ test('keeps a change newer than the search loaded again after the connection com
   await screen.findByText('Live');
 
   expect(card('AC 115').getByText('$401')).toBeOnTheScreen();
+});
+
+test('keeps the offers shown when loading them again after a reconnect fails', async () => {
+  jest.useFakeTimers();
+  const socketServer = await openOffersListening();
+
+  await act(() => socketServer.goDown());
+  await screen.findByText('Reconnecting…');
+  const searchesSent = answerSearches(() =>
+    HttpResponse.json({ error: 'unavailable' }, { status: 503 }),
+  );
+  socketServer.restart();
+  await act(() => jest.advanceTimersByTimeAsync(1_000));
+  await waitFor(() => expect(searchesSent).toHaveLength(1));
+  await act(() => jest.advanceTimersByTimeAsync(500));
+
+  expect(screen.getByText('AC 115')).toBeOnTheScreen();
+  expect(screen.queryByText("Couldn't load flights")).not.toBeOnTheScreen();
 });
