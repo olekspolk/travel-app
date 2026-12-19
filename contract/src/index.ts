@@ -22,3 +22,9 @@ export {
 export { HoldRequestSchema, HoldSchema, type Hold, type HoldRequest } from './hold';
 export { SavedFlightSchema, type SavedFlight } from './saved';
 export { ApiErrorSchema, type ApiError } from './error';
+export {
+  SocketMessageSchema,
+  SocketRequestSchema,
+  type SocketMessage,
+  type SocketRequest,
+} from './socket';
