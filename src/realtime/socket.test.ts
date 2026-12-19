@@ -114,3 +114,44 @@ test('retries after 1 s, doubling the wait up to 30 s while the server is down',
   const waits = server.attemptTimes.slice(1).map((time, i) => time - (server.attemptTimes[i] ?? 0));
   expect(waits).toEqual([1_000, 2_000, 4_000, 8_000, 16_000, 30_000, 30_000]);
 });
+
+test('reports its connection as it opens, drops and comes back', async () => {
+  jest.useFakeTimers();
+  const server = fakeSocketServer();
+  const statuses: string[] = [];
+  socket.onStatusChange((status) => statuses.push(status));
+
+  subscribe('trip:42');
+  await jest.advanceTimersByTimeAsync(0);
+  server.goDown();
+  await jest.advanceTimersByTimeAsync(0);
+  server.restart();
+  await jest.advanceTimersByTimeAsync(1_000);
+
+  expect(statuses).toEqual(['connecting', 'open', 'reconnecting', 'open']);
+});
+
+test('reports a connection no subscription needs as idle', async () => {
+  fakeSocketServer();
+  const statuses: string[] = [];
+  socket.onStatusChange((status) => statuses.push(status));
+
+  const unsubscribe = subscribe('trip:42');
+  await waitFor(() => expect(statuses).toEqual(['connecting', 'open']));
+  unsubscribe();
+
+  expect(socket.status).toBe('idle');
+  expect(statuses).toEqual(['connecting', 'open', 'idle']);
+});
+
+test('stops reporting to a listener that stopped listening', async () => {
+  fakeSocketServer();
+  const statuses: string[] = [];
+  const stop = socket.onStatusChange((status) => statuses.push(status));
+
+  stop();
+  subscribe('trip:42');
+  await waitFor(() => expect(socket.status).toBe('open'));
+
+  expect(statuses).toEqual([]);
+});

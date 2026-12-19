@@ -4,9 +4,10 @@ import { config } from '@/config';
 import { Socket } from '@/realtime';
 
 import { api } from './api';
+import { connectionSlice, followConnection } from './connection';
 
 // Add a feature's slice here, imported from the feature's index.ts.
-const rootReducer = combineSlices(api);
+const rootReducer = combineSlices(api, connectionSlice);
 
 export type RootState = ReturnType<typeof rootReducer>;
 
@@ -15,11 +16,13 @@ type StoreExtra = { socket: Socket };
 
 export function makeStore() {
   const extra: StoreExtra = { socket: new Socket(config.socketUrl) };
-  return configureStore({
+  const store = configureStore({
     reducer: rootReducer,
     middleware: (getDefaultMiddleware) =>
       getDefaultMiddleware({ thunk: { extraArgument: extra } }).concat(api.middleware),
   });
+  followConnection(extra.socket, store.dispatch);
+  return store;
 }
 
 export type AppStore = ReturnType<typeof makeStore>;

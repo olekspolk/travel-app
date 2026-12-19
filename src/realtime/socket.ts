@@ -1,5 +1,13 @@
 type Listener = (data: unknown) => void;
 
+/**
+ * Where the connection stands: `idle` while no subscription needs it, `connecting` to it the
+ * first time, `open`, and `reconnecting` after a drop until it is open again.
+ */
+export type SocketStatus = 'idle' | 'connecting' | 'open' | 'reconnecting';
+
+type StatusListener = (status: SocketStatus) => void;
+
 type ServerMessage = { channel: string; data: unknown };
 
 const FIRST_RETRY_DELAY_MS = 1_000;
@@ -20,9 +28,23 @@ export class Socket {
   #connection: WebSocket | undefined;
   #retryTimer: ReturnType<typeof setTimeout> | undefined;
   #failedAttempts = 0;
+  #status: SocketStatus = 'idle';
+  readonly #statusListeners = new Set<StatusListener>();
 
   constructor(url: string) {
     this.#url = url;
+  }
+
+  get status(): SocketStatus {
+    return this.#status;
+  }
+
+  /** Calls `listener` with each new status. Returns the function that stops it. */
+  onStatusChange(listener: StatusListener): () => void {
+    this.#statusListeners.add(listener);
+    return () => {
+      this.#statusListeners.delete(listener);
+    };
   }
 
   /** Calls `listener` with the `data` of each message on `channel`. Returns the unsubscribe function. */
@@ -43,6 +65,7 @@ export class Socket {
     if (this.#isOpen()) {
       this.#send({ type: 'subscribe', channel });
     } else if (this.#connection === undefined && this.#retryTimer === undefined) {
+      this.#setStatus('connecting');
       this.#connect();
     }
   }
@@ -65,6 +88,7 @@ export class Socket {
     const connection = new WebSocket(this.#url);
     connection.onopen = () => {
       this.#failedAttempts = 0;
+      this.#setStatus('open');
       for (const channel of this.#listeners.keys()) this.#send({ type: 'subscribe', channel });
     };
     connection.onmessage = (event) => {
@@ -72,6 +96,7 @@ export class Socket {
     };
     connection.onclose = () => {
       this.#connection = undefined;
+      if (this.#status === 'open') this.#setStatus('reconnecting');
       this.#scheduleReconnect();
     };
     this.#connection = connection;
@@ -94,6 +119,13 @@ export class Socket {
       this.#connection.close();
       this.#connection = undefined;
     }
+    this.#setStatus('idle');
+  }
+
+  #setStatus(status: SocketStatus) {
+    if (status === this.#status) return;
+    this.#status = status;
+    for (const listener of this.#statusListeners) listener(status);
   }
 
   #deliver(frame: unknown) {

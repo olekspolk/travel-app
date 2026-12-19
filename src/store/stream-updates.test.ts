@@ -32,7 +32,7 @@ const flightApi = api.injectEndpoints({
       },
       onCacheEntryAdded: (number, lifecycle) =>
         streamUpdates(lifecycle, {
-          channel: `flight:${number}`,
+          channel: () => `flight:${number}`,
           apply: (flight, data) => {
             if (isGateChange(data)) flight.gate = data.gate;
           },

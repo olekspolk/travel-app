@@ -4,13 +4,14 @@ import { Socket } from '@/realtime';
 
 type CacheLifecycle<Data> = {
   extra: unknown;
-  cacheDataLoaded: Promise<unknown>;
+  cacheDataLoaded: Promise<{ data: Data }>;
   cacheEntryRemoved: Promise<void>;
   updateCachedData: (recipe: (draft: Draft<Data>) => void) => unknown;
 };
 
 type Stream<Data> = {
-  channel: string;
+  /** The channel to listen to, named from the first cached response: a search's id comes in it. */
+  channel: (data: Data) => string;
   /** Applies one message to the cached data. `data` is untrusted: check it with a type guard and ignore what doesn't fit. */
   apply: (draft: Draft<Data>, data: unknown) => void;
 };
@@ -24,8 +25,9 @@ export async function streamUpdates<Data>(
   stream: Stream<Data>,
 ): Promise<void> {
   // Rejects if the entry is removed before its first response; RTK Query expects and handles that.
-  await lifecycle.cacheDataLoaded;
-  const unsubscribe = socketFrom(lifecycle.extra).subscribe(stream.channel, (data) => {
+  const { data: firstResponse } = await lifecycle.cacheDataLoaded;
+  const channel = stream.channel(firstResponse);
+  const unsubscribe = socketFrom(lifecycle.extra).subscribe(channel, (data) => {
     lifecycle.updateCachedData((draft) => {
       stream.apply(draft, data);
     });
