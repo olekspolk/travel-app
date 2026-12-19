@@ -8,5 +8,8 @@
   },
   "devDependencies": {
     "tsx": "^4.23.16"
+  },
+  "dependencies": {
+    "@contrail/contract": "^1.0.0"
   }
 }

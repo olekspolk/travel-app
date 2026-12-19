@@ -1,10 +1,32 @@
 // The market's behaviour, from docs/specs/mock-api.md. Each todo becomes a test, then code, one at a time.
 
+import { createMarket, type Market } from './market';
+
+let market: Market;
+beforeEach(() => {
+  market = createMarket();
+});
+afterEach(() => {
+  market.close();
+});
+
+const codes = (airports: { code: string }[]) => airports.map((airport) => airport.code);
+
 describe('airports', () => {
-  test.todo('finds airports by city or name word, ignoring case and accents');
-  test.todo('lists airports whose code matches before those matched by city or name');
-  test.todo('returns at most 10 airports');
-  test.todo('returns no airports for a query shorter than 2 characters');
+  test('finds airports by city or name word, ignoring case and accents', () => {
+    expect(codes(market.airports('tor'))).toEqual(['YTZ', 'YYZ']);
+    expect(codes(market.airports('MONTRE'))).toEqual(['YUL']);
+  });
+
+  test('lists airports whose code matches before those matched by city or name', () => {
+    expect(codes(market.airports('la'))).toEqual(['LAS', 'LAX', 'FLL', 'LGA', 'SLC']);
+  });
+  test('returns at most 10 airports', () => {
+    expect(market.airports('international')).toHaveLength(10);
+  });
+  test('returns no airports for a query shorter than 2 characters', () => {
+    expect(market.airports('y')).toEqual([]);
+  });
 });
 
 describe('search', () => {

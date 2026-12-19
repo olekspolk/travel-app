@@ -1,1 +1,1 @@
-export {};
+export { AirportSchema, type Airport } from './airport';
