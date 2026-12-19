@@ -131,6 +131,22 @@ test('reports its connection as it opens, drops and comes back', async () => {
   expect(statuses).toEqual(['connecting', 'open', 'reconnecting', 'open']);
 });
 
+test('reports a first connection that fails as reconnecting', async () => {
+  jest.useFakeTimers();
+  const server = fakeSocketServer();
+  server.goDown();
+  const statuses: string[] = [];
+  socket.onStatusChange((status) => statuses.push(status));
+
+  subscribe('trip:42');
+  await jest.advanceTimersByTimeAsync(0);
+  expect(statuses).toEqual(['connecting', 'reconnecting']);
+  server.restart();
+  await jest.advanceTimersByTimeAsync(1_000);
+
+  expect(statuses).toEqual(['connecting', 'reconnecting', 'open']);
+});
+
 test('reports a connection no subscription needs as idle', async () => {
   fakeSocketServer();
   const statuses: string[] = [];

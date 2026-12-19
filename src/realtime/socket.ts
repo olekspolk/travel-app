@@ -1,8 +1,8 @@
 type Listener = (data: unknown) => void;
 
 /**
- * Where the connection stands: `idle` while no subscription needs it, `connecting` to it the
- * first time, `open`, and `reconnecting` after a drop until it is open again.
+ * Where the connection stands: `idle` while no subscription needs it, `connecting` on the first
+ * try, `open`, and `reconnecting` once a try fails or the connection drops, until it is open again.
  */
 export type SocketStatus = 'idle' | 'connecting' | 'open' | 'reconnecting';
 
@@ -96,7 +96,7 @@ export class Socket {
     };
     connection.onclose = () => {
       this.#connection = undefined;
-      if (this.#status === 'open') this.#setStatus('reconnecting');
+      this.#setStatus('reconnecting');
       this.#scheduleReconnect();
     };
     this.#connection = connection;
