@@ -28,18 +28,22 @@ const ChaosSchema = z
 /** The chaos the environment asks for; none when it asks for none. */
 export const chaosOf = (env: NodeJS.ProcessEnv) => ChaosSchema.parse(env);
 
+export const unavailable: ApiError = { error: 'unavailable' };
+
+/** Waits out the latency, then tells whether this request fails on purpose with a 503. */
+export async function failsOnPurpose(chaos: Chaos): Promise<boolean> {
+  if (chaos.latencyMs > 0) await delay(chaos.latencyMs);
+  return Math.random() < chaos.errorRate;
+}
+
 /** Delays every answer, and fails its share of requests before they reach the market. */
 @Injectable()
 export class ChaosInterceptor implements NestInterceptor {
   constructor(@Inject(CHAOS) private readonly chaos: Chaos) {}
 
   async intercept(context: ExecutionContext, next: CallHandler) {
-    if (this.chaos.latencyMs > 0) await delay(this.chaos.latencyMs);
-    if (Math.random() < this.chaos.errorRate) {
-      const error: ApiError = { error: 'unavailable' };
-      context.switchToHttp().getResponse<Response>().status(503);
-      return of(error);
-    }
-    return next.handle();
+    if (!(await failsOnPurpose(this.chaos))) return next.handle();
+    context.switchToHttp().getResponse<Response>().status(503);
+    return of(unavailable);
   }
 }

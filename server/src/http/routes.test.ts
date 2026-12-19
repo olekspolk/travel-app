@@ -351,6 +351,30 @@ describe('failure on demand', () => {
     expect(performance.now() - started).toBeGreaterThanOrEqual(200);
   });
 
+  test('delays the answers to requests no controller serves too', async () => {
+    await restart({ latencyMs: 200, errorRate: 0 });
+    const started = performance.now();
+
+    const response = await get('/api/flights');
+
+    expect(response.status).toBe(404);
+    expect(performance.now() - started).toBeGreaterThanOrEqual(200);
+  });
+
+  test('fails requests no controller serves with 503 too', async () => {
+    await restart({ latencyMs: 0, errorRate: 1 });
+
+    const unknown = await get('/api/flights');
+    const malformed = await fetch(`${base}/api/holds`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Idempotency-Key': 'k1' },
+      body: 'hold, please',
+    });
+
+    expect([unknown.status, malformed.status]).toEqual([503, 503]);
+    expect(await bodyOf(malformed, ApiErrorSchema)).toEqual({ error: 'unavailable' });
+  });
+
   test('fails the configured share of requests with 503, before doing anything', async () => {
     await restart({ latencyMs: 0, errorRate: 0.25 });
     const save = () =>
