@@ -20,18 +20,27 @@ test.each(['saved', 'settings'])('a link to /%s opens that tab', async (tab) => 
 const backgroundsShown = () =>
   JSON.stringify(screen.toJSON()).match(/(?<="backgroundColor":")[^"]+/g) ?? [];
 
+// A test that sets the appearance leaves it set: reset the hook to the setup's light default.
+afterEach(() => {
+  jest.mocked(useColorScheme).mockReset();
+});
+
 const lightBackground = 'rgb(242, 242, 242)';
 const darkBackground = 'rgb(1, 1, 1)';
 
-test.each([
-  ['light', lightBackground, darkBackground],
-  ['dark', darkBackground, lightBackground],
-] as const)('the screens follow a %s system appearance', async (scheme, background, other) => {
+test('the screens follow a dark system appearance', async () => {
   // React Native's Jest setup mocks the hook: the system appearance, a native module, is the boundary.
-  jest.mocked(useColorScheme).mockReturnValue(scheme);
+  jest.mocked(useColorScheme).mockReturnValue('dark');
 
   await renderRouter('./src/app', { initialUrl: '/saved' });
 
-  expect(backgroundsShown()).toContain(background);
-  expect(backgroundsShown()).not.toContain(other);
+  expect(backgroundsShown()).toContain(darkBackground);
+  expect(backgroundsShown()).not.toContain(lightBackground);
+});
+
+test('the screens are light in the light system appearance the Jest setup reports', async () => {
+  await renderRouter('./src/app', { initialUrl: '/saved' });
+
+  expect(backgroundsShown()).toContain(lightBackground);
+  expect(backgroundsShown()).not.toContain(darkBackground);
 });
