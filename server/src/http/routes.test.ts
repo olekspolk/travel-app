@@ -14,6 +14,7 @@ import { Test } from '@nestjs/testing';
 import { z } from 'zod';
 
 import { ApiModule } from './api.module';
+import { CHAOS, type Chaos } from './chaos';
 
 // Today is 2026-12-20 at every airport in these tests (9:12 in Toronto). Only Date is fake:
 // the server needs real time.
@@ -21,6 +22,16 @@ const NOW = new Date('2026-12-20T14:12:00Z');
 
 let app: INestApplication;
 let base = '';
+
+async function start(chaos: Chaos) {
+  const moduleRef = await Test.createTestingModule({ imports: [ApiModule] })
+    .overrideProvider(CHAOS)
+    .useValue(chaos)
+    .compile();
+  app = moduleRef.createNestApplication({ logger: false });
+  await app.listen(0);
+  base = await app.getUrl();
+}
 
 beforeEach(async () => {
   jest.useFakeTimers({
@@ -38,10 +49,7 @@ beforeEach(async () => {
       'clearTimeout',
     ],
   });
-  const moduleRef = await Test.createTestingModule({ imports: [ApiModule] }).compile();
-  app = moduleRef.createNestApplication({ logger: false });
-  await app.listen(0);
-  base = await app.getUrl();
+  await start({ latencyMs: 0, errorRate: 0 });
 });
 afterEach(async () => {
   await app.close();
@@ -334,6 +342,32 @@ describe('saved flights', () => {
 });
 
 describe('failure on demand', () => {
-  test.todo('delays every response by the configured latency');
-  test.todo('fails the configured share of requests with 503');
+  async function restart(chaos: Chaos) {
+    await app.close();
+    await start(chaos);
+  }
+
+  test('delays every response by the configured latency', async () => {
+    await restart({ latencyMs: 200, errorRate: 0 });
+    const started = performance.now();
+
+    const response = await get('/api/airports?q=tor');
+
+    expect(response.status).toBe(200);
+    expect(performance.now() - started).toBeGreaterThanOrEqual(200);
+  });
+
+  test('fails the configured share of requests with 503, before doing anything', async () => {
+    await restart({ latencyMs: 0, errorRate: 0.25 });
+    const save = () =>
+      fetch(`${base}/api/saved/YYZ-YVR.2027-01-15.AC115.1.economy`, { method: 'PUT' });
+    jest.spyOn(Math, 'random').mockReturnValueOnce(0.2).mockReturnValueOnce(0.3);
+
+    const failed = await save();
+    const saved = await bodyOf(await get('/api/saved?currency=CAD'), z.array(SavedFlightSchema));
+
+    expect(failed.status).toBe(503);
+    expect(await bodyOf(failed, ApiErrorSchema)).toEqual({ error: 'unavailable' });
+    expect(saved).toEqual([]);
+  });
 });

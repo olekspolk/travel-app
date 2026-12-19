@@ -1,8 +1,9 @@
 import { Inject, Module, type OnApplicationShutdown } from '@nestjs/common';
-import { APP_FILTER } from '@nestjs/core';
+import { APP_FILTER, APP_INTERCEPTOR } from '@nestjs/core';
 
 import { createMarket, type Market } from '../market/market';
 import { AirportsController } from './airports.controller';
+import { CHAOS, ChaosInterceptor, chaosOf } from './chaos';
 import { HoldsController } from './holds.controller';
 import { MalformedRequestFilter } from './malformed-request.filter';
 import { OffersController } from './offers.controller';
@@ -15,6 +16,8 @@ import { MARKET } from './tokens';
   providers: [
     { provide: MARKET, useFactory: createMarket },
     { provide: APP_FILTER, useClass: MalformedRequestFilter },
+    { provide: CHAOS, useFactory: () => chaosOf(process.env) },
+    { provide: APP_INTERCEPTOR, useClass: ChaosInterceptor },
   ],
 })
 export class ApiModule implements OnApplicationShutdown {
