@@ -19,6 +19,7 @@ import { MARKET } from './tokens';
     { provide: CHAOS, useFactory: () => chaosOf(process.env) },
     { provide: APP_INTERCEPTOR, useClass: ChaosInterceptor },
   ],
+  exports: [MARKET],
 })
 export class ApiModule implements OnApplicationShutdown {
   constructor(@Inject(MARKET) private readonly market: Market) {}

@@ -3,14 +3,10 @@
   "version": "1.0.0",
   "private": true,
   "description": "Mock fare API: REST and live updates on one port (docs/specs/mock-api.md).",
+  "type": "module",
   "scripts": {
-    "dev": "tsx src/main.ts"
-  },
-  "devDependencies": {
-    "@nestjs/testing": "^12.7.3",
-    "@types/express": "^5.0.6",
-    "@types/ws": "^8.18.2",
-    "tsx": "^4.23.16"
+    "dev": "MOCK_LATENCY_MS=600 tsx src/main.ts",
+    "start": "tsx src/main.ts"
   },
   "dependencies": {
     "@contrail/contract": "^1.0.0",
@@ -21,5 +17,11 @@
     "rxjs": "^7.8.2",
     "ws": "^8.23.4",
     "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@nestjs/testing": "^12.7.3",
+    "@types/express": "^5.0.6",
+    "@types/ws": "^8.18.2",
+    "tsx": "^4.23.16"
   }
 }

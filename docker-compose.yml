@@ -1,0 +1,10 @@
+services:
+  mock-api:
+    build:
+      context: .
+      dockerfile: server/Dockerfile
+    ports:
+      - '3000:3000'
+    environment:
+      MOCK_LATENCY_MS: 600
+      MOCK_ERROR_RATE: 0

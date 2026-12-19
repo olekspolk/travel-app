@@ -1,0 +1,41 @@
+import { Server, type IncomingMessage } from 'node:http';
+import type { Duplex } from 'node:stream';
+
+import {
+  Inject,
+  Injectable,
+  type OnApplicationBootstrap,
+  type OnApplicationShutdown,
+} from '@nestjs/common';
+import { HttpAdapterHost } from '@nestjs/core';
+
+import { MARKET } from './http/tokens';
+import type { Market } from './market/market';
+import { createSocketHub } from './socket/socket-hub';
+
+/** Puts the socket hub on Nest's HTTP server: upgrades to `/socket` go to it. */
+@Injectable()
+export class LiveUpdates implements OnApplicationBootstrap, OnApplicationShutdown {
+  private readonly hub;
+
+  constructor(
+    @Inject(HttpAdapterHost) private readonly adapterHost: HttpAdapterHost,
+    @Inject(MARKET) market: Market,
+  ) {
+    this.hub = createSocketHub(market);
+  }
+
+  onApplicationBootstrap() {
+    const server: unknown = this.adapterHost.httpAdapter.getHttpServer();
+    if (!(server instanceof Server)) throw new Error('Live updates need a Node HTTP server.');
+    server.on('upgrade', (request: IncomingMessage, socket: Duplex, head: Buffer) => {
+      const { pathname } = new URL(request.url ?? '/', 'http://localhost');
+      if (pathname === '/socket') this.hub.upgrade(request, socket, head);
+      else socket.destroy();
+    });
+  }
+
+  onApplicationShutdown() {
+    this.hub.close();
+  }
+}
