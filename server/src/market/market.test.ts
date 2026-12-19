@@ -1,9 +1,15 @@
 // The market's behaviour, from docs/specs/mock-api.md. Each todo becomes a test, then code, one at a time.
 
+import type { SearchQuery } from '@contrail/contract';
+
 import { createMarket, type Market } from './market';
+
+// Today is 2026-12-20 at every airport in these tests (noon in Toronto).
+const NOW = new Date('2026-12-20T17:00:00Z');
 
 let market: Market;
 beforeEach(() => {
+  jest.useFakeTimers({ now: NOW });
   market = createMarket();
 });
 afterEach(() => {
@@ -11,6 +17,30 @@ afterEach(() => {
 });
 
 const codes = (airports: { code: string }[]) => airports.map((airport) => airport.code);
+
+const torontoToVancouver: SearchQuery = {
+  from: 'YYZ',
+  to: 'YVR',
+  date: '2027-01-15',
+  adults: 1,
+  cabin: 'economy',
+  currency: 'CAD',
+};
+
+function offerOf(query: SearchQuery, flightNumber: string) {
+  const offer = offersOf(query).find((each) => each.segments[0]?.flightNumber === flightNumber);
+  if (!offer) throw new Error(`No ${flightNumber} in the search.`);
+  return offer;
+}
+
+const farePrices = (offer: { fares: { price: { amount: number; currency: string } }[] }) =>
+  offer.fares.map((fare) => `${fare.price.amount} ${fare.price.currency}`);
+
+function offersOf(query: SearchQuery) {
+  const result = market.search(query);
+  if (result.kind !== 'found') throw new Error(`The search was refused: ${result.field}`);
+  return result.search.offers;
+}
 
 describe('airports', () => {
   test('finds airports by city or name word, ignoring case and accents', () => {
@@ -30,18 +60,110 @@ describe('airports', () => {
 });
 
 describe('search', () => {
-  test.todo('lists the offers of a search by departure time');
-  test.todo('gives departure and arrival in the local time and time zone of each airport');
-  test.todo('gives a flight with a stop one segment per flight');
-  test.todo('prices Basic, Standard and Flex for one adult in CAD');
-  test.todo('converts each fare to USD on its own, rounding half up to the cent');
-  test.todo('prices fares for all adults');
-  test.todo('prices premium economy and business from the economy price');
-  test.todo('returns the same search id and flights for the same search');
-  test.todo('returns no offers more than 330 days ahead');
-  test.todo('rejects a search from and to the same airport');
-  test.todo('rejects a search for an unknown airport');
-  test.todo('rejects a date before today at the origin airport');
+  test('lists the offers of a search by departure time', () => {
+    const offers = offersOf(torontoToVancouver);
+
+    expect(offers.map((offer) => offer.segments[0]?.flightNumber)).toEqual([
+      'F8 641',
+      'PD 2391',
+      'AC 115',
+      'WS 701',
+    ]);
+  });
+  test('gives departure and arrival in the local time and time zone of each airport', () => {
+    const offer = offerOf(torontoToVancouver, 'AC 115');
+
+    expect(offer.segments).toEqual([
+      {
+        flightNumber: 'AC 115',
+        from: 'YYZ',
+        to: 'YVR',
+        departure: { at: '2027-01-15T08:00:00-05:00', timeZone: 'America/Toronto' },
+        arrival: { at: '2027-01-15T10:25:00-08:00', timeZone: 'America/Vancouver' },
+        aircraft: 'Boeing 737 MAX 8',
+      },
+    ]);
+    expect(offer.durationMinutes).toBe(325);
+    expect(offer.seatsLeft).toBe(4);
+  });
+  test('gives a flight with a stop one segment per flight', () => {
+    const offer = offerOf(torontoToVancouver, 'F8 641');
+
+    expect(offer.segments.map((segment) => [segment.departure.at, segment.arrival.at])).toEqual([
+      ['2027-01-15T06:00:00-05:00', '2027-01-15T08:35:00-07:00'],
+      ['2027-01-15T10:00:00-07:00', '2027-01-15T11:10:00-08:00'],
+    ]);
+    expect(offer.stops).toBe(1);
+    expect(offer.durationMinutes).toBe(490);
+  });
+  test('prices Basic, Standard and Flex for one adult in CAD', () => {
+    const offer = offerOf(torontoToVancouver, 'AC 115');
+
+    expect(farePrices(offer)).toEqual(['38900 CAD', '45500 CAD', '58900 CAD']);
+    expect(offer.price).toEqual({ amount: 38900, currency: 'CAD' });
+  });
+  test('converts each fare to USD on its own, rounding half up to the cent', () => {
+    const offer = offerOf({ ...torontoToVancouver, currency: 'USD' }, 'AC 115');
+
+    expect(farePrices(offer)).toEqual(['28397 USD', '33215 USD', '42997 USD']);
+  });
+  test('prices fares for all adults', () => {
+    const offer = offerOf({ ...torontoToVancouver, adults: 2 }, 'AC 115');
+
+    expect(farePrices(offer)).toEqual(['77800 CAD', '91000 CAD', '117800 CAD']);
+  });
+  test('prices premium economy and business from the economy price', () => {
+    const premium = offerOf({ ...torontoToVancouver, cabin: 'premium-economy' }, 'AC 115');
+    const business = offerOf({ ...torontoToVancouver, cabin: 'business' }, 'AC 115');
+
+    expect(farePrices(premium)).toEqual(['62200 CAD', '68800 CAD', '82200 CAD']);
+    expect(farePrices(business)).toEqual(['116700 CAD', '123300 CAD', '136700 CAD']);
+  });
+  test('returns the same search id and flights for the same search', () => {
+    const montrealToCalgary: SearchQuery = { ...torontoToVancouver, from: 'YUL', to: 'YYC' };
+    const first = market.search(montrealToCalgary);
+    market.close();
+    market = createMarket();
+
+    const again = market.search(montrealToCalgary);
+
+    expect(again).toEqual(first);
+    expect(offersOf(montrealToCalgary).length).toBeGreaterThan(0);
+  });
+  test('returns no offers more than 330 days ahead', () => {
+    expect(offersOf({ ...torontoToVancouver, date: '2027-11-15' })).toHaveLength(4);
+    expect(offersOf({ ...torontoToVancouver, date: '2027-11-16' })).toEqual([]);
+  });
+  test('rejects a search from and to the same airport', () => {
+    expect(market.search({ ...torontoToVancouver, to: 'YYZ' })).toEqual({
+      kind: 'invalid',
+      field: 'to',
+    });
+  });
+  test('rejects a search for an unknown airport', () => {
+    expect(market.search({ ...torontoToVancouver, from: 'XXX' })).toEqual({
+      kind: 'invalid',
+      field: 'from',
+    });
+    expect(market.search({ ...torontoToVancouver, to: 'XXX' })).toEqual({
+      kind: 'invalid',
+      field: 'to',
+    });
+  });
+  test('rejects a date before today at the origin airport', () => {
+    expect(market.search({ ...torontoToVancouver, date: '2026-12-19' })).toEqual({
+      kind: 'invalid',
+      field: 'date',
+    });
+    expect(offersOf({ ...torontoToVancouver, date: '2026-12-20' })).toHaveLength(4);
+  });
+
+  test('judges today by the clock at the origin airport', () => {
+    // 22:00 on 2026-12-20 in Toronto is already 2026-12-21 in UTC.
+    jest.setSystemTime(new Date('2026-12-21T03:00:00Z'));
+
+    expect(offersOf({ ...torontoToVancouver, date: '2026-12-20' })).toHaveLength(4);
+  });
 });
 
 describe('offer', () => {

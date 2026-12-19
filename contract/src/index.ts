@@ -1,1 +1,21 @@
 export { AirportSchema, type Airport } from './airport';
+export {
+  CabinSchema,
+  CurrencySchema,
+  FareIdSchema,
+  FareSchema,
+  OfferSchema,
+  PriceSchema,
+  SearchQuerySchema,
+  SearchSchema,
+  SegmentSchema,
+  type Cabin,
+  type Currency,
+  type Fare,
+  type FareId,
+  type Offer,
+  type Price,
+  type Search,
+  type SearchQuery,
+  type Segment,
+} from './offer';
