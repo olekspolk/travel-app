@@ -6,10 +6,11 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "automatic",
     "ios": {
-      "supportsTablet": true,
-      "bundleIdentifier": "com.example.travelapp"
+      "supportsTablet": false,
+      "bundleIdentifier": "com.example.travelapp",
+      "deploymentTarget": "26"
     },
     "android": {
       "package": "com.example.travelapp",
