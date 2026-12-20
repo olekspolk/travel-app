@@ -14,7 +14,9 @@ Terms are those of `GLOSSARY.md`.
 4. The app opens on Search.
 5. Each tab keeps its own stack. Switching to another tab and back shows the screen the traveller left.
 6. Each tab's first screen has a large title: "Search", "Saved", "Settings", at the very top, with no empty row above it. It stays there while the screen scrolls under it. Until its feature lands, it shows only that title. The tab's label reads the same, both in the app's language.
-7. Deep links open the matching tab: `travelapp:///saved` opens Saved.
+7. Deep links open the matching tab: `travelapp:///saved` opens Saved. A link to a path the app doesn't have shows "This page doesn't exist" and a Go to Search button.
+8. If a screen breaks, it shows "Something went wrong" and a Try again button that opens it afresh. The tabs stay, so the traveller can go elsewhere.
+9. Both messages are in the app's language.
 
 ## Examples
 
@@ -23,6 +25,7 @@ Terms are those of `GLOSSARY.md`.
 | —                      | the app starts                        | Search is selected, its screen titled "Search"                |
 | —                      | the traveller taps Saved              | the screen titled "Saved"                                     |
 | —                      | the app opens `travelapp:///settings` | Settings is selected, its screen titled "Settings"            |
+| —                      | the app opens `travelapp:///nowhere`  | "This page doesn't exist", Go to Search                       |
 | —                      | the tab bar is shown                  | Search `magnifyingglass`, Saved `heart`, Settings `gearshape` |
 | system appearance dark | the app starts                        | dark tab bar and screens                                      |
 
@@ -31,11 +34,10 @@ Terms are those of `GLOSSARY.md`.
 - Android and iPad: the app targets iPhone only.
 - Choosing the language or the theme, and every other setting: the settings feature.
 - Screens' content: each feature brings its own.
-- A screen for unknown links: Expo Router's default stays.
 
 ## Edge cases
 
-- A link to a path no tab has shows Expo Router's "unmatched route" screen.
+- The app breaks before its translations are there: Expo Router's own error screen shows, in English.
 
 ## Open questions
 

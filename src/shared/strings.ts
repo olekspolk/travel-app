@@ -15,6 +15,9 @@ const en = {
   manySeats: '9+ seats',
   soldOut: 'Sold out',
   tryAgain: 'Try again',
+  broken: 'Something went wrong',
+  noSuchPage: "This page doesn't exist",
+  goToSearch: 'Go to Search',
 };
 
 export const sharedStrings: Strings<keyof typeof en> = {
@@ -34,5 +37,8 @@ export const sharedStrings: Strings<keyof typeof en> = {
     manySeats: '9+ places',
     soldOut: 'Complet',
     tryAgain: 'Réessayer',
+    broken: 'Une erreur est survenue',
+    noSuchPage: 'Cette page n’existe pas',
+    goToSearch: 'Aller à la recherche',
   },
 };

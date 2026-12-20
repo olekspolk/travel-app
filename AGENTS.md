@@ -43,7 +43,7 @@ Lint blocks `fetch`, `WebSocket`, `createApi`, the untyped `useSelector`/`useDis
 ## Errors
 
 - Let errors propagate. Catch only where you can act on the error: recover (a retry, or a fallback the spec asks for), turn a low-level error into a domain error, or show it to the user.
-- Render errors land in route error boundaries. The app-wide one is exported from `src/app/_layout.tsx`; a screen may export its own `ErrorBoundary`.
+- A screen that breaks shows `BrokenScreen` from `@/shared` in its own place, set for every screen in `src/app/_layout.tsx`; a route may export its own `ErrorBoundary`. What breaks around the screens lands in the `ErrorBoundary` that file exports.
 - Async errors are handled where the flow starts (event handler, effect, query), which decides what the user sees.
 - Expected outcomes (not found, sold out, validation failed) are values in the return type, not exceptions.
 - Never catch only to log and rethrow, never swallow an error, never return `null` or a default to hide a failure.

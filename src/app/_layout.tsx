@@ -9,10 +9,13 @@ import { searchStrings } from '@/features/search';
 import { settingsStrings, useAppearance } from '@/features/settings';
 import { TranslationProvider } from '@/i18n';
 import { useNotificationTaps } from '@/notifications';
-import { sharedStrings } from '@/shared';
+import { BrokenScreen, sharedStrings } from '@/shared';
 import { StoreProvider } from '@/store';
 
-// Catches render errors in any route that doesn't export its own ErrorBoundary.
+// A screen that breaks says so in its own place, and leaves the tabs.
+export const unstable_settings = { screenErrorBoundary: BrokenScreen };
+
+// Catches what breaks around the screens, where there may be no translations.
 export { ErrorBoundary } from 'expo-router';
 
 const namespaces = {
