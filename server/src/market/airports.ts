@@ -214,30 +214,30 @@ export function airportByCode(code: string): Airport | undefined {
   return AIRPORT_BY_CODE.get(code);
 }
 
-/** Lower case, accents removed, split into words: "Montréal–Trudeau" → ["montreal", "trudeau"]. */
+/** Lower case, accents and apostrophes removed, split into words: "St. John’s" → ["st", "johns"]. */
 function words(text: string): string[] {
   return text
     .normalize('NFD')
-    .replace(/\p{M}/gu, '')
+    .replace(/[\p{M}'’]/gu, '')
     .toLowerCase()
     .split(/[^\p{L}\p{N}]+/u)
     .filter(Boolean);
 }
 
-/** The airports that match what a traveller typed; the popular ones while that is nothing. */
+function byCity(a: Airport, b: Airport): number {
+  const city = a.city.localeCompare(b.city);
+  return city === 0 ? a.code.localeCompare(b.code) : city;
+}
+
+/** The airports that match every word a traveller typed; the popular ones while that is nothing. */
 export function findAirports(query: string): Airport[] {
-  const [prefix] = words(query);
-  if (prefix === undefined) return POPULAR.flatMap((code) => airportByCode(code) ?? []);
-  const byCode = (airport: Airport) => airport.code.toLowerCase().startsWith(prefix);
-  const byWord = (airport: Airport) =>
-    [...words(airport.city), ...words(airport.name)].some((word) => word.startsWith(prefix));
-  const byCity = (a: Airport, b: Airport) => {
-    const city = a.city.localeCompare(b.city);
-    return city !== 0 ? city : a.code.localeCompare(b.code);
-  };
-  const codeMatches = AIRPORTS.filter(byCode).sort(byCity);
-  const wordMatches = AIRPORTS.filter((airport) => !byCode(airport) && byWord(airport)).sort(
-    byCity,
-  );
-  return [...codeMatches, ...wordMatches].slice(0, MAX_AIRPORTS);
+  const typed = words(query);
+  if (typed.length === 0) return POPULAR.flatMap((code) => airportByCode(code) ?? []);
+  const matches = AIRPORTS.filter(({ code, city, name }) => {
+    const own = words(`${code} ${city} ${name}`);
+    return typed.every((start) => own.some((word) => word.startsWith(start)));
+  }).sort(byCity);
+  const isCode = ({ code }: Airport) => typed.some((start) => code.toLowerCase().startsWith(start));
+  const others = matches.filter((airport) => !isCode(airport));
+  return [...matches.filter(isCode), ...others].slice(0, MAX_AIRPORTS);
 }

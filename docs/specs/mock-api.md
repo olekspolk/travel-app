@@ -10,7 +10,7 @@ Terms are those of `GLOSSARY.md`. Prices are integers in minor units with a curr
 
 ### Airports
 
-1. `GET /api/airports?q=` returns up to 10 **airports** whose code starts with `q`, or whose city or name has a word that starts with `q`, ignoring case and accents. Airports whose code matches come first, then the rest by city, then by code.
+1. `GET /api/airports?q=` returns up to 10 **airports** that match every word of `q`: their code, or a word of their city or name, starts with it, ignoring case, accents and apostrophes. Airports whose code matches come first, then the rest by city, then by code.
 2. An empty `q` returns the 10 popular airports, the busiest in Canada first. A missing `q` is a 400.
 
 ### Search
@@ -64,6 +64,7 @@ Today is 2026-12-20 at every airport below. Toronto → Vancouver has a fixed sc
 | Given                                                 | When                                                | Then                                                                                                                                             |
 | ----------------------------------------------------- | --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
 | —                                                     | `GET /api/airports?q=tor`                           | `YTZ` Billy Bishop Toronto City, `YYZ` Toronto Pearson                                                                                           |
+| —                                                     | `GET /api/airports?q=new york`                      | `JFK` John F. Kennedy International, `LGA` LaGuardia                                                                                             |
 | —                                                     | `GET /api/airports?q=montre`                        | `YUL` Montréal–Trudeau                                                                                                                           |
 | —                                                     | `GET /api/airports?q=`                              | `YYZ`, `YVR`, `YUL`, `YYC`, `YEG`, `YOW`, `YWG`, `YHZ`, `YTZ`, `YLW`                                                                             |
 | —                                                     | `GET /api/airports?q=q`                             | `YQB` Québec City Jean Lesage                                                                                                                    |

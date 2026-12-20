@@ -98,7 +98,11 @@ function Airports({
         ) : undefined
       }
       ListEmptyComponent={
-        currentData ? undefined : <NoAnswer isFetching={isFetching} onRetry={refetch} />
+        currentData ? (
+          <Text style={styles.hint}>{t('noAirports')}</Text>
+        ) : (
+          <NoAnswer isFetching={isFetching} onRetry={refetch} />
+        )
       }
       renderItem={({ item }) => (
         <Pressable

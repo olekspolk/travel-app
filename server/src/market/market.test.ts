@@ -98,6 +98,15 @@ describe('airports', () => {
   test('lists airports whose code matches before those matched by city or name', () => {
     expect(codes(market.airports('la'))).toEqual(['LAS', 'LAX', 'FLL', 'LGA', 'SLC']);
   });
+  test('finds the airports that match every word', () => {
+    expect(codes(market.airports('new york'))).toEqual(['JFK', 'LGA']);
+    expect(codes(market.airports('toronto pearson'))).toEqual(['YYZ']);
+    expect(codes(market.airports('san fran'))).toEqual(['SFO']);
+  });
+  test('finds airports with or without the apostrophe in their name', () => {
+    expect(codes(market.airports("st. john's"))).toEqual(['YYT']);
+    expect(codes(market.airports('st johns'))).toEqual(['YYT']);
+  });
   test('returns at most 10 airports', () => {
     expect(market.airports('international')).toHaveLength(10);
   });

@@ -102,6 +102,15 @@ test('looks up airports by one letter, and offers the popular ones again without
   expect(screen.queryByRole('button', { name: /^YTZ,/ })).not.toBeOnTheScreen();
 });
 
+test('says when no airport matches', async () => {
+  await renderRouter('./src/app', { initialUrl: '/search' });
+  await user.press(field('From'));
+
+  await typeInPicker('zzz');
+
+  expect(await screen.findByText('No airports found')).toBeOnTheScreen();
+});
+
 test('says that airports are loading', async () => {
   const { promise: popularLate, resolve: answerPopular } = Promise.withResolvers<Airport[]>();
   answerAirports({ '': popularLate });
