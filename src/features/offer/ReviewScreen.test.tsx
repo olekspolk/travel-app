@@ -296,3 +296,13 @@ test('opens and leaves the review in the Saved tab for an offer opened there', a
 
   await waitFor(() => expect(screen).toHavePathname(offerInSaved));
 });
+
+test('opens a hold from a link into Saved, and its offer there once the hold ended', async () => {
+  serveOffer();
+  serveHold(holdOfAc115({ status: 'expired' }));
+  await renderRouter('./src/app', { initialUrl: '/saved/holds/h1' });
+
+  await userEvent.press(await screen.findByRole('button', { name: 'See current price' }));
+
+  expect(screen).toHavePathname(`/saved/offers/${ac115.id}`);
+});

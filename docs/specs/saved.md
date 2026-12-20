@@ -75,6 +75,7 @@ AC 115 YYZ → YVR on 2027-01-15, 1 adult, Economy, CAD: Basic 38900.
 - The same flight saved for other adults or another cabin is another saved flight.
 - A saved flight's date passes: the mock API no longer lists it.
 - The mock API restarted and forgot the saved flights: after the connection comes back, the list and the hearts are empty.
+- A second removal fails while the first one's Undo is shown: the bar goes, and the first flight stays removed.
 - The traveller leaves the Saved tab while the Undo bar is shown: the flight stays removed.
 
 ## Open questions

@@ -59,18 +59,19 @@ test('a link to a saved flight leaves the list to go back to', async () => {
   expect(screen).toHavePathname('/saved');
 });
 
-test('VoiceOver reads a saved flight as one button with its change', async () => {
-  fakeSavedApi({ flights: [savedAt(ac115, 40100)], offers: [ac115] });
+test.each([
+  ['the drop', savedAt(ac115, 40100), '$389, down $12 since saved'],
+  ['the rise', savedAt(ac115, 37100), '$389, up $18 since saved'],
+  ['no change', savedAt(ac115, 38900), '$389, Same as saved'],
+  ['no price', savedAt({ ...ac115, seatsLeft: 0, status: 'sold-out' }, 40100), 'Sold out'],
+])('VoiceOver reads a saved flight as one button with %s', async (_what, flight, ending) => {
+  fakeSavedApi({ flights: [flight], offers: [ac115] });
   await open('/saved');
   await screen.findByText(/^AC 115/);
 
+  const label = `Toronto → Vancouver, Fri, Jan 15 · 1 adult · Economy, AC 115 · 8:00 a.m., ${ending}`;
   expect(screen.getByTestId(`open ${ac115.id}`)).toHaveProp(
     'modifiers',
-    expect.arrayContaining([
-      expect.objectContaining({
-        label:
-          'Toronto → Vancouver, Fri, Jan 15 · 1 adult · Economy, AC 115 · 8:00 a.m., $389, down $12 since saved',
-      }),
-    ]),
+    expect.arrayContaining([expect.objectContaining({ label })]),
   );
 });

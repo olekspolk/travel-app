@@ -138,7 +138,7 @@ test('offers no second change of a flight while the first is on its way', async 
   expect(screen.getByTestId(`remove ${ws701.id}`)).toBeOnTheScreen();
 });
 
-test('Undo still waits for the answer when the traveller leaves the tab and comes back', async () => {
+test('keeps a flight removed when the traveller leaves the tab before the API answers', async () => {
   const api = await openSaved();
   const answerRemoval = api.holdBack();
   await swipeAway(ac115);
@@ -150,10 +150,9 @@ test('Undo still waits for the answer when the traveller leaves the tab and come
   api.holdBack()();
   await act(() => router.navigate('/saved'));
 
-  // Not even once a list asked for again would have arrived.
-  await expect(waitFor(() => expect(undo()).toBeEnabled())).rejects.toThrow();
+  // Not even in a list asked for again, while the API still has the flight.
+  await expect(screen.findByText(/^AC 115/)).rejects.toThrow();
   expect(flightNumbersShown()).toEqual(['WS 701', 'PD 2391']);
   answerRemoval();
-  await waitFor(() => expect(undo()).toBeEnabled());
-  expect(flightNumbersShown()).toEqual(['WS 701', 'PD 2391']);
+  await waitFor(() => expect(api.changes).toEqual([`DELETE ${ac115.id}`]));
 });

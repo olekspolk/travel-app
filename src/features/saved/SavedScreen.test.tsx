@@ -116,3 +116,36 @@ test('asks for the list only once the tab is opened', async () => {
   expect(await screen.findByText('Toronto → Vancouver')).toBeOnTheScreen();
   expect(asked).toEqual(['CAD']);
 });
+
+/** Leaves the tab for long enough that its list is dropped, and comes back. */
+async function leaveAndComeBack() {
+  await act(() => router.navigate('/settings'));
+  await act(() => jest.advanceTimersByTimeAsync(1_000));
+  await act(() => router.navigate('/saved'));
+}
+
+test('shows skeletons, not flights to swipe, while the list loads again', async () => {
+  jest.useFakeTimers();
+  serveSaved(savedAt(ac115, 38900));
+  await openSaved();
+  await screen.findByText(/^AC 115/);
+  answerSaved(() => new Promise(() => undefined));
+
+  await leaveAndComeBack();
+
+  expect(screen.getByLabelText('Loading saved flights')).toBeOnTheScreen();
+  expect(flightNumbersShown()).toEqual([]);
+});
+
+test('offers to try again when the list can’t load on the way back', async () => {
+  jest.useFakeTimers();
+  serveSaved(savedAt(ac115, 38900));
+  await openSaved();
+  await screen.findByText(/^AC 115/);
+  answerSaved(unavailable);
+
+  await leaveAndComeBack();
+
+  expect(await screen.findByText("Couldn't load your saved flights")).toBeOnTheScreen();
+  expect(screen.getByRole('button', { name: 'Try again' })).toBeOnTheScreen();
+});

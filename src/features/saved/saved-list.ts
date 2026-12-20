@@ -3,7 +3,7 @@ import { OfferSchema, type SavedFlight } from '@contrail/contract';
 import { newerOffer, newestOf } from '@/shared';
 
 /** What a request still on its way makes of a flight. */
-export type Change = { kind: 'saved'; flight: SavedFlight } | { kind: 'removed' };
+export type Change = { kind: 'saved' | 'restored'; flight: SavedFlight } | { kind: 'removed' };
 
 /** The saved flights as the API last told them, and the changes it hasn't answered yet. */
 export type SavedList = {
@@ -14,10 +14,18 @@ export type SavedList = {
 
 const byNewest = (a: SavedFlight, b: SavedFlight) => Date.parse(b.savedAt) - Date.parse(a.savedAt);
 
-/** The flights once the API accepts the change; one put back goes to its place. */
+/** The flights once the API accepts the change: one just saved goes first, one put back to its place. */
 export function withChange(flights: SavedFlight[], offerId: string, change: Change): SavedFlight[] {
   const others = flights.filter(({ offer }) => offer.id !== offerId);
-  return change.kind === 'removed' ? others : [change.flight, ...others].sort(byNewest);
+  switch (change.kind) {
+    case 'removed':
+      return others;
+    // Its time is this phone's, whose clock may be behind the API's.
+    case 'saved':
+      return [change.flight, ...others];
+    case 'restored':
+      return [change.flight, ...others].sort(byNewest);
+  }
 }
 
 /** The flights the traveller sees: a change shows before the API answers. */

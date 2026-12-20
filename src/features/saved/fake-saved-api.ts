@@ -56,6 +56,14 @@ function createAnswers() {
       await released;
       return given;
     },
+    /** Makes a change once its request is through, unless the API was down when it was sent. */
+    async make(change: () => void) {
+      const refused = down;
+      await released;
+      if (refused) return unavailable();
+      change();
+      return new HttpResponse(null, { status: 204 });
+    },
     /** Answers with failures, or works again. */
     setDown(isDown: boolean) {
       down = isDown;
@@ -80,15 +88,14 @@ export function fakeSavedApi({
   offers: Offer[];
 }) {
   const saved = savedFlights(flights, offers);
-  const { give, setDown, holdBack } = createAnswers();
+  const { give, make, setDown, holdBack } = createAnswers();
   const changes: string[] = [];
   const change =
     (apply: (offerId: string) => void) =>
     ({ request, params }: { request: Request; params: OfferPath }) => {
       changes.push(`${request.method} ${new URL(request.url).pathname.replace('/api/saved/', '')}`);
-      return give(() => {
+      return make(() => {
         apply(params.offerId);
-        return new HttpResponse(null, { status: 204 });
       });
     };
   const url = `${config.apiUrl}/api/saved`;

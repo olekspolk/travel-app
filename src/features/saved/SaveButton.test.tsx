@@ -136,7 +136,9 @@ test('keeps the heart filled when a list asked for before the tap arrives after 
 });
 
 test('shows a flight just saved first in the Saved tab, before the API answers', async () => {
-  const api = fakeSavedApi({ flights: [savedAt(ws701, 34200)], offers: [ac115, ws701] });
+  // Saved a year ahead of this phone, whose clock is wrong.
+  const flights = [savedAt(ws701, 34200, '2099-12-19T14:12:00.000Z')];
+  const api = fakeSavedApi({ flights, offers: [ac115, ws701] });
   await open(torontoToVancouverLink);
   await screen.findByText('AC 115');
   const empty = await readyHeart(emptyHeart);

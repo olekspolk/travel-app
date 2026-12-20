@@ -105,7 +105,7 @@ const savedApi = savedQueries.injectEndpoints({
       query: ({ offer }) => ({ url: `${urlOf(offer.id)}/restore`, method: 'POST' }),
       transformResponse: () => null,
       onQueryStarted: (flight, lifecycle) =>
-        showAtOnce({ offerId: flight.offer.id, change: { kind: 'saved', flight } }, lifecycle),
+        showAtOnce({ offerId: flight.offer.id, change: { kind: 'restored', flight } }, lifecycle),
     }),
   }),
 });

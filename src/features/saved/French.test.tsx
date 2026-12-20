@@ -2,8 +2,10 @@
 
 import { renderRouter, screen } from 'expo-router/testing-library';
 
+import { pressNativeButton } from '@/test/native-controls';
 import { ac115 } from '@/test/offers';
 
+import { fakeSavedApi } from './fake-saved-api';
 import { savedAt, serveSaved } from './test-saved';
 
 // The device's languages come from a native module: here, French first.
@@ -25,7 +27,20 @@ test('shows a saved flight in French', async () => {
   }
 });
 
+test('removes a flight and offers to undo it in French', async () => {
+  fakeSavedApi({ flights: [savedAt(ac115, 38900)], offers: [ac115] });
+  await renderRouter('./src/app', { initialUrl: '/saved' });
+  await screen.findByText('Prix inchangé');
+
+  await pressNativeButton(`remove ${ac115.id}`);
+
+  expect(await screen.findByText('Aucun vol enregistré')).toBeOnTheScreen();
+  expect(screen.getByText('Retiré : Toronto → Vancouver')).toBeOnTheScreen();
+  expect(screen.getByRole('button', { name: 'Annuler' })).toBeOnTheScreen();
+});
+
 test('names the tabs in French', async () => {
+  serveSaved();
   await renderRouter('./src/app', { initialUrl: '/saved' });
 
   // The tab bar is the system's: its labels are props of native views.

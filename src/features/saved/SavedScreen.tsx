@@ -28,11 +28,11 @@ export function SavedScreen() {
 function SavedAnswer() {
   const { t } = useTranslation('saved');
   // The tab bar mounts every tab at the start: the list loads, and stays live, only while this
-  // one is shown, also under a flight opened from it. `data` keeps the flights last shown, for
-  // when the traveller comes back.
+  // one is shown, also under a flight opened from it. `data` would keep the flights last shown while
+  // the list loads again, but nothing would record a change to them.
   const shown = useSegments()[0] === 'saved';
   const {
-    data: list,
+    currentData: list,
     isFetching,
     isError,
     refetch,
