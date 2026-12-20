@@ -34,6 +34,8 @@ const en = {
   laterDay: '{{time}} +{{days}}',
   offerLabel:
     '{{flight}}, {{airline}}, {{departure}} to {{arrival}}, {{duration}}, {{stops}}, {{seats}}, {{price}}',
+  offerLabelWithChange:
+    '{{flight}}, {{airline}}, {{departure}} to {{arrival}}, {{duration}}, {{stops}}, {{seats}}, {{price}}, {{change}}',
   best: 'Best',
   cheapest: 'Cheapest',
   fastest: 'Fastest',
@@ -41,6 +43,8 @@ const en = {
   live: 'Live',
   reconnecting: 'Reconnecting…',
   priceDown: '↓ {{amount}}',
+  priceFell: 'down {{amount}}',
+  priceRose: 'up {{amount}}',
   priceUp: '↑ {{amount}}',
   noFlights: 'No flights on this date',
   loadFailed: "Couldn't load flights",
@@ -63,11 +67,11 @@ export const searchStrings: Strings<keyof typeof en> = {
     searchFlights: 'Rechercher des vols',
     searchAirports: 'Rechercher un aéroport',
     typeTwoLetters: 'Tapez au moins 2 lettres',
+    lookupFailed: 'Impossible de chercher les aéroports',
     airportLabel: '{{code}}, {{name}}, {{city}}',
     cancel: 'Annuler',
     loadingFlights: 'Chargement des vols',
     searchSummary: '{{date}} · {{adults}} · {{cabin}}',
-    lookupFailed: 'Impossible de chercher les aéroports',
     adults_one: '{{count}} adulte',
     adults_other: '{{count}} adultes',
     economy: 'Économie',
@@ -84,6 +88,8 @@ export const searchStrings: Strings<keyof typeof en> = {
     laterDay: '{{time}} +{{days}}',
     offerLabel:
       '{{flight}}, {{airline}}, {{departure}} à {{arrival}}, {{duration}}, {{stops}}, {{seats}}, {{price}}',
+    offerLabelWithChange:
+      '{{flight}}, {{airline}}, {{departure}} à {{arrival}}, {{duration}}, {{stops}}, {{seats}}, {{price}}, {{change}}',
     best: 'Meilleur',
     cheapest: 'Moins cher',
     fastest: 'Plus rapide',
@@ -91,6 +97,8 @@ export const searchStrings: Strings<keyof typeof en> = {
     live: 'En direct',
     reconnecting: 'Reconnexion…',
     priceDown: '↓ {{amount}}',
+    priceFell: 'en baisse de {{amount}}',
+    priceRose: 'en hausse de {{amount}}',
     priceUp: '↑ {{amount}}',
     noFlights: 'Aucun vol à cette date',
     loadFailed: 'Impossible de charger les vols',

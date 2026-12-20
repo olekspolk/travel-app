@@ -46,15 +46,14 @@ function useOfferTexts(offer: Offer, firstPrice: Price | undefined) {
       offer.seatsLeft > MANY_SEATS ? t('manySeats') : t('seatsLeft', { count: offer.seatsLeft }),
     price: offer.status === 'sold-out' ? t('soldOut') : formatPrice(offer.price, locale),
   };
+  if (priceChange === 0) return { ...texts, label: t('offerLabel', texts), priceChange: undefined };
   const down = priceChange < 0;
+  const spoken = t(down ? 'priceFell' : 'priceRose', { amount: changedBy });
   return {
     ...texts,
-    label: t('offerLabel', texts),
-    /** "↓ $12" or "↑ $12" since the first load; none while the price hasn't moved. */
-    priceChange:
-      priceChange === 0
-        ? undefined
-        : { down, text: t(down ? 'priceDown' : 'priceUp', { amount: changedBy }) },
+    label: t('offerLabelWithChange', { ...texts, change: spoken }),
+    /** "↓ $12" or "↑ $12" since the first load. */
+    priceChange: { down, text: t(down ? 'priceDown' : 'priceUp', { amount: changedBy }) },
   };
 }
 

@@ -48,6 +48,7 @@ test('updates an offer the market changes, with its price change', async () => {
 
   expect(await card('AC 115').findByText('$377')).toBeOnTheScreen();
   expect(card('AC 115').getByText('↓ $12')).toHaveStyle({ color: PlatformColor('systemGreen') });
+  expect(screen.getByLabelText(/^AC 115,.*, \$377, down \$12$/)).toBeOnTheScreen();
 });
 
 test('ignores a change older than the offer shown', async () => {
