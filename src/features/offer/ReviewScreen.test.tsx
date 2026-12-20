@@ -1,15 +1,19 @@
 // The review of a hold (docs/specs/offer.md, rules 19–22).
 
 import { userEvent } from '@testing-library/react-native';
-import { act, renderRouter, screen, waitFor, within } from 'expo-router/testing-library';
+import { act, renderRouter, screen, waitFor } from 'expo-router/testing-library';
 import { http, HttpResponse } from 'msw';
 import { Alert } from 'react-native';
 
 import { config } from '@/config';
+import { fakeSocketServer } from '@/test/fake-socket-server';
 import { ac115 } from '@/test/offers';
 import { server } from '@/test/server';
 
+import { channelOf } from '@contrail/contract';
+
 import {
+  holdBar,
   holdOfAc115,
   linkTo,
   makeHold,
@@ -136,8 +140,50 @@ test('lets the offer it came from be held again after a release', async () => {
   await answerAlert('Release');
 
   await waitFor(() => expect(screen).toHavePathname(linkTo(ac115)));
-  expect(await within(screen.getByTestId('hold-bar')).findByText('$455')).toBeOnTheScreen();
+  expect(await holdBar().findByText('$455')).toBeOnTheScreen();
   expect(screen.getByRole('button', { name: 'Hold for 20 min' })).toBeEnabled();
+});
+
+test('doesn’t say the hold ended while it is being released', async () => {
+  const socketServer = fakeSocketServer();
+  const { promise: answered, resolve: answer } = Promise.withResolvers<void>();
+  answerRelease(async () => {
+    await answered;
+    return new HttpResponse(null, { status: 204 });
+  });
+  await openReview();
+  const channel = channelOf.hold('h1');
+  await waitFor(() => expect(socketServer.received).toContainEqual({ type: 'subscribe', channel }));
+  await press('Release hold');
+  await answerAlert('Release');
+
+  // The API sends the end of the hold before it answers the request.
+  await act(() => socketServer.send(channel, holdOfAc115({ status: 'released' })));
+  await act(() => jest.advanceTimersByTimeAsync(100));
+
+  expect(screen.queryByText('Your hold ended')).not.toBeOnTheScreen();
+  expect(screen.getByRole('button', { name: 'Releasing…' })).toBeDisabled();
+  answer();
+  await waitFor(() => expect(screen).toHavePathname(linkTo(ac115)));
+});
+
+test('shows the offer’s other hold after the newest one is released', async () => {
+  serveOffer();
+  serveHold(
+    holdOfAc115({ id: 'h2', fareId: 'flex', price: { amount: 58900, currency: 'CAD' } }),
+    holdOfAc115(),
+  );
+  answerRelease(() => new HttpResponse(null, { status: 204 }));
+  await renderRouter('./src/app', { initialUrl: linkTo(ac115) });
+  await screen.findByText('$589 held');
+  await press('Continue');
+  await screen.findByText('Toronto → Vancouver');
+
+  await press('Release hold');
+  await answerAlert('Release');
+
+  await waitFor(() => expect(screen).toHavePathname(linkTo(ac115)));
+  expect(await screen.findByText('$455 held')).toBeOnTheScreen();
 });
 
 test('keeps the hold and says so when the release fails', async () => {

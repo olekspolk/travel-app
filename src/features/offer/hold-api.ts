@@ -6,8 +6,17 @@ import {
   type HoldRequest,
   type Price,
 } from '@contrail/contract';
+import type {
+  FetchArgs,
+  FetchBaseQueryError,
+  FetchBaseQueryMeta,
+  QueryReturnValue,
+} from '@reduxjs/toolkit/query';
 
+import { contractAnswer } from '@/shared';
 import { api, streamUpdates } from '@/store';
+
+import { NOT_FOUND, okOrNotFound } from './not-found';
 
 /** A hold with its end on this device's clock, however wrong that clock is. */
 export type TimedHold = Hold & {
@@ -15,12 +24,14 @@ export type TimedHold = Hold & {
   endsAt: number;
 };
 
-/** What asking for a hold comes to: the hold, or why the API refused it. */
-type HoldResult =
+/** One request to hold a fare. The same `key` never makes a second hold. */
+export type Attempt = HoldRequest & { key: string };
+
+/** What an attempt came to: the hold, why the API refused it, or no answer to tell by. */
+type Outcome =
   | { kind: 'held'; hold: TimedHold }
   | { kind: 'price-changed'; price: Price }
-  | { kind: 'sold-out' }
-  | { kind: 'not-found' };
+  | { kind: 'sold-out' | 'not-found' | 'failed' };
 
 /** A hold looked up by its id: one the API doesn't know is an answer, not a failure. */
 type HoldLookup = { kind: 'found'; hold: TimedHold } | { kind: 'not-found' };
@@ -32,16 +43,8 @@ function timed(hold: Hold): TimedHold {
   return { ...hold, endsAt: Date.now() + timeLeft };
 }
 
-function holdOf(response: unknown): Hold {
-  const parsed = HoldSchema.safeParse(response);
-  if (!parsed.success) {
-    throw new Error('The hold answer breaks the contract.', { cause: parsed.error });
-  }
-  return parsed.data;
-}
-
 /** A refusal the traveller can act on; any other error is a failure. */
-function refusalOf(response: unknown): HoldResult {
+function refusalOf(response: unknown): Outcome {
   const { data: refusal } = ApiErrorSchema.safeParse(response);
   if (refusal?.error === 'price-changed') return { kind: 'price-changed', price: refusal.price };
   if (refusal?.error === 'sold-out' || refusal?.error === 'not-found') {
@@ -50,7 +53,6 @@ function refusalOf(response: unknown): HoldResult {
   throw new Error('The refusal of a hold breaks the contract.');
 }
 
-const NOT_FOUND = 404;
 const REFUSED = [NOT_FOUND, 409];
 
 /** A mutation's data; undefined if it failed, which the screen shows from the mutation's own state. */
@@ -67,23 +69,17 @@ const holdQueries = api.injectEndpoints({
       query: (offerId) => ({ url: 'api/holds', params: { offerId } }),
       // A traveller who comes back to the offer sees what is held then.
       keepUnusedDataFor: 0,
-      transformResponse: (response: unknown) => {
-        const parsed = HoldsSchema.safeParse(response);
-        if (!parsed.success) {
-          throw new Error('The holds answer breaks the contract.', { cause: parsed.error });
-        }
-        return parsed.data.map(timed);
-      },
+      transformResponse: (response: unknown) => contractAnswer(HoldsSchema, response).map(timed),
     }),
     /** `GET /api/holds/:holdId`, kept live until the hold ends. */
     hold: build.query<HoldLookup, string>({
       query: (holdId) => ({
         url: `api/holds/${encodeURIComponent(holdId)}`,
-        validateStatus: ({ ok, status }) => ok || status === NOT_FOUND,
+        validateStatus: okOrNotFound,
       }),
       transformResponse: (response: unknown, meta): HoldLookup => {
         if (meta?.response?.status === NOT_FOUND) return { kind: 'not-found' };
-        return { kind: 'found', hold: timed(holdOf(response)) };
+        return { kind: 'found', hold: timed(contractAnswer(HoldSchema, response)) };
       },
       onCacheEntryAdded: (holdId, lifecycle) =>
         streamUpdates(lifecycle, {
@@ -100,30 +96,44 @@ const holdQueries = api.injectEndpoints({
   }),
 });
 
+type Answer = QueryReturnValue<unknown, FetchBaseQueryError, FetchBaseQueryMeta>;
+type Send = (request: FetchArgs) => Answer | PromiseLike<Answer>;
+
+/**
+ * Asks for a hold. A failure is an outcome too: the hold may have been made all the same, and only
+ * trying the same attempt again can tell.
+ */
+async function sendAttempt({ key, ...body }: Attempt, send: Send): Promise<Outcome> {
+  const { data, error, meta } = await send({
+    url: 'api/holds',
+    method: 'POST',
+    headers: { 'Idempotency-Key': key },
+    body,
+    validateStatus: ({ ok, status }) => ok || REFUSED.includes(status),
+  });
+  if (error) return { kind: 'failed' };
+  if (!meta?.response?.ok) return refusalOf(data);
+  return { kind: 'held', hold: timed(contractAnswer(HoldSchema, data)) };
+}
+
 const holdApi = holdQueries.enhanceEndpoints({ addTagTypes: ['Offer'] }).injectEndpoints({
   endpoints: (build) => ({
-    /** `POST /api/holds`. The same `key` never makes a second hold. */
-    placeHold: build.mutation<HoldResult, HoldRequest & { key: string }>({
-      query: ({ key, ...body }) => ({
-        url: 'api/holds',
-        method: 'POST',
-        headers: { 'Idempotency-Key': key },
-        body,
-        validateStatus: ({ ok, status }) => ok || REFUSED.includes(status),
+    /** `POST /api/holds`; what the attempt asked for stays with its outcome. */
+    placeHold: build.mutation<{ attempt: Attempt; outcome: Outcome }, Attempt>({
+      // RTK Query passes the function that sends a request last.
+      queryFn: async (attempt, ...[, , send]) => ({
+        data: { attempt, outcome: await sendAttempt(attempt, send) },
       }),
-      transformResponse: (response: unknown, meta): HoldResult => {
-        if (!meta?.response?.ok) return refusalOf(response);
-        return { kind: 'held', hold: timed(holdOf(response)) };
-      },
       // The seats changed with a hold; the price or the seats did before a refusal.
-      invalidatesTags: (result, _error, { offerId }) =>
-        result ? [{ type: 'Offer', id: offerId }] : [],
+      invalidatesTags: (_result, _error, { offerId }) => [{ type: 'Offer', id: offerId }],
       async onQueryStarted({ offerId }, { dispatch, queryFulfilled }) {
-        const result = await dataOf(queryFulfilled);
-        if (result?.kind !== 'held') return;
+        const outcome = (await dataOf(queryFulfilled))?.outcome;
+        if (outcome?.kind !== 'held') return;
+        const { hold } = outcome;
         dispatch(
           holdQueries.util.upsertQueryEntries([
-            { endpointName: 'activeHolds', arg: offerId, value: [result.hold] },
+            { endpointName: 'activeHolds', arg: offerId, value: [hold] },
+            { endpointName: 'hold', arg: hold.id, value: { kind: 'found', hold } },
           ]),
         );
       },
@@ -133,14 +143,19 @@ const holdApi = holdQueries.enhanceEndpoints({ addTagTypes: ['Offer'] }).injectE
       query: ({ holdId }) => ({
         url: `api/holds/${encodeURIComponent(holdId)}`,
         method: 'DELETE',
-        validateStatus: ({ ok, status }) => ok || status === NOT_FOUND,
+        validateStatus: okOrNotFound,
       }),
       transformResponse: () => null,
       // Its seats went back.
-      invalidatesTags: (result, _error, { offerId }) =>
-        result === undefined ? [] : [{ type: 'Offer', id: offerId }],
-      async onQueryStarted({ holdId }, { dispatch, queryFulfilled }) {
+      invalidatesTags: (_result, error, { offerId }) =>
+        error ? [] : [{ type: 'Offer', id: offerId }],
+      async onQueryStarted({ holdId, offerId }, { dispatch, queryFulfilled }) {
         if ((await dataOf(queryFulfilled)) === undefined) return;
+        dispatch(
+          holdQueries.util.updateQueryData('activeHolds', offerId, (holds) =>
+            holds.filter((hold) => hold.id !== holdId),
+          ),
+        );
         dispatch(
           holdQueries.util.updateQueryData('hold', holdId, (shown) => {
             if (shown.kind === 'found') shown.hold.status = 'released';

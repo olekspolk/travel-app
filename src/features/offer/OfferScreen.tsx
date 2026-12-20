@@ -6,7 +6,7 @@ import { PlatformColor, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { CardSkeletons, endsOf, Message, useFlightTexts } from '@/shared';
 
 import { useOfferQuery } from './api';
-import { useActiveHoldsQuery } from './hold-api';
+import { useActiveHoldsQuery, type TimedHold } from './hold-api';
 import { FareList } from './FareList';
 import { HoldBar } from './HoldBar';
 import { dateOf, fareOf } from './offer-fares';
@@ -33,7 +33,9 @@ function OfferAnswer({ offerId }: { offerId: string }) {
   // Whether a fare is held already decides what the bar offers, so the screen waits for both.
   const holds = useActiveHoldsQuery(offerId);
   if (offer.currentData?.kind === 'not-found') return <Message text={t('notAvailable')} />;
-  if (offer.currentData && holds.currentData) return <OfferContent {...offer.currentData} />;
+  if (offer.currentData && holds.currentData) {
+    return <OfferContent {...offer.currentData} newestHold={holds.currentData[0]} />;
+  }
   if (offer.isFetching || holds.isFetching)
     return <CardSkeletons label={t('loadingFlight')} cards={3} />;
   const loadAgain = () => {
@@ -43,10 +45,18 @@ function OfferAnswer({ offerId }: { offerId: string }) {
   return <Message text={t('loadFailed')} action={{ label: t('tryAgain'), onPress: loadAgain }} />;
 }
 
-function OfferContent({ offer, firstFares }: { offer: Offer; firstFares: Fare[] }) {
+function OfferContent({
+  offer,
+  firstFares,
+  newestHold,
+}: {
+  offer: Offer;
+  firstFares: Fare[];
+  newestHold: TimedHold | undefined;
+}) {
   const { t } = useTranslation('offer');
   const texts = useFlightTexts();
-  const { fareId, pickFare, state } = useFareHold(offer);
+  const { fareId, pickFare, state } = useFareHold(offer, newestHold);
   const { first } = endsOf(offer);
   const seats = texts.seats(offer);
   return (

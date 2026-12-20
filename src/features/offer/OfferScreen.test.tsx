@@ -10,7 +10,7 @@ import { config } from '@/config';
 import { ac115, f8641 } from '@/test/offers';
 import { server } from '@/test/server';
 
-import { answerOffer, linkTo, serveOffer } from './test-offer';
+import { holdBar, answerOffer, linkTo, serveOffer } from './test-offer';
 
 const open = (offer = ac115) => renderRouter('./src/app', { initialUrl: linkTo(offer) });
 
@@ -105,8 +105,8 @@ test('lists the fares with their conditions, Standard chosen', async () => {
     'Flex, Standard with free changes, $589',
   ]);
   expect(screen.getByRole('radio', { checked: true })).toHaveAccessibleName(/^Standard/);
-  expect(within(screen.getByTestId('hold-bar')).getByText('$455')).toBeOnTheScreen();
-  expect(within(screen.getByTestId('hold-bar')).getByText('CAD · 1 adult')).toBeOnTheScreen();
+  expect(holdBar().getByText('$455')).toBeOnTheScreen();
+  expect(holdBar().getByText('CAD · 1 adult')).toBeOnTheScreen();
 });
 
 test('prices the bar for the fare the traveller picks', async () => {
@@ -116,7 +116,7 @@ test('prices the bar for the fare the traveller picks', async () => {
   await userEvent.press(await screen.findByRole('radio', { name: /^Flex/ }));
 
   expect(screen.getByRole('radio', { checked: true })).toHaveAccessibleName(/^Flex/);
-  expect(within(screen.getByTestId('hold-bar')).getByText('$589')).toBeOnTheScreen();
+  expect(holdBar().getByText('$589')).toBeOnTheScreen();
 });
 
 test('shows skeletons while the offer loads', async () => {

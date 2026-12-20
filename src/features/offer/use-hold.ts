@@ -1,81 +1,70 @@
-import type { FareId, HoldRequest, Offer } from '@contrail/contract';
+import type { FareId, Offer } from '@contrail/contract';
 import { nanoid } from '@reduxjs/toolkit';
 import { skipToken } from '@reduxjs/toolkit/query';
 import { useState } from 'react';
 
-import {
-  useActiveHoldsQuery,
-  useHoldQuery,
-  usePlaceHoldMutation,
-  type TimedHold,
-} from './hold-api';
+import { useHoldQuery, usePlaceHoldMutation, type Attempt, type TimedHold } from './hold-api';
 import { fareOf } from './offer-fares';
-import { useSecondsLeft } from './use-seconds-left';
+import { useIsRunning } from './use-seconds-left';
 
-/** Where holding an offer's chosen fare stands (docs/specs/offer.md, rules 10–18). */
-export type HoldState =
+/** Where holding a fare stands while none is held (docs/specs/offer.md, rules 10–18). */
+export type OpenState =
   | { status: 'idle' | 'price-changed' | 'ended'; place: () => void }
   | { status: 'pending' }
   /** `retry` repeats the request with its key, so a hold made after all isn't made twice. */
-  | { status: 'failed'; retry: () => void }
-  | { status: 'held'; hold: TimedHold; secondsLeft: number };
+  | { status: 'failed'; retry: () => void };
 
-/** The newest hold of the offer this app knows of, live; undefined once the API forgot it. */
-function useNewestHold(offerId: string): TimedHold | undefined {
-  const { currentData: holds = [] } = useActiveHoldsQuery(offerId);
-  const newest = holds.at(0);
-  const { currentData: live } = useHoldQuery(newest?.id ?? skipToken, { refetchOnReconnect: true });
-  if (!live) return newest;
+export type HoldState = OpenState | { status: 'held'; hold: TimedHold };
+
+/** That hold, kept live; undefined without one, or once the API forgot it. */
+function useLiveHold(hold: TimedHold | undefined): TimedHold | undefined {
+  const { currentData: live } = useHoldQuery(hold?.id ?? skipToken, { refetchOnReconnect: true });
+  if (!live) return hold;
   return live.kind === 'found' ? live.hold : undefined;
 }
 
-type Attempt = HoldRequest & { key: string };
-
-/** Asks for holds of an offer, and tells how the last time it asked for the same fare went. */
-function usePlacing(offer: Offer, fareId: FareId) {
+/** Asks for holds of an offer's fare, and tells how the last attempt at this fare and price went. */
+function usePlacing(offer: Offer, fareId: FareId): OpenState {
   // Shared by every screen of this offer, so leaving and coming back can't ask twice.
   const [placeHold, placing] = usePlaceHoldMutation({ fixedCacheKey: offer.id });
-  const [attempt, setAttempt] = useState<Attempt>();
   const { price } = fareOf(offer.fares, fareId);
-  const send = (next: Attempt) => {
-    setAttempt(next);
-    void placeHold(next);
+  const send = (attempt: Attempt) => {
+    void placeHold(attempt);
   };
-  const sameFare = attempt?.fareId === fareId;
-  const failed = placing.isError && sameFare && attempt.expectedPrice.amount === price.amount;
-  const refusedAt = placing.data?.kind === 'price-changed' ? placing.data.price : undefined;
-  return {
-    pending: placing.isLoading,
-    place: () => {
-      send({ offerId: offer.id, fareId, expectedPrice: price, key: nanoid() });
-    },
-    retry: failed
-      ? () => {
-          send(attempt);
-        }
-      : undefined,
-    priceChanged: sameFare && refusedAt?.amount === price.amount,
+  const place = () => {
+    send({ offerId: offer.id, fareId, expectedPrice: price, key: nanoid() });
   };
+  if (placing.isLoading) return { status: 'pending' };
+  // An answer that breaks the contract: asking again can't get a better one for the same key.
+  if (placing.isError) return { status: 'failed', retry: place };
+  if (placing.data?.attempt.fareId !== fareId) return { status: 'idle', place };
+  const { attempt, outcome } = placing.data;
+  if (outcome.kind === 'failed' && attempt.expectedPrice.amount === price.amount) {
+    return {
+      status: 'failed',
+      retry: () => {
+        send(attempt);
+      },
+    };
+  }
+  const refused = outcome.kind === 'price-changed' && outcome.price.amount === price.amount;
+  return { status: refused ? 'price-changed' : 'idle', place };
 }
 
 /** The fare of an offer the traveller is on, and its hold: one they can make, or one they have. */
-export function useFareHold(offer: Offer) {
+export function useFareHold(
+  offer: Offer,
+  newestHold: TimedHold | undefined,
+): { fareId: FareId; pickFare: (fareId: FareId) => void; state: HoldState } {
   const [picked, setPicked] = useState<FareId>();
-  const hold = useNewestHold(offer.id);
-  const secondsLeft = useSecondsLeft(hold);
+  const hold = useLiveHold(newestHold);
+  const running = useIsRunning(hold);
   const fareId = picked ?? hold?.fareId ?? 'standard';
-  const { pending, place, retry, priceChanged } = usePlacing(offer, fareId);
+  const open = usePlacing(offer, fareId);
 
-  if (hold && secondsLeft > 0) {
-    const state: HoldState = { status: 'held', hold, secondsLeft };
-    return { fareId: hold.fareId, pickFare: setPicked, state };
+  if (hold && running) {
+    return { fareId: hold.fareId, pickFare: setPicked, state: { status: 'held', hold } };
   }
-  const openState = (): HoldState => {
-    if (pending) return { status: 'pending' };
-    if (retry) return { status: 'failed', retry };
-    if (priceChanged) return { status: 'price-changed', place };
-    const ended = hold && hold.status !== 'released';
-    return { status: ended ? 'ended' : 'idle', place };
-  };
-  return { fareId, pickFare: setPicked, state: openState() };
+  const ended = hold !== undefined && open.status === 'idle';
+  return { fareId, pickFare: setPicked, state: ended ? { ...open, status: 'ended' } : open };
 }

@@ -2,16 +2,16 @@
 
 import { userEvent } from '@testing-library/react-native';
 import { router } from 'expo-router';
-import { act, renderRouter, screen, waitFor, within } from 'expo-router/testing-library';
+import { act, renderRouter, screen, waitFor } from 'expo-router/testing-library';
 import { HttpResponse } from 'msw';
 
 import { fakeSocketServer } from '@/test/fake-socket-server';
-import { ac115 } from '@/test/offers';
+import { ac115, ac115At } from '@/test/offers';
 
 import { channelOf, type Offer } from '@contrail/contract';
 
 import {
-  ac115At,
+  holdBar,
   answerHolding,
   holdOfAc115,
   linkTo,
@@ -25,8 +25,7 @@ async function open(offer: Offer = ac115) {
   await screen.findByText('AC 115');
 }
 
-const bar = () => within(screen.getByTestId('hold-bar'));
-const button = (name: string) => bar().getByRole('button', { name });
+const button = (name: string) => holdBar().getByRole('button', { name });
 const pressHold = () => userEvent.press(button('Hold for 20 min'));
 const pickFare = (name: RegExp) => userEvent.press(screen.getByRole('radio', { name }));
 
@@ -39,7 +38,7 @@ test('holds the chosen fare at the price shown', async () => {
 
   await pressHold();
 
-  expect(await bar().findByText('$455 held')).toBeOnTheScreen();
+  expect(await holdBar().findByText('$455 held')).toBeOnTheScreen();
   expect(asked).toEqual([
     {
       key: expect.stringMatching(/.{16,}/),
@@ -50,7 +49,7 @@ test('holds the chosen fare at the price shown', async () => {
       },
     },
   ]);
-  expect(bar().queryByRole('button', { name: 'Hold for 20 min' })).not.toBeOnTheScreen();
+  expect(holdBar().queryByRole('button', { name: 'Hold for 20 min' })).not.toBeOnTheScreen();
 });
 
 test('locks the button and the fares until the answer comes, without showing a hold', async () => {
@@ -67,10 +66,10 @@ test('locks the button and the fares until the answer comes, without showing a h
 
   expect(button('Holding…')).toBeDisabled();
   expect(screen.getByRole('radio', { name: /^Flex/ })).toBeDisabled();
-  expect(bar().queryByText(/held/)).not.toBeOnTheScreen();
+  expect(holdBar().queryByText(/held/)).not.toBeOnTheScreen();
   await userEvent.press(button('Holding…'));
   answer();
-  expect(await bar().findByText('$455 held')).toBeOnTheScreen();
+  expect(await holdBar().findByText('$455 held')).toBeOnTheScreen();
   expect(asked).toHaveLength(1);
 });
 
@@ -90,7 +89,29 @@ test('still shows the hold as being made after leaving the offer and coming back
 
   expect(await screen.findByRole('button', { name: 'Holding…' })).toBeDisabled();
   answer();
-  expect(await bar().findByText('$455 held')).toBeOnTheScreen();
+  expect(await holdBar().findByText('$455 held')).toBeOnTheScreen();
+});
+
+test('still tells of a failure, and tries it again, after leaving while it was pending', async () => {
+  serveOffer();
+  const { promise: answered, resolve: answer } = Promise.withResolvers<void>();
+  const asked = answerHolding(async () => {
+    await answered;
+    return unavailable();
+  });
+  await open();
+  await pressHold();
+  await act(() => router.back());
+  await act(() => router.push(linkTo(ac115)));
+  await screen.findByRole('button', { name: 'Holding…' });
+
+  answer();
+
+  expect(await holdBar().findByText("Couldn't hold the price")).toBeOnTheScreen();
+  const askedAgain = makeHold();
+  await userEvent.press(button('Try again'));
+  expect(await holdBar().findByText('$455 held')).toBeOnTheScreen();
+  expect(askedAgain).toEqual(asked);
 });
 
 test('keeps the fares visible but locked while one is held', async () => {
@@ -98,7 +119,7 @@ test('keeps the fares visible but locked while one is held', async () => {
   makeHold();
   await open();
   await pressHold();
-  await bar().findByText('$455 held');
+  await holdBar().findByText('$455 held');
 
   expect(screen.getByRole('radio', { name: /^Flex/ })).toBeDisabled();
   expect(screen.getByRole('radio', { checked: true })).toHaveAccessibleName(/^Standard/);
@@ -114,13 +135,13 @@ test('shows the new price and holds nothing when the price moved first', async (
   await open();
   await pressHold();
 
-  expect(await bar().findByText('The price changed before we could hold it')).toBeOnTheScreen();
-  expect(bar().getByText('$467')).toBeOnTheScreen();
+  expect(await holdBar().findByText('The price changed before we could hold it')).toBeOnTheScreen();
+  expect(holdBar().getByText('$467')).toBeOnTheScreen();
 
   const askedAgain = makeHold(holdOfAc115({ price: { amount: 46700, currency: 'CAD' } }));
   await pressHold();
 
-  expect(await bar().findByText('$467 held')).toBeOnTheScreen();
+  expect(await holdBar().findByText('$467 held')).toBeOnTheScreen();
   expect(askedAgain).toMatchObject([{ body: { expectedPrice: newPrice } }]);
 });
 
@@ -133,7 +154,7 @@ test('shows the seats left when they ran out first', async () => {
   await open();
   await pressHold();
 
-  expect(await bar().findByRole('button', { name: 'Sold out' })).toBeDisabled();
+  expect(await holdBar().findByRole('button', { name: 'Sold out' })).toBeDisabled();
 });
 
 test('can’t hold when fewer seats are left than adults', async () => {
@@ -149,12 +170,12 @@ test('tries again with the same key after a failure, so no second hold is made',
   const asked = answerHolding(() => HttpResponse.error());
   await open();
   await pressHold();
-  expect(await bar().findByText("Couldn't hold the price")).toBeOnTheScreen();
+  expect(await holdBar().findByText("Couldn't hold the price")).toBeOnTheScreen();
 
   const askedAgain = makeHold();
   await userEvent.press(button('Try again'));
 
-  expect(await bar().findByText('$455 held')).toBeOnTheScreen();
+  expect(await holdBar().findByText('$455 held')).toBeOnTheScreen();
   expect(askedAgain).toEqual(asked);
 });
 
@@ -163,10 +184,10 @@ test('starts a new request with a new key for another fare', async () => {
   const asked = answerHolding(unavailable);
   await open();
   await pressHold();
-  await bar().findByText("Couldn't hold the price");
+  await holdBar().findByText("Couldn't hold the price");
 
   await pickFare(/^Flex/);
-  expect(bar().queryByText("Couldn't hold the price")).not.toBeOnTheScreen();
+  expect(holdBar().queryByText("Couldn't hold the price")).not.toBeOnTheScreen();
   await pressHold();
 
   await waitFor(() => expect(asked).toHaveLength(2));
@@ -181,10 +202,10 @@ test('starts a new request with a new key once the price moved', async () => {
   await open();
   await waitFor(() => expect(socketServer.openConnections()).toBe(1));
   await pressHold();
-  await bar().findByText("Couldn't hold the price");
+  await holdBar().findByText("Couldn't hold the price");
 
   await act(() => socketServer.send(channelOf.offer(ac115.id, 'CAD'), ac115At(40100, 1)));
-  await bar().findByText('$467');
+  await holdBar().findByText('$467');
   await pressHold();
 
   await waitFor(() => expect(asked).toHaveLength(2));
@@ -201,6 +222,6 @@ test('shows a fare held earlier as held, the newest of several', async () => {
 
   await open();
 
-  expect(await bar().findByText('$589 held')).toBeOnTheScreen();
+  expect(await holdBar().findByText('$589 held')).toBeOnTheScreen();
   expect(screen.getByRole('radio', { checked: true })).toHaveAccessibleName(/^Flex/);
 });

@@ -27,14 +27,26 @@ function eachSecondUntil(endsAt: number, onSecond: () => void): () => void {
   };
 }
 
+/** When a hold ends, on this device's clock; one that ended already, or no hold, is long past. */
+const endOf = (hold: TimedHold | undefined) => (hold?.status === 'active' ? hold.endsAt : 0);
+
 /**
- * The whole seconds a hold has left: 0 once it ended, whether or not the API has said so yet, and
- * without a hold. Read from the clock, so it is right after the app was in the background.
+ * The whole seconds a hold has left: 0 once it ended, whether or not the API has said so yet.
+ * Read from the clock, so it is right after the app was in the background.
  */
-export function useSecondsLeft(hold: TimedHold | undefined): number {
-  const endsAt = hold?.status === 'active' ? hold.endsAt : 0;
+export function useSecondsLeft(hold: TimedHold): number {
+  const endsAt = endOf(hold);
   return useSyncExternalStore(
     (onSecond) => eachSecondUntil(endsAt, onSecond),
     () => secondsUntil(endsAt),
+  );
+}
+
+/** Whether a hold still has time left. Renders again only when it ends, not every second. */
+export function useIsRunning(hold: TimedHold | undefined): boolean {
+  const endsAt = endOf(hold);
+  return useSyncExternalStore(
+    (onSecond) => eachSecondUntil(endsAt, onSecond),
+    () => secondsUntil(endsAt) > 0,
   );
 }

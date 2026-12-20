@@ -1,7 +1,7 @@
 // AC 115 opened on its own, as the mock API answers it (docs/specs/offer.md, Examples).
 
 import type { Hold, Offer } from '@contrail/contract';
-import { act } from '@testing-library/react-native';
+import { act, screen, within } from '@testing-library/react-native';
 import { http, HttpResponse } from 'msw';
 
 import { config } from '@/config';
@@ -10,6 +10,9 @@ import { server } from '@/test/server';
 
 /** The link that opens an offer's screen. */
 export const linkTo = (offer: Offer) => `/search/offers/${offer.id}` as const;
+
+/** The bar at the bottom of the offer's screen. */
+export const holdBar = () => within(screen.getByTestId('hold-bar'));
 
 /** Answers `GET /api/offers/:offerId` with what `answer` returns, for an offer nobody holds. */
 export function answerOffer(answer: () => Response | Promise<Response>) {
@@ -84,18 +87,3 @@ export const makeHold = (hold: Hold = holdOfAc115()) =>
     serveHold(hold);
     return HttpResponse.json(hold, { status: 201 });
   });
-
-/** AC 115 after the market moved its Basic price; Standard and Flex keep their difference to it. */
-export function ac115At(basic: number, version: number): Offer {
-  const cad = (amount: number) => ({ amount, currency: 'CAD' as const });
-  return {
-    ...ac115,
-    fares: [
-      { id: 'basic', price: cad(basic) },
-      { id: 'standard', price: cad(basic + 6600) },
-      { id: 'flex', price: cad(basic + 20000) },
-    ],
-    price: cad(basic),
-    version,
-  };
-}

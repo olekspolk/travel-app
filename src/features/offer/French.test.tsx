@@ -1,10 +1,10 @@
 // The offer and the review when the device's first language is French (docs/specs/offer.md, rule 23).
 
-import { renderRouter, screen, within } from 'expo-router/testing-library';
+import { renderRouter, screen } from 'expo-router/testing-library';
 
 import { ac115 } from '@/test/offers';
 
-import { holdOfAc115, linkTo, serveHold, serveOffer } from './test-offer';
+import { holdBar, holdOfAc115, linkTo, serveHold, serveOffer } from './test-offer';
 
 // The device's languages come from a native module: here, French first.
 jest.mock('expo-localization', () => ({
@@ -23,7 +23,7 @@ test('shows the offer in French', async () => {
   for (const text of ['8 h 00', '10 h 25', '4 places restantes', 'Tarif']) {
     expect(screen.getByText(text)).toBeOnTheScreen();
   }
-  const bar = within(screen.getByTestId('hold-bar'));
+  const bar = holdBar();
   expect(bar.getByText(`455${nbsp}$`)).toBeOnTheScreen();
   expect(bar.getByRole('button', { name: 'Retenir 20 min' })).toBeEnabled();
 });

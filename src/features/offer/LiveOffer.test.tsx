@@ -1,14 +1,14 @@
 // The offer screen kept live by the market (docs/specs/offer.md, rules 8 and 9).
 
 import { userEvent } from '@testing-library/react-native';
-import { act, renderRouter, screen, waitFor, within } from 'expo-router/testing-library';
+import { act, renderRouter, screen, waitFor } from 'expo-router/testing-library';
 
 import { fakeSocketServer } from '@/test/fake-socket-server';
-import { ac115 } from '@/test/offers';
+import { ac115, ac115At } from '@/test/offers';
 
 import { channelOf, type Offer } from '@contrail/contract';
 
-import { ac115At, linkTo, serveOffer } from './test-offer';
+import { holdBar, linkTo, serveOffer } from './test-offer';
 
 const channel = channelOf.offer(ac115.id, 'CAD');
 
@@ -24,8 +24,6 @@ async function openListening() {
   };
 }
 
-const bar = () => within(screen.getByTestId('hold-bar'));
-
 test('shows no banner before the market moves', async () => {
   await openListening();
 
@@ -37,7 +35,7 @@ test('updates prices and seats, and says how far the chosen fare moved', async (
 
   await sendOffer({ ...ac115At(40200, 1), seatsLeft: 3 });
 
-  expect(await bar().findByText('$468')).toBeOnTheScreen();
+  expect(await holdBar().findByText('$468')).toBeOnTheScreen();
   expect(screen.getByText('3 seats left')).toBeOnTheScreen();
   expect(screen.getByText('Standard went up by $13')).toBeOnTheScreen();
 });
@@ -67,7 +65,7 @@ test('takes the banner away once the price is back', async () => {
   await sendOffer(ac115At(38900, 2));
 
   await waitFor(() => expect(screen.queryByText(/ went /)).not.toBeOnTheScreen());
-  expect(bar().getByText('$455')).toBeOnTheScreen();
+  expect(holdBar().getByText('$455')).toBeOnTheScreen();
 });
 
 test('ignores a change older than the offer shown', async () => {
@@ -78,7 +76,7 @@ test('ignores a change older than the offer shown', async () => {
   await sendOffer({ ...ac115At(40200, 3), seatsLeft: 2 });
 
   expect(await screen.findByText('2 seats left')).toBeOnTheScreen();
-  expect(bar().getByText('$468')).toBeOnTheScreen();
+  expect(holdBar().getByText('$468')).toBeOnTheScreen();
 });
 
 test('loads the offer again after the connection comes back, keeping its first price', async () => {

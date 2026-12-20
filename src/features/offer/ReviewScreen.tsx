@@ -11,7 +11,7 @@ import { useHoldQuery, useReleaseHoldMutation, type TimedHold } from './hold-api
 import { dateOf } from './offer-fares';
 import { ReleaseButton } from './ReleaseButton';
 import { TimeLeft } from './TimeLeft';
-import { useSecondsLeft } from './use-seconds-left';
+import { useIsRunning, useSecondsLeft } from './use-seconds-left';
 
 /** A held fare, summed up before booking (docs/specs/offer.md, rules 19–22). */
 export function ReviewScreen({ holdId }: { holdId: string }) {
@@ -29,7 +29,9 @@ function HoldAnswer({ holdId }: { holdId: string }) {
   const { t } = useTranslation('offer');
   const hold = useHoldQuery(holdId, { refetchOnReconnect: true });
   const held = hold.currentData?.kind === 'found' ? hold.currentData.hold : undefined;
-  const offer = useOfferQuery(held ? { offerId: held.offerId, currency: 'CAD' } : skipToken);
+  const offer = useOfferQuery(
+    held ? { offerId: held.offerId, currency: held.price.currency } : skipToken,
+  );
   if (hold.currentData?.kind === 'not-found') return <Message text={t('holdNotAvailable')} />;
   if (offer.currentData?.kind === 'not-found') return <Message text={t('notAvailable')} />;
   if (held && offer.currentData) return <Review hold={held} offer={offer.currentData.offer} />;
@@ -48,13 +50,14 @@ function HoldAnswer({ holdId }: { holdId: string }) {
 function Review({ hold, offer }: { hold: TimedHold; offer: Offer }) {
   const { t } = useTranslation('offer');
   const texts = useFlightTexts();
-  const secondsLeft = useSecondsLeft(hold);
+  const running = useIsRunning(hold);
   const [release, releasing] = useReleaseHoldMutation();
   const toOffer = () => {
     router.dismissTo({ pathname: '/search/offers/[offerId]', params: { offerId: offer.id } });
   };
-  // A hold just released stays on the screen until the offer has taken its place.
-  if (secondsLeft === 0 && !releasing.isSuccess) {
+  // The API ends the hold before it answers, and the offer takes this screen's place after that.
+  const leaving = releasing.isLoading || releasing.isSuccess;
+  if (!running && !leaving) {
     const time = texts.deviceTime(hold.endsAt);
     return (
       <Message
@@ -69,10 +72,7 @@ function Review({ hold, offer }: { hold: TimedHold; offer: Offer }) {
   };
   return (
     <ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={styles.page}>
-      <View style={styles.row}>
-        <TimeLeft seconds={secondsLeft} />
-        <Text style={styles.secondary}>{t('until', { time: texts.deviceTime(hold.endsAt) })}</Text>
-      </View>
+      <Countdown hold={hold} />
       <TripCard hold={hold} offer={offer} />
       <View style={[cardStyles.shape, styles.row]}>
         <Text style={styles.total}>{t('total', { currency: hold.price.currency })}</Text>
@@ -83,8 +83,20 @@ function Review({ hold, offer }: { hold: TimedHold; offer: Offer }) {
       {releasing.isError ? (
         <Text style={[styles.failure, styles.centered]}>{t('releaseFailed')}</Text>
       ) : null}
-      <ReleaseButton pending={releasing.isLoading || releasing.isSuccess} onRelease={releaseHold} />
+      <ReleaseButton pending={leaving} onRelease={releaseHold} />
     </ScrollView>
+  );
+}
+
+function Countdown({ hold }: { hold: TimedHold }) {
+  const { t } = useTranslation('offer');
+  const texts = useFlightTexts();
+  const secondsLeft = useSecondsLeft(hold);
+  return (
+    <View style={styles.row}>
+      <TimeLeft seconds={secondsLeft} />
+      <Text style={styles.secondary}>{t('until', { time: texts.deviceTime(hold.endsAt) })}</Text>
+    </View>
   );
 }
 

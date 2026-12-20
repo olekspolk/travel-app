@@ -1,17 +1,17 @@
 // The time a hold has left, and its end (docs/specs/offer.md, rules 12 and 16–18).
 
-import { act, renderRouter, screen, waitFor, within } from 'expo-router/testing-library';
+import { act, renderRouter, screen, waitFor } from 'expo-router/testing-library';
 import { http, HttpResponse } from 'msw';
 
 import { config } from '@/config';
 import { fakeSocketServer } from '@/test/fake-socket-server';
-import { ac115 } from '@/test/offers';
+import { ac115, ac115At } from '@/test/offers';
 import { server } from '@/test/server';
 
 import { channelOf, type Hold } from '@contrail/contract';
 
 import {
-  ac115At,
+  holdBar,
   holdOfAc115,
   linkTo,
   passInBackground,
@@ -21,7 +21,6 @@ import {
 
 const SECOND = 1_000;
 
-const bar = () => within(screen.getByTestId('hold-bar'));
 const pass = (milliseconds: number) => act(() => jest.advanceTimersByTimeAsync(milliseconds));
 
 /** Opens AC 115 with Standard held, at 2:12 p.m. on the device's clock. */
@@ -42,17 +41,17 @@ async function openHeld(changes: Partial<Hold> = {}) {
   return { socketServer, hold };
 }
 
-const canHoldAgain = () => bar().getByRole('button', { name: 'Hold for 20 min' });
+const canHoldAgain = () => holdBar().getByRole('button', { name: 'Hold for 20 min' });
 
 test('counts down each second to the time the hold ends', async () => {
   await openHeld();
 
   await pass(12 * SECOND);
 
-  expect(bar().getByText('19:48')).toBeOnTheScreen();
-  expect(bar().getByText('Until 2:32 p.m.')).toBeOnTheScreen();
+  expect(holdBar().getByText('19:48')).toBeOnTheScreen();
+  expect(holdBar().getByText('Until 2:32 p.m.')).toBeOnTheScreen();
   await pass(SECOND);
-  expect(bar().getByText('19:47')).toBeOnTheScreen();
+  expect(holdBar().getByText('19:47')).toBeOnTheScreen();
 });
 
 test('counts from the API’s clock when the device’s is wrong', async () => {
@@ -60,7 +59,7 @@ test('counts from the API’s clock when the device’s is wrong', async () => {
 
   await pass(12 * SECOND);
 
-  expect(bar().getByText('19:48')).toBeOnTheScreen();
+  expect(holdBar().getByText('19:48')).toBeOnTheScreen();
 });
 
 test('shows the right time left after the app was in the background', async () => {
@@ -68,7 +67,7 @@ test('shows the right time left after the app was in the background', async () =
 
   await passInBackground(5);
 
-  expect(bar().getByText(/^14:5\d$/)).toBeOnTheScreen();
+  expect(holdBar().getByText(/^14:5\d$/)).toBeOnTheScreen();
 });
 
 test('tells VoiceOver the time left in minutes', async () => {
@@ -84,8 +83,8 @@ test('ends the hold when its time runs out, before the API says so', async () =>
 
   await passInBackground(20);
 
-  expect(bar().getByText('Your hold ended')).toBeOnTheScreen();
-  expect(bar().getByText('$455')).toBeOnTheScreen();
+  expect(holdBar().getByText('Your hold ended')).toBeOnTheScreen();
+  expect(holdBar().getByText('$455')).toBeOnTheScreen();
   expect(canHoldAgain()).toBeEnabled();
   expect(screen.getByRole('radio', { name: /^Flex/ })).toBeEnabled();
 });
@@ -95,7 +94,7 @@ test('ends the hold when the API says so', async () => {
 
   await act(() => socketServer.send(channelOf.hold(hold.id), { ...hold, status: 'expired' }));
 
-  expect(await bar().findByText('Your hold ended')).toBeOnTheScreen();
+  expect(await holdBar().findByText('Your hold ended')).toBeOnTheScreen();
 });
 
 test('never brings back a hold that ended', async () => {
@@ -105,8 +104,8 @@ test('never brings back a hold that ended', async () => {
   await act(() => socketServer.send(channelOf.hold(hold.id), hold));
   await act(() => socketServer.send(channelOf.offer(ac115.id, 'CAD'), ac115At(40100, 1)));
 
-  expect(await bar().findByText('$467')).toBeOnTheScreen();
-  expect(bar().getByText('Your hold ended')).toBeOnTheScreen();
+  expect(await holdBar().findByText('$467')).toBeOnTheScreen();
+  expect(holdBar().getByText('Your hold ended')).toBeOnTheScreen();
 });
 
 test('keeps the held price while the market moves the offer', async () => {
@@ -115,7 +114,7 @@ test('keeps the held price while the market moves the offer', async () => {
   await act(() => socketServer.send(channelOf.offer(ac115.id, 'CAD'), ac115At(40100, 1)));
 
   expect(await screen.findByRole('radio', { name: /^Standard.*\$467$/ })).toBeOnTheScreen();
-  expect(bar().getByText('$455 held')).toBeOnTheScreen();
+  expect(holdBar().getByText('$455 held')).toBeOnTheScreen();
   expect(screen.queryByText(/ went up /)).not.toBeOnTheScreen();
 });
 
@@ -132,5 +131,5 @@ test('lets the fare be held again when a restarted API forgot the hold', async (
   await pass(SECOND);
 
   await waitFor(() => expect(canHoldAgain()).toBeEnabled());
-  expect(bar().queryByText('Your hold ended')).not.toBeOnTheScreen();
+  expect(holdBar().queryByText('Your hold ended')).not.toBeOnTheScreen();
 });

@@ -10,7 +10,8 @@ import { PillButton, useFlightTexts } from '@/shared';
 import type { TimedHold } from './hold-api';
 import { fareOf } from './offer-fares';
 import { TimeLeft } from './TimeLeft';
-import type { HoldState } from './use-hold';
+import type { HoldState, OpenState } from './use-hold';
+import { useSecondsLeft } from './use-seconds-left';
 
 /** The glass bar at the bottom: the chosen fare's price and its hold. */
 export function HoldBar({
@@ -26,7 +27,7 @@ export function HoldBar({
   return (
     <GlassView testID="hold-bar" style={[styles.bar, { bottom: Math.max(bottom, 12) }]}>
       {state.status === 'held' ? (
-        <HeldFare hold={state.hold} secondsLeft={state.secondsLeft} />
+        <HeldFare hold={state.hold} />
       ) : (
         <FareToHold offer={offer} fareId={fareId} state={state} />
       )}
@@ -34,26 +35,16 @@ export function HoldBar({
   );
 }
 
-function HeldFare({ hold, secondsLeft }: { hold: TimedHold; secondsLeft: number }) {
+function HeldFare({ hold }: { hold: TimedHold }) {
   const { t } = useTranslation('offer');
   const texts = useFlightTexts();
-  const held = t('held', { price: texts.price(hold.price) });
-  const minutesLeft = t('minutesLeft', { count: Math.floor(secondsLeft / 60) });
   return (
     <View style={styles.row}>
-      <View
-        accessible
-        accessibilityLabel={t('heldLabel', { held, minutesLeft })}
-        style={[styles.row, styles.texts]}
-      >
-        <TimeLeft seconds={secondsLeft} />
-        <View style={styles.texts}>
-          <Text style={styles.held}>{held}</Text>
-          <Text style={styles.secondary}>
-            {t('until', { time: texts.deviceTime(hold.endsAt) })}
-          </Text>
-        </View>
-      </View>
+      <HeldTime
+        hold={hold}
+        held={t('held', { price: texts.price(hold.price) })}
+        until={t('until', { time: texts.deviceTime(hold.endsAt) })}
+      />
       <PillButton
         label={t('continue')}
         onPress={() => {
@@ -64,7 +55,25 @@ function HeldFare({ hold, secondsLeft }: { hold: TimedHold; secondsLeft: number 
   );
 }
 
-type OpenState = Exclude<HoldState, { status: 'held' }>;
+/** The part of the bar that changes every second. */
+function HeldTime({ hold, held, until }: { hold: TimedHold; held: string; until: string }) {
+  const { t } = useTranslation('offer');
+  const secondsLeft = useSecondsLeft(hold);
+  const minutesLeft = t('minutesLeft', { count: Math.floor(secondsLeft / 60) });
+  return (
+    <View
+      accessible
+      accessibilityLabel={t('heldLabel', { held, minutesLeft })}
+      style={[styles.row, styles.texts]}
+    >
+      <TimeLeft seconds={secondsLeft} />
+      <View style={styles.texts}>
+        <Text style={styles.held}>{held}</Text>
+        <Text style={styles.secondary}>{until}</Text>
+      </View>
+    </View>
+  );
+}
 
 function FareToHold({ offer, fareId, state }: { offer: Offer; fareId: FareId; state: OpenState }) {
   const { t } = useTranslation('offer');
