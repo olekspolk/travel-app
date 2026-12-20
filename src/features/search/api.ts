@@ -52,6 +52,8 @@ const searchApi = api.injectEndpoints({
     /** `GET /api/offers`: the offers of a search (docs/specs/mock-api.md, rules 3–10), kept live. */
     search: build.query<LiveSearch, SearchQuery>({
       query: (search) => ({ url: 'api/offers', params: search }),
+      // A search the traveller leaves stops listening for its changes right away.
+      keepUnusedDataFor: 0,
       transformResponse: (response: unknown): LiveSearch => {
         const parsed = SearchSchema.safeParse(response);
         if (!parsed.success) {

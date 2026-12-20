@@ -1,5 +1,6 @@
 // The offers screen kept live by the market (docs/specs/search.md, rules 13, 16–18).
 
+import { router } from 'expo-router';
 import { act, renderRouter, screen, waitFor } from 'expo-router/testing-library';
 import { HttpResponse } from 'msw';
 import { PlatformColor } from 'react-native';
@@ -151,4 +152,16 @@ test('keeps the offers shown when loading them again after a reconnect fails', a
 
   expect(screen.getByText('AC 115')).toBeOnTheScreen();
   expect(screen.queryByText("Couldn't load flights")).not.toBeOnTheScreen();
+});
+
+test('stops listening once the traveller leaves the offers', async () => {
+  const socketServer = fakeSocketServer();
+  answerSearches();
+  await renderRouter('./src/app', { initialUrl: '/search' });
+  await act(() => router.push(torontoToVancouverLink));
+  await screen.findByText('Live');
+
+  await act(() => router.back());
+
+  await waitFor(() => expect(socketServer.openConnections()).toBe(0));
 });
