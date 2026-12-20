@@ -1,6 +1,5 @@
-import type { Fare, FareId, Offer } from '@contrail/contract';
+import type { Fare, Offer } from '@contrail/contract';
 import { Stack } from 'expo-router';
-import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { PlatformColor, ScrollView, StyleSheet, Text, View } from 'react-native';
 
@@ -13,7 +12,7 @@ import { HoldBar } from './HoldBar';
 import { fareOf } from './offer-fares';
 import { PriceChangeBanner } from './PriceChangeBanner';
 import { SegmentsCard } from './SegmentsCard';
-import { useHold } from './use-hold';
+import { useFareHold } from './use-hold';
 
 /** One offer, to choose a fare of and hold (docs/specs/offer.md, rules 1–18). */
 export function OfferScreen({ offerId }: { offerId: string }) {
@@ -47,9 +46,7 @@ function OfferAnswer({ offerId }: { offerId: string }) {
 function OfferContent({ offer, firstFares }: { offer: Offer; firstFares: Fare[] }) {
   const { t } = useTranslation('offer');
   const texts = useFlightTexts();
-  const [picked, setPicked] = useState<FareId>('standard');
-  const state = useHold(offer, picked);
-  const fareId = state.status === 'held' ? state.hold.fareId : picked;
+  const { fareId, pickFare, state } = useFareHold(offer);
   const { first } = endsOf(offer);
   const seats = texts.seats(offer);
   const date = first.departure.at.slice(0, 'YYYY-MM-DD'.length);
@@ -83,7 +80,7 @@ function OfferContent({ offer, firstFares }: { offer: Offer; firstFares: Fare[] 
           fares={offer.fares}
           chosen={fareId}
           locked={state.status === 'held' || state.status === 'pending'}
-          onChoose={setPicked}
+          onChoose={pickFare}
         />
       </ScrollView>
       <HoldBar offer={offer} fareId={fareId} state={state} />

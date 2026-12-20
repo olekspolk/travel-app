@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import { useLocale } from '@/i18n';
 
-import { daysLater, formatClockTime, formatDate, formatPrice } from './format';
+import { daysLater, formatClockTime, formatDate, formatDeviceTime, formatPrice } from './format';
 
 /** Seats left at or below this many are few: screens highlight them. */
 const FEW_SEATS = 5;
@@ -20,6 +20,8 @@ export function useFlightTexts() {
     price: (price: Price) => formatPrice(price, locale),
     /** "8:00 a.m.", on the clock of the place whose offset the time carries. */
     clockTime,
+    /** "2:32 p.m.", on this device's clock, of milliseconds since the epoch. */
+    deviceTime: (instant: number) => formatDeviceTime(instant, locale),
     /** "10:25 a.m.", or "12:20 a.m. +1" for a flight that lands the next day. */
     arrivalTime(departure: string, arrival: string): string {
       const time = clockTime(arrival);

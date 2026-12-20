@@ -24,7 +24,7 @@ export function HoldBar({
   return (
     <GlassView testID="hold-bar" style={[styles.bar, { bottom: Math.max(bottom, 12) }]}>
       {state.status === 'held' ? (
-        <HeldFare hold={state.hold} />
+        <HeldFare hold={state.hold} secondsLeft={state.secondsLeft} />
       ) : (
         <FareToHold offer={offer} fareId={fareId} state={state} />
       )}
@@ -32,15 +32,25 @@ export function HoldBar({
   );
 }
 
-function HeldFare({ hold }: { hold: TimedHold }) {
+function HeldFare({ hold, secondsLeft }: { hold: TimedHold; secondsLeft: number }) {
   const { t } = useTranslation('offer');
   const texts = useFlightTexts();
+  const held = t('held', { price: texts.price(hold.price) });
+  const minutesLeft = t('minutesLeft', { count: Math.floor(secondsLeft / 60) });
   return (
-    <View style={styles.texts}>
-      <Text style={styles.held}>{t('held', { price: texts.price(hold.price) })}</Text>
+    <View accessible accessibilityLabel={t('heldLabel', { held, minutesLeft })} style={styles.row}>
+      <Text style={styles.timeLeft}>{timeLeftText(secondsLeft)}</Text>
+      <View style={styles.texts}>
+        <Text style={styles.held}>{held}</Text>
+        <Text style={styles.secondary}>{t('until', { time: texts.deviceTime(hold.endsAt) })}</Text>
+      </View>
     </View>
   );
 }
+
+/** "19:48" */
+const timeLeftText = (seconds: number) =>
+  `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
 
 type OpenState = Exclude<HoldState, { status: 'held' }>;
 
@@ -68,6 +78,7 @@ function FareToHold({ offer, fareId, state }: { offer: Offer; fareId: FareId; st
 function noticeOf({ status }: OpenState) {
   if (status === 'failed') return 'holdFailed';
   if (status === 'price-changed') return 'priceChanged';
+  if (status === 'ended') return 'ended';
   return undefined;
 }
 
@@ -94,6 +105,12 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   texts: { flex: 1 },
   notice: { fontSize: 13, fontWeight: '600', color: PlatformColor('systemRed') },
+  timeLeft: {
+    fontSize: 22,
+    fontWeight: '700',
+    fontVariant: ['tabular-nums'],
+    color: PlatformColor('systemGreen'),
+  },
   held: { fontSize: 17, fontWeight: '600', color: PlatformColor('label') },
   price: {
     fontSize: 22,

@@ -28,6 +28,11 @@ const en = {
   priceChanged: 'The price changed before we could hold it',
   soldOut: 'Sold out',
   notEnoughSeats: 'Not enough seats',
+  ended: 'Your hold ended',
+  until: 'Until {{time}}',
+  heldLabel: '{{held}}, {{minutesLeft}}',
+  minutesLeft_one: '{{count}} minute left',
+  minutesLeft_other: '{{count}} minutes left',
 };
 
 export const offerStrings: Strings<keyof typeof en> = {
@@ -60,5 +65,10 @@ export const offerStrings: Strings<keyof typeof en> = {
     priceChanged: 'Le prix a changé avant que nous puissions le retenir',
     soldOut: 'Complet',
     notEnoughSeats: 'Pas assez de places',
+    ended: 'Votre prix n’est plus retenu',
+    until: 'Jusqu’à {{time}}',
+    heldLabel: '{{held}}, {{minutesLeft}}',
+    minutesLeft_one: '{{count}} minute restante',
+    minutesLeft_other: '{{count}} minutes restantes',
   },
 };

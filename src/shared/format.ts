@@ -28,7 +28,16 @@ function clockMinutes(isoWithOffset: string): number {
 
 /** "8:00 a.m." or "8 h 00": the time on the airport's clock, the same on every device. */
 export function formatClockTime(isoWithOffset: string, locale: Locale): string {
-  const minutesOfDay = clockMinutes(isoWithOffset) % MINUTES_PER_DAY;
+  return clockText(clockMinutes(isoWithOffset) % MINUTES_PER_DAY, locale);
+}
+
+/** "2:32 p.m." or "14 h 32": the time on this device's clock at that instant. */
+export function formatDeviceTime(instant: number, locale: Locale): string {
+  const date = new Date(instant);
+  return clockText(date.getHours() * 60 + date.getMinutes(), locale);
+}
+
+function clockText(minutesOfDay: number, locale: Locale): string {
   const hours = Math.floor(minutesOfDay / 60);
   const minutes = String(minutesOfDay % 60).padStart(2, '0');
   if (locale === 'fr-CA') return `${hours} h ${minutes}`;
