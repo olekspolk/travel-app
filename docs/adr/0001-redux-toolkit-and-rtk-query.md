@@ -19,4 +19,4 @@ The app needs server data (trips, offers, bookings) cached and shared across scr
 
 - Caching, deduplication, invalidation and loading states come from RTK Query; features don't write them.
 - At runtime Expo's `fetch` (`expo/fetch`) performs the requests; under Jest it is Node's `fetch`, so MSW can intercept them (`jest.config.js`).
-- Not set up yet: refetch on app focus or on network reconnect (`setupListeners` needs React Native `AppState` and NetInfo handlers), auth headers (`prepareHeaders`), persisted state. Add each with the first feature that needs it.
+- `setupListeners` follows the live connection, not the network: when the socket comes back after a drop or a failed try, queries made with `refetchOnReconnect` load again (docs/adr/0002-realtime-over-websocket.md). Not set up yet: refetch on app focus or on the device's own network events (NetInfo), auth headers (`prepareHeaders`), persisted state. Add each with the first feature that needs it.

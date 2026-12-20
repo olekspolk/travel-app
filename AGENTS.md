@@ -15,7 +15,7 @@ Expo ships breaking changes every SDK release. Before writing code that touches 
 - `src/app/`: routes only (Expo Router). A route file reads params and renders a screen from a feature. No logic and no tests here: every file in this folder becomes a route.
 - `src/features/<feature>/`: everything one feature needs (screens, components, hooks, domain logic, API calls). Its public interface is `index.ts`; the rest of the app imports only `@/features/<feature>`. Lint enforces this.
 - `src/shared/`: code that two or more features use. Move code here when the second feature needs it, not before.
-- `src/store/`: the Redux store, the one RTK Query `api` and `streamUpdates`. `src/realtime/`: the shared WebSocket connection. `src/config.ts`: `EXPO_PUBLIC_*` settings from `.env`.
+- `src/store/`: the Redux store, the one RTK Query `api`, `streamUpdates` and the live connection's status. `src/realtime/`: the shared WebSocket connection. `src/i18n/`: translations, one namespace per feature (`docs/adr/0006-translations-with-i18next.md`). `src/config.ts`: `EXPO_PUBLIC_*` settings from `.env`.
 - Tests sit next to the code they test: `fare.ts` → `fare.test.ts`. Route-level tests use `renderRouter`, as in `src/routes.test.tsx`.
 - Specs: `docs/specs/<feature>.md` (start from `docs/specs/_template.md`). Decisions: `docs/adr/`. Domain terms: `GLOSSARY.md`. There is no issue tracker.
 - `contract/` holds the API contract: Zod schemas shared by the app and `server/` (`docs/adr/0004-shared-api-contract.md`). There is no form library yet. Propose one, with an ADR, before the first feature that needs it.
@@ -64,7 +64,7 @@ Lint blocks `fetch`, `WebSocket`, `createApi`, the untyped `useSelector`/`useDis
 - Test behaviour through a module's public interface. Mock only system boundaries: network, time, storage, native modules.
 - Take expected values from the spec or a worked example; never recompute them the way the code does.
 - Fake the network with MSW: add handlers per test with `server.use(http.get(...))` from `@/test/server`; a request without a handler fails. Fake the socket server with `fakeSocketServer()` from `@/test/fake-socket-server`.
-- Render screens inside `StoreProvider` (route tests get it from the root layout). A test that creates a store or `Socket` directly tears it down at the end, as in `src/store/stream-updates.test.ts`.
+- Render screens inside `StoreProvider` (route tests get it from the root layout). A test that creates a store uses `createTestStore()` from `@/test/store`, which tears it down; one that creates a `Socket` directly tears it down at the end, as in `src/realtime/socket.test.ts`.
 - Don't edit or weaken a test to make it pass unless asked. If a test looks wrong, say so.
 
 ## Commits

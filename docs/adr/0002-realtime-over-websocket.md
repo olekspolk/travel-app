@@ -13,6 +13,7 @@ Some data changes on the server while the user looks at it: flight status, booki
 - Protocol: JSON text frames. The client sends `{ "type": "subscribe" | "unsubscribe", "channel": "flight:BA117" }`; the server sends `{ "channel": "flight:BA117", "data": ... }`. Frames that aren't JSON or lack a channel are ignored.
 - Lifecycle: the connection opens with the first subscription and closes after the last one ends. A channel is subscribed once however many listeners it has. After a drop the socket reconnects, waiting 1 s, then doubling the wait up to 30 s while attempts fail, and subscribes again to every channel.
 - Queries get live data through `streamUpdates(lifecycle, { channel, apply })` in `onCacheEntryAdded`: it subscribes after the first response is cached, applies each message to the cached data with `apply`, and unsubscribes when the cache entry is removed.
+- The socket reports its status: `idle`, `connecting` on the first try, `open`, and `reconnecting` once a try fails or the connection drops. The store keeps it for screens (`selectConnectionStatus`) and turns it into RTK Query's `onOffline` and `onOnline`, so a query made with `refetchOnReconnect` loads again when the connection is back.
 
 ## Consequences
 
