@@ -1,43 +1,105 @@
-import {
-  channelOf,
-  OfferSchema,
-  SavedFlightSchema,
-  type Currency,
-  type SavedFlight,
-} from '@contrail/contract';
+import { channelOf, SavedFlightSchema, type Currency, type Offer } from '@contrail/contract';
+import type { ThunkDispatch, UnknownAction } from '@reduxjs/toolkit';
 
-import { contractAnswer, newerOffer } from '@/shared';
+import { contractAnswer } from '@/shared';
 import { api, streamUpdates } from '@/store';
+
+import {
+  applyOfferChange,
+  takeLoaded,
+  withChange,
+  type Change,
+  type SavedList,
+} from './saved-list';
 
 const SavedFlightsSchema = SavedFlightSchema.array();
 
-/** Puts a change the market sent in place of its offer, unless the offer shown is newer. */
-function applyOfferChange(flights: SavedFlight[], data: unknown) {
-  const { data: changed } = OfferSchema.safeParse(data);
-  const flight = changed && flights.find(({ offer }) => offer.id === changed.id);
-  if (flight) flight.offer = newerOffer(flight.offer, changed);
-}
+/** The hearts and the Saved tab show one list, until the settings let the traveller pick USD. */
+export const LIST_CURRENCY = 'CAD';
 
-const savedApi = api.injectEndpoints({
+const savedQueries = api.enhanceEndpoints({ addTagTypes: ['Saved'] }).injectEndpoints({
   endpoints: (build) => ({
     /** `GET /api/saved`: the saved flights, newest first (docs/specs/mock-api.md, rule 22), kept live. */
-    saved: build.query<SavedFlight[], Currency>({
+    saved: build.query<SavedList, Currency>({
       query: (currency) => ({ url: 'api/saved', params: { currency } }),
+      providesTags: ['Saved'],
       // Nobody follows the prices while no screen shows them.
       keepUnusedDataFor: 0,
-      transformResponse: (response: unknown) => contractAnswer(SavedFlightsSchema, response),
-      // A list loaded again may be older than what the market sent since it was asked for.
-      merge: (shown, loaded) => {
-        const shownById = new Map(shown.map(({ offer }) => [offer.id, offer]));
-        return loaded.map((flight) => ({
-          ...flight,
-          offer: newerOffer(shownById.get(flight.offer.id), flight.offer),
-        }));
-      },
+      transformResponse: (response: unknown): SavedList => ({
+        flights: contractAnswer(SavedFlightsSchema, response),
+        changes: {},
+      }),
+      merge: takeLoaded,
       onCacheEntryAdded: (currency, lifecycle) =>
         streamUpdates(lifecycle, { channel: channelOf.saved(currency), apply: applyOfferChange }),
     }),
   }),
 });
 
-export const { useSavedQuery } = savedApi;
+type State = Parameters<ReturnType<typeof savedQueries.endpoints.saved.select>>[0];
+type Dispatch = ThunkDispatch<State, unknown, UnknownAction>;
+
+/** Makes a change the API accepted part of the list. Lists still on their way don't know of it. */
+const keepChange =
+  (offerId: string, change: Change) => (dispatch: Dispatch, getState: () => State) => {
+    const { data: list } = savedQueries.endpoints.saved.select(LIST_CURRENCY)(getState());
+    if (!list) return;
+    const flights = withChange(list.flights, offerId, change);
+    dispatch(
+      savedQueries.util.upsertQueryEntries(
+        [{ endpointName: 'saved', arg: LIST_CURRENCY, value: { flights, changes: {} } }],
+        { ignoreEarlierFetches: true, keepRequestState: true },
+      ),
+    );
+  };
+
+/** Shows a change while its request is on its way, then what the API made of it. */
+async function showAtOnce(
+  { offerId, change }: { offerId: string; change: Change },
+  { dispatch, queryFulfilled }: { dispatch: Dispatch; queryFulfilled: Promise<unknown> },
+) {
+  const updateChanges = (update: (changes: SavedList['changes']) => void) =>
+    dispatch(
+      savedQueries.util.updateQueryData('saved', LIST_CURRENCY, ({ changes }) => {
+        update(changes);
+      }),
+    );
+  updateChanges((changes) => {
+    changes[offerId] = change;
+  });
+  const accepted = await queryFulfilled.then(
+    () => true,
+    // The heart that was tapped tells the traveller; the list only takes the change back.
+    () => false,
+  );
+  if (accepted) dispatch(keepChange(offerId, change));
+  updateChanges((changes) => {
+    changes[offerId] = undefined;
+  });
+  dispatch(savedQueries.util.invalidateTags(['Saved']));
+}
+
+const urlOf = (offerId: string) => `api/saved/${encodeURIComponent(offerId)}`;
+
+const savedApi = savedQueries.injectEndpoints({
+  endpoints: (build) => ({
+    /** `PUT /api/saved/:offerId`. The API decides the saved price and time; until then, these do. */
+    save: build.mutation<null, Offer>({
+      query: ({ id }) => ({ url: urlOf(id), method: 'PUT' }),
+      transformResponse: () => null,
+      onQueryStarted: (offer, lifecycle) => {
+        const flight = { offer, savedPrice: offer.price, savedAt: new Date().toISOString() };
+        return showAtOnce({ offerId: offer.id, change: { kind: 'saved', flight } }, lifecycle);
+      },
+    }),
+    /** `DELETE /api/saved/:offerId`. */
+    remove: build.mutation<null, string>({
+      query: (offerId) => ({ url: urlOf(offerId), method: 'DELETE' }),
+      transformResponse: () => null,
+      onQueryStarted: (offerId, lifecycle) =>
+        showAtOnce({ offerId, change: { kind: 'removed' } }, lifecycle),
+    }),
+  }),
+});
+
+export const { useSavedQuery, useSaveMutation, useRemoveMutation } = savedApi;

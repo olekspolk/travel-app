@@ -12,6 +12,10 @@ const en = {
   wentUp: '↑ {{amount}} since saved',
   same: 'Same as saved',
   soldOut: 'Sold out',
+  save: 'Save {{flight}}',
+  remove: 'Remove {{flight}} from saved',
+  saveFailed: "Couldn't save the flight",
+  removeFailed: "Couldn't remove the flight",
 };
 
 export const savedStrings: Strings<keyof typeof en> = {
@@ -28,5 +32,9 @@ export const savedStrings: Strings<keyof typeof en> = {
     wentUp: '↑ {{amount}} depuis l’enregistrement',
     same: 'Prix inchangé',
     soldOut: 'Complet',
+    save: 'Enregistrer {{flight}}',
+    remove: 'Retirer {{flight}} des vols enregistrés',
+    saveFailed: 'Impossible d’enregistrer le vol',
+    removeFailed: 'Impossible de retirer le vol',
   },
 };

@@ -8,7 +8,8 @@ import { StyleSheet } from 'react-native';
 
 import { CardSkeletons, Message } from '@/shared';
 
-import { useSavedQuery } from './api';
+import { LIST_CURRENCY, useSavedQuery } from './api';
+import { shownFlights } from './saved-list';
 import { SavedRow } from './SavedRow';
 
 /** The flights the traveller follows (docs/specs/saved.md). */
@@ -29,13 +30,12 @@ function SavedAnswer() {
   // shown. `data` keeps the flights last shown, for when the traveller comes back.
   const shown = useIsFocused();
   const {
-    data: flights,
+    data: list,
     isFetching,
     isError,
     refetch,
-  } = useSavedQuery(shown ? 'CAD' : skipToken, { refetchOnReconnect: true });
-  if (flights?.length === 0) return <Message text={t('none')} detail={t('howToSave')} />;
-  if (flights) return <SavedList flights={flights} />;
+  } = useSavedQuery(shown ? LIST_CURRENCY : skipToken, { refetchOnReconnect: true });
+  if (list) return <SavedFlights flights={shownFlights(list)} />;
   if (isFetching) return <CardSkeletons label={t('loading')} cards={3} />;
   if (isError) {
     return <Message text={t('loadFailed')} action={{ label: t('tryAgain'), onPress: refetch }} />;
@@ -44,7 +44,9 @@ function SavedAnswer() {
 }
 
 /** The system's list, which scrolls under the glass bars. */
-function SavedList({ flights }: { flights: SavedFlight[] }) {
+function SavedFlights({ flights }: { flights: SavedFlight[] }) {
+  const { t } = useTranslation('saved');
+  if (flights.length === 0) return <Message text={t('none')} detail={t('howToSave')} />;
   return (
     <Host style={styles.list}>
       <List modifiers={[listStyle('plain')]}>

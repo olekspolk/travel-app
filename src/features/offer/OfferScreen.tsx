@@ -3,6 +3,7 @@ import { Stack } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { PlatformColor, ScrollView, StyleSheet, Text, View } from 'react-native';
 
+import { SaveButton } from '@/features/saved';
 import { CardSkeletons, endsOf, Message, useFlightTexts } from '@/shared';
 
 import { useOfferQuery } from './api';
@@ -67,6 +68,11 @@ function OfferContent({
           <Text style={styles.secondary}>{offer.airline.name}</Text>
         </View>
       </Stack.Title>
+      <Stack.Toolbar placement="right">
+        <Stack.Toolbar.View>
+          <SaveButton offer={offer} />
+        </Stack.Toolbar.View>
+      </Stack.Toolbar>
       <ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={styles.page}>
         <Text style={styles.trip}>{texts.tripOf(offer)}</Text>
         {state.status === 'held' ? null : (

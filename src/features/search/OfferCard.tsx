@@ -3,6 +3,7 @@ import { Link } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { PlatformColor, Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { SaveButton } from '@/features/saved';
 import { cardStyles, endsOf, useFlightTexts } from '@/shared';
 
 /** The texts an offer's card shows, in the traveller's language. */
@@ -43,8 +44,20 @@ function useOfferTexts(offer: Offer, firstPrice: Price | undefined) {
   };
 }
 
-/** One offer of a search: its flight, times, stops, seats left and price. Opens the offer. */
+/** One offer of a search, with the heart that saves it: a button of its own over the card. */
 export function OfferCard({ offer, firstPrice }: { offer: Offer; firstPrice: Price | undefined }) {
+  return (
+    <View>
+      <OfferLink offer={offer} firstPrice={firstPrice} />
+      <View style={styles.heart}>
+        <SaveButton offer={offer} />
+      </View>
+    </View>
+  );
+}
+
+/** The offer's flight, times, stops, seats left and price. Opens the offer. */
+function OfferLink({ offer, firstPrice }: { offer: Offer; firstPrice: Price | undefined }) {
   const texts = useOfferTexts(offer, firstPrice);
   const { priceChange } = texts;
   return (
@@ -53,7 +66,7 @@ export function OfferCard({ offer, firstPrice }: { offer: Offer; firstPrice: Pri
         accessibilityLabel={texts.label}
         style={StyleSheet.flatten([cardStyles.shape, styles.card])}
       >
-        <View style={styles.row}>
+        <View style={[styles.row, styles.besideHeart]}>
           <Text style={styles.flight}>{texts.flight}</Text>
           <Text style={styles.secondary}>{texts.airline}</Text>
         </View>
@@ -84,6 +97,8 @@ export function OfferCard({ offer, firstPrice }: { offer: Offer; firstPrice: Pri
 const styles = StyleSheet.create({
   card: { gap: 12 },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
+  heart: { position: 'absolute', top: 4, right: 6 },
+  besideHeart: { justifyContent: 'flex-start', paddingRight: 32 },
   middle: { flex: 1, alignItems: 'center' },
   flight: { fontSize: 15, fontWeight: '600', color: PlatformColor('label') },
   time: {
