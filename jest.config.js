@@ -67,4 +67,6 @@ const server = {
   },
 };
 
-module.exports = { projects: [app, server] };
+// The first test of a file loads the whole app within its own 5 seconds. A worker on every core, Jest's
+// default, slows that down until it times out on a busy computer, and finishes no sooner.
+module.exports = { projects: [app, server], maxWorkers: '50%' };
