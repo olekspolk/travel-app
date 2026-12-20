@@ -1,7 +1,8 @@
 // The offers screen of docs/specs/search.md, opened from a link (rules 11–15, 19, 20).
 
 import { userEvent } from '@testing-library/react-native';
-import { renderRouter, screen } from 'expo-router/testing-library';
+import { router } from 'expo-router';
+import { act, renderRouter, screen } from 'expo-router/testing-library';
 import { HttpResponse } from 'msw';
 import { PlatformColor } from 'react-native';
 
@@ -151,6 +152,24 @@ test('offers to try again when the search fails', async () => {
   await userEvent.press(screen.getByRole('button', { name: 'Try again' }));
 
   expect(await screen.findByText('AC 115')).toBeOnTheScreen();
+});
+
+test('never shows the offers of the search before under a new one', async () => {
+  answerSearches();
+  await renderRouter('./src/app', { initialUrl: torontoToVancouverLink });
+  await screen.findByText('AC 115');
+  const { promise: answered, resolve: answer } = Promise.withResolvers<void>();
+  answerSearches(async () => {
+    await answered;
+    return HttpResponse.json({ error: 'unavailable' }, { status: 503 });
+  });
+
+  await act(() => router.setParams({ to: 'YUL' }));
+
+  expect(screen.getByLabelText('Loading flights')).toBeOnTheScreen();
+  expect(screen.queryByText('AC 115')).not.toBeOnTheScreen();
+  answer();
+  expect(await screen.findByText("Couldn't load flights")).toBeOnTheScreen();
 });
 
 test('treats a response that breaks the contract as a failure', async () => {

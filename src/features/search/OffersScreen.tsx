@@ -32,13 +32,14 @@ export function OffersScreen({ params }: { params: LinkParams }) {
 function SearchOffersContent({ search }: { search: SearchQuery }) {
   const { t } = useTranslation('search');
   const locale = useLocale();
-  const { data, isLoading, refetch } = useSearchQuery(search, {
+  // currentData is for this search only, so another search's offers never show under its title.
+  const { currentData, isFetching, refetch } = useSearchQuery(search, {
     refetchOnReconnect: true,
   });
   const [order, setOrder] = useState<Order>('best');
-  if (isLoading) return <OfferSkeletons />;
-  // A failed reload keeps the offers already shown: only a search with none to show has failed.
-  if (!data) {
+  // A reload, even a failed one, keeps the offers already shown.
+  if (!currentData) {
+    if (isFetching) return <OfferSkeletons />;
     return <Message text={t('loadFailed')} action={{ label: t('tryAgain'), onPress: refetch }} />;
   }
   const summary = t('searchSummary', {
@@ -50,9 +51,11 @@ function SearchOffersContent({ search }: { search: SearchQuery }) {
     <FlatList
       contentInsetAdjustmentBehavior="automatic"
       contentContainerStyle={styles.list}
-      data={orderOffers(data.offers, order)}
+      data={orderOffers(currentData.offers, order)}
       keyExtractor={(offer) => offer.id}
-      renderItem={({ item }) => <OfferCard offer={item} firstPrice={data.firstPrices[item.id]} />}
+      renderItem={({ item }) => (
+        <OfferCard offer={item} firstPrice={currentData.firstPrices[item.id]} />
+      )}
       ListHeaderComponent={
         <View style={styles.header}>
           <Text style={styles.summary}>{summary}</Text>
