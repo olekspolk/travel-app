@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { PlatformColor, StyleSheet, View } from 'react-native';
+import { PlatformColor, ScrollView, StyleSheet, View } from 'react-native';
 
 import { cardStyles } from './OfferCard';
 
@@ -9,20 +9,22 @@ const CARDS = [1, 2, 3, 4];
 export function OfferSkeletons() {
   const { t } = useTranslation('search');
   return (
-    <View
-      accessible
-      accessibilityRole="progressbar"
-      accessibilityLabel={t('loadingFlights')}
-      style={styles.list}
-    >
-      {CARDS.map((card) => (
-        <View key={card} style={[cardStyles.shape, styles.card]}>
-          <View style={[styles.bar, styles.short]} />
-          <View style={styles.bar} />
-          <View style={[styles.bar, styles.short]} />
-        </View>
-      ))}
-    </View>
+    <ScrollView testID="offer-skeletons" contentInsetAdjustmentBehavior="automatic">
+      <View
+        accessible
+        accessibilityRole="progressbar"
+        accessibilityLabel={t('loadingFlights')}
+        style={styles.list}
+      >
+        {CARDS.map((card) => (
+          <View key={card} style={[cardStyles.shape, styles.card]}>
+            <View style={[styles.bar, styles.short]} />
+            <View style={styles.bar} />
+            <View style={[styles.bar, styles.short]} />
+          </View>
+        ))}
+      </View>
+    </ScrollView>
   );
 }
 

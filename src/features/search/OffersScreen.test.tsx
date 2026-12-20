@@ -47,6 +47,11 @@ test('shows skeleton cards while the search loads', async () => {
   await renderRouter('./src/app', { initialUrl: torontoToVancouverLink });
 
   expect(screen.getByLabelText('Loading flights')).toBeOnTheScreen();
+  // iOS then starts them below the header, as it does the offers.
+  expect(screen.getByTestId('offer-skeletons')).toHaveProp(
+    'contentInsetAdjustmentBehavior',
+    'automatic',
+  );
   answer();
   expect(await screen.findByText('AC 115')).toBeOnTheScreen();
   expect(screen.queryByLabelText('Loading flights')).not.toBeOnTheScreen();
