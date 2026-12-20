@@ -5,6 +5,7 @@ import { PlatformColor, StyleSheet, Text, View } from 'react-native';
 import { useLocale } from '@/i18n';
 
 import { daysLater, formatClockTime, formatPrice } from './format';
+import { endsOf, priceChangeOf } from './offer';
 
 /** Seats left at or below this many are highlighted. */
 const FEW_SEATS = 5;
@@ -15,16 +16,16 @@ const MANY_SEATS = 9;
 function useOfferTexts(offer: Offer, firstPrice: Price | undefined) {
   const { t } = useTranslation('search');
   const locale = useLocale();
-  const first = offer.segments[0];
-  const last = offer.segments.at(-1);
-  if (!first || !last) throw new Error('An offer has at least one segment.');
+  const { first, last } = endsOf(offer);
   const days = daysLater(first.departure.at, last.arrival.at);
   const arrival = formatClockTime(last.arrival.at, locale);
   const hours = Math.floor(offer.durationMinutes / 60);
   const minutes = offer.durationMinutes % 60;
-  const moved =
-    firstPrice && offer.status === 'available' ? offer.price.amount - firstPrice.amount : 0;
-  const movedBy = formatPrice({ amount: Math.abs(moved), currency: offer.price.currency }, locale);
+  const priceChange = priceChangeOf(offer, firstPrice);
+  const changedBy = formatPrice(
+    { amount: Math.abs(priceChange), currency: offer.price.currency },
+    locale,
+  );
   const texts = {
     flight: first.flightNumber,
     airline: offer.airline.name,
@@ -45,14 +46,15 @@ function useOfferTexts(offer: Offer, firstPrice: Price | undefined) {
       offer.seatsLeft > MANY_SEATS ? t('manySeats') : t('seatsLeft', { count: offer.seatsLeft }),
     price: offer.status === 'sold-out' ? t('soldOut') : formatPrice(offer.price, locale),
   };
+  const down = priceChange < 0;
   return {
     ...texts,
     label: t('offerLabel', texts),
     /** "↓ $12" or "↑ $12" since the first load; none while the price hasn't moved. */
     priceChange:
-      moved === 0
+      priceChange === 0
         ? undefined
-        : { down: moved < 0, text: t(moved < 0 ? 'priceDown' : 'priceUp', { amount: movedBy }) },
+        : { down, text: t(down ? 'priceDown' : 'priceUp', { amount: changedBy }) },
   };
 }
 
@@ -62,7 +64,7 @@ export function OfferCard({ offer, firstPrice }: { offer: Offer; firstPrice: Pri
   const { priceChange } = texts;
   const fewSeats = offer.status === 'available' && offer.seatsLeft <= FEW_SEATS;
   return (
-    <View accessible accessibilityLabel={texts.label} style={[cardShape, styles.card]}>
+    <View accessible accessibilityLabel={texts.label} style={[cardStyles.shape, styles.card]}>
       <View style={styles.row}>
         <Text style={styles.flight}>{texts.flight}</Text>
         <Text style={styles.secondary}>{texts.airline}</Text>
@@ -91,12 +93,14 @@ export function OfferCard({ offer, firstPrice }: { offer: Offer; firstPrice: Pri
 }
 
 /** The shape of an offer's card, which its skeleton shares. */
-export const cardShape = {
-  padding: 16,
-  borderRadius: 22,
-  borderCurve: 'continuous',
-  backgroundColor: PlatformColor('secondarySystemGroupedBackground'),
-} as const;
+export const cardStyles = StyleSheet.create({
+  shape: {
+    padding: 16,
+    borderRadius: 22,
+    borderCurve: 'continuous',
+    backgroundColor: PlatformColor('secondarySystemGroupedBackground'),
+  },
+});
 
 const styles = StyleSheet.create({
   card: { gap: 12 },

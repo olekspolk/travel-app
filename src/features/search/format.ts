@@ -4,24 +4,15 @@ import type { Locale } from '@/i18n';
 
 const MINUTES_PER_DAY = 24 * 60;
 
-// Building a number formatter is costly on iOS, and every card formats a price or two.
-const priceFormats = new Map<string, Intl.NumberFormat>();
-
 /** "$389", "$455.50", "389 $": cents only when there are some. */
 export function formatPrice({ amount, currency }: Price, locale: Locale): string {
   const digits = amount % 100 === 0 ? 0 : 2;
-  const key = `${locale} ${currency} ${digits}`;
-  let format = priceFormats.get(key);
-  if (!format) {
-    format = new Intl.NumberFormat(locale, {
-      style: 'currency',
-      currency,
-      minimumFractionDigits: digits,
-      maximumFractionDigits: digits,
-    });
-    priceFormats.set(key, format);
-  }
-  return format.format(amount / 100);
+  return new Intl.NumberFormat(locale, {
+    style: 'currency',
+    currency,
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
+  }).format(amount / 100);
 }
 
 /**

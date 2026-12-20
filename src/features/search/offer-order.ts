@@ -1,12 +1,14 @@
 import type { Offer } from '@contrail/contract';
 
+import { endsOf } from './offer';
+
 /** How the offers can be listed (GLOSSARY.md: Order), in the order the picker shows them. */
 export const ORDERS = ['best', 'cheapest', 'fastest'] as const;
 export type Order = (typeof ORDERS)[number];
 
 type Compare = (a: Offer, b: Offer) => number;
 
-const departureOf = (offer: Offer) => new Date(offer.segments[0]?.departure.at ?? 0).getTime();
+const departureOf = (offer: Offer) => new Date(endsOf(offer).first.departure.at).getTime();
 
 const byStops: Compare = (a, b) => a.stops - b.stops;
 const byPrice: Compare = (a, b) => a.price.amount - b.price.amount;
