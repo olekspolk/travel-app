@@ -9,7 +9,7 @@ import { useOfferQuery } from './api';
 import { useActiveHoldsQuery } from './hold-api';
 import { FareList } from './FareList';
 import { HoldBar } from './HoldBar';
-import { fareOf } from './offer-fares';
+import { dateOf, fareOf } from './offer-fares';
 import { PriceChangeBanner } from './PriceChangeBanner';
 import { SegmentsCard } from './SegmentsCard';
 import { useFareHold } from './use-hold';
@@ -49,7 +49,6 @@ function OfferContent({ offer, firstFares }: { offer: Offer; firstFares: Fare[] 
   const { fareId, pickFare, state } = useFareHold(offer);
   const { first } = endsOf(offer);
   const seats = texts.seats(offer);
-  const date = first.departure.at.slice(0, 'YYYY-MM-DD'.length);
   return (
     <>
       <Stack.Title asChild>
@@ -60,7 +59,7 @@ function OfferContent({ offer, firstFares }: { offer: Offer; firstFares: Fare[] 
       </Stack.Title>
       <ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={styles.page}>
         <Text style={styles.trip}>
-          {texts.trip({ date, adults: offer.adults, cabin: offer.cabin })}
+          {texts.trip({ date: dateOf(offer), adults: offer.adults, cabin: offer.cabin })}
         </Text>
         {state.status === 'held' ? null : (
           <PriceChangeBanner

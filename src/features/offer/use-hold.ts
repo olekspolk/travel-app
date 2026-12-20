@@ -62,11 +62,11 @@ function usePlacing(offer: Offer, fareId: FareId) {
 export function useFareHold(offer: Offer) {
   const [picked, setPicked] = useState<FareId>();
   const hold = useNewestHold(offer.id);
-  const secondsLeft = useSecondsLeft(hold?.endsAt);
+  const secondsLeft = useSecondsLeft(hold);
   const fareId = picked ?? hold?.fareId ?? 'standard';
   const { pending, place, retry, priceChanged } = usePlacing(offer, fareId);
 
-  if (hold?.status === 'active' && secondsLeft > 0) {
+  if (hold && secondsLeft > 0) {
     const state: HoldState = { status: 'held', hold, secondsLeft };
     return { fareId: hold.fareId, pickFare: setPicked, state };
   }

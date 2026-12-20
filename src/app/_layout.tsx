@@ -15,13 +15,13 @@ const namespaces = { shared: sharedStrings, search: searchStrings, offer: offerS
 
 export default function RootLayout() {
   const theme = useColorScheme() === 'dark' ? DarkTheme : DefaultTheme;
-  // An offer has a bar of its own at the bottom, in place of the tabs.
-  const hasOwnBar = useSegments().some((segment) => segment === '[offerId]');
+  // An offer and the review of its hold take the whole screen: their actions replace the tabs.
+  const hidesTabs = useSegments().some((each) => each === '[offerId]' || each === '[holdId]');
   return (
     <StoreProvider>
       <TranslationProvider namespaces={namespaces}>
         <ThemeProvider value={theme}>
-          <NativeTabs hidden={hasOwnBar}>
+          <NativeTabs hidden={hidesTabs}>
             <NativeTabs.Trigger name="search">
               <NativeTabs.Trigger.Label>Search</NativeTabs.Trigger.Label>
               <NativeTabs.Trigger.Icon sf="magnifyingglass" />

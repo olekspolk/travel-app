@@ -10,10 +10,16 @@ import { server } from '@/test/server';
 
 import { channelOf, type Hold } from '@contrail/contract';
 
-import { ac115At, holdOfAc115, linkTo, serveHold, serveOffer } from './test-offer';
+import {
+  ac115At,
+  holdOfAc115,
+  linkTo,
+  passInBackground,
+  serveHold,
+  serveOffer,
+} from './test-offer';
 
 const SECOND = 1_000;
-const MINUTE = 60 * SECOND;
 
 const bar = () => within(screen.getByTestId('hold-bar'));
 const pass = (milliseconds: number) => act(() => jest.advanceTimersByTimeAsync(milliseconds));
@@ -26,7 +32,7 @@ async function openHeld(changes: Partial<Hold> = {}) {
   serveOffer();
   serveHold(hold);
   await renderRouter('./src/app', { initialUrl: linkTo(ac115) });
-  await bar().findByText('$455 held');
+  await screen.findByText('$455 held');
   await waitFor(() =>
     expect(socketServer.received).toContainEqual({
       type: 'subscribe',
@@ -60,9 +66,7 @@ test('counts from the API’s clock when the device’s is wrong', async () => {
 test('shows the right time left after the app was in the background', async () => {
   await openHeld();
 
-  // iOS stops the app's timers in the background, while its clock runs on.
-  jest.setSystemTime(Date.now() + 5 * MINUTE);
-  await pass(SECOND);
+  await passInBackground(5);
 
   expect(bar().getByText(/^14:5\d$/)).toBeOnTheScreen();
 });
@@ -78,7 +82,7 @@ test('tells VoiceOver the time left in minutes', async () => {
 test('ends the hold when its time runs out, before the API says so', async () => {
   await openHeld();
 
-  await pass(20 * MINUTE);
+  await passInBackground(20);
 
   expect(bar().getByText('Your hold ended')).toBeOnTheScreen();
   expect(bar().getByText('$455')).toBeOnTheScreen();

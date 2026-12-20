@@ -1,6 +1,7 @@
 // AC 115 opened on its own, as the mock API answers it (docs/specs/offer.md, Examples).
 
 import type { Hold, Offer } from '@contrail/contract';
+import { act } from '@testing-library/react-native';
 import { http, HttpResponse } from 'msw';
 
 import { config } from '@/config';
@@ -30,6 +31,15 @@ export function answerOffer(answer: () => Response | Promise<Response>) {
 export const serveOffer = (offer: Offer = ac115) => answerOffer(() => HttpResponse.json(offer));
 
 const MINUTE = 60_000;
+
+/**
+ * Lets time pass at once, as for an app iOS kept in the background: its timers stop there while
+ * the clock runs on, so the screen catches up with its next tick.
+ */
+export async function passInBackground(minutes: number) {
+  jest.setSystemTime(Date.now() + minutes * MINUTE);
+  await act(() => jest.advanceTimersByTimeAsync(1_000));
+}
 
 /** AC 115 Standard, just held for 20 minutes. */
 export function holdOfAc115(changes: Partial<Hold> = {}): Hold {

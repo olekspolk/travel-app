@@ -40,7 +40,7 @@ Terms are those of `GLOSSARY.md`. The data comes from the mock API (`docs/specs/
 19. Continue opens the review of the hold, also from a link: `travelapp:///search/holds/<holdId>`. Its title is "Review trip".
 20. It shows the time left, the route, the date, the times at both airports, the flight number, the fare, the adults and the held total. A disabled "Continue to payment" button says that booking isn't part of this demo.
 21. "Release hold" asks to confirm. After a yes, the hold ends, its seats go back and the traveller returns to the offer, which can be held again. While the release is on its way, it can't be sent twice. If it fails, the hold stays and the screen shows "Couldn't release the hold".
-22. When the hold has ended, the review shows "Your hold ended at 2:32 p.m." and "See current price", which opens the offer. An unknown hold shows "This hold isn't available".
+22. When the hold has ended, the review shows "Your hold ended at 2:32 p.m." and "See current price", which opens the offer. An unknown hold shows "This hold isn't available"; one that can't load shows "Couldn't load your hold" and Try again.
 
 ### Accessibility and language
 

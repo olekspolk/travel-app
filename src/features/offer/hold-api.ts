@@ -53,6 +53,13 @@ function refusalOf(response: unknown): HoldResult {
 const NOT_FOUND = 404;
 const REFUSED = [NOT_FOUND, 409];
 
+/** A mutation's data; undefined if it failed, which the screen shows from the mutation's own state. */
+const dataOf = <Data>(fulfilled: Promise<{ data: Data }>): Promise<Data | undefined> =>
+  fulfilled.then(
+    ({ data }) => data,
+    () => undefined,
+  );
+
 const holdQueries = api.injectEndpoints({
   endpoints: (build) => ({
     /** `GET /api/holds?offerId=`: the offer's active holds, newest first. */
@@ -112,10 +119,7 @@ const holdApi = holdQueries.enhanceEndpoints({ addTagTypes: ['Offer'] }).injectE
       invalidatesTags: (result, _error, { offerId }) =>
         result ? [{ type: 'Offer', id: offerId }] : [],
       async onQueryStarted({ offerId }, { dispatch, queryFulfilled }) {
-        const result = await queryFulfilled.then(
-          ({ data }) => data,
-          () => undefined, // The screen shows the failure from the mutation's own state.
-        );
+        const result = await dataOf(queryFulfilled);
         if (result?.kind !== 'held') return;
         dispatch(
           holdQueries.util.upsertQueryEntries([
@@ -124,7 +128,28 @@ const holdApi = holdQueries.enhanceEndpoints({ addTagTypes: ['Offer'] }).injectE
         );
       },
     }),
+    /** `DELETE /api/holds/:holdId`. One the API doesn't know is gone already. */
+    releaseHold: build.mutation<null, { holdId: string; offerId: string }>({
+      query: ({ holdId }) => ({
+        url: `api/holds/${encodeURIComponent(holdId)}`,
+        method: 'DELETE',
+        validateStatus: ({ ok, status }) => ok || status === NOT_FOUND,
+      }),
+      transformResponse: () => null,
+      // Its seats went back.
+      invalidatesTags: (result, _error, { offerId }) =>
+        result === undefined ? [] : [{ type: 'Offer', id: offerId }],
+      async onQueryStarted({ holdId }, { dispatch, queryFulfilled }) {
+        if ((await dataOf(queryFulfilled)) === undefined) return;
+        dispatch(
+          holdQueries.util.updateQueryData('hold', holdId, (shown) => {
+            if (shown.kind === 'found') shown.hold.status = 'released';
+          }),
+        );
+      },
+    }),
   }),
 });
 
-export const { useActiveHoldsQuery, useHoldQuery, usePlaceHoldMutation } = holdApi;
+export const { useActiveHoldsQuery, useHoldQuery, usePlaceHoldMutation, useReleaseHoldMutation } =
+  holdApi;

@@ -1,5 +1,6 @@
 import type { FareId, Offer } from '@contrail/contract';
 import { GlassView } from 'expo-glass-effect';
+import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { PlatformColor, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -8,6 +9,7 @@ import { PillButton, useFlightTexts } from '@/shared';
 
 import type { TimedHold } from './hold-api';
 import { fareOf } from './offer-fares';
+import { TimeLeft } from './TimeLeft';
 import type { HoldState } from './use-hold';
 
 /** The glass bar at the bottom: the chosen fare's price and its hold. */
@@ -38,19 +40,29 @@ function HeldFare({ hold, secondsLeft }: { hold: TimedHold; secondsLeft: number 
   const held = t('held', { price: texts.price(hold.price) });
   const minutesLeft = t('minutesLeft', { count: Math.floor(secondsLeft / 60) });
   return (
-    <View accessible accessibilityLabel={t('heldLabel', { held, minutesLeft })} style={styles.row}>
-      <Text style={styles.timeLeft}>{timeLeftText(secondsLeft)}</Text>
-      <View style={styles.texts}>
-        <Text style={styles.held}>{held}</Text>
-        <Text style={styles.secondary}>{t('until', { time: texts.deviceTime(hold.endsAt) })}</Text>
+    <View style={styles.row}>
+      <View
+        accessible
+        accessibilityLabel={t('heldLabel', { held, minutesLeft })}
+        style={[styles.row, styles.texts]}
+      >
+        <TimeLeft seconds={secondsLeft} />
+        <View style={styles.texts}>
+          <Text style={styles.held}>{held}</Text>
+          <Text style={styles.secondary}>
+            {t('until', { time: texts.deviceTime(hold.endsAt) })}
+          </Text>
+        </View>
       </View>
+      <PillButton
+        label={t('continue')}
+        onPress={() => {
+          router.push({ pathname: '/search/holds/[holdId]', params: { holdId: hold.id } });
+        }}
+      />
     </View>
   );
 }
-
-/** "19:48" */
-const timeLeftText = (seconds: number) =>
-  `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
 
 type OpenState = Exclude<HoldState, { status: 'held' }>;
 
@@ -105,12 +117,6 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   texts: { flex: 1 },
   notice: { fontSize: 13, fontWeight: '600', color: PlatformColor('systemRed') },
-  timeLeft: {
-    fontSize: 22,
-    fontWeight: '700',
-    fontVariant: ['tabular-nums'],
-    color: PlatformColor('systemGreen'),
-  },
   held: { fontSize: 17, fontWeight: '600', color: PlatformColor('label') },
   price: {
     fontSize: 22,
