@@ -9,7 +9,6 @@ import { cardStyles, CardSkeletons, endsOf, Message, PillButton, useFlightTexts 
 
 import { useOfferQuery } from './api';
 import { useHoldQuery, useReleaseHoldMutation, type TimedHold } from './hold-api';
-import { dateOf } from './offer-fares';
 import { ReleaseButton } from './ReleaseButton';
 import { TimeLeft } from './TimeLeft';
 import { useIsRunning, useSecondsLeft } from './use-seconds-left';
@@ -110,7 +109,6 @@ function TripCard({ hold, offer }: { hold: TimedHold; offer: Offer }) {
   const { t } = useTranslation('offer');
   const texts = useFlightTexts();
   const { first, last } = endsOf(offer);
-  const { adults, cabin } = offer;
   const times = t('times', {
     departure: texts.clockTime(first.departure.at),
     from: first.from,
@@ -119,8 +117,8 @@ function TripCard({ hold, offer }: { hold: TimedHold; offer: Offer }) {
   });
   return (
     <View style={[cardStyles.shape, styles.trip]}>
-      <Text style={styles.route}>{t('route', { from: first.fromCity, to: last.toCity })}</Text>
-      <Text style={styles.detail}>{texts.trip({ date: dateOf(offer), adults, cabin })}</Text>
+      <Text style={styles.route}>{texts.route(offer)}</Text>
+      <Text style={styles.detail}>{texts.tripOf(offer)}</Text>
       <Text style={styles.detail}>{times}</Text>
       <Text style={styles.detail}>
         {t('heldFare', {

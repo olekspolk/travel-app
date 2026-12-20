@@ -5,19 +5,13 @@ import { PlatformColor, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { cardStyles, endsOf, useFlightTexts } from '@/shared';
 
-import { priceChangeOf } from './offer';
-
 /** The texts an offer's card shows, in the traveller's language. */
 function useOfferTexts(offer: Offer, firstPrice: Price | undefined) {
   const { t } = useTranslation('search');
   const flightTexts = useFlightTexts();
   const { first, last } = endsOf(offer);
   const seats = flightTexts.seats(offer);
-  const priceChange = priceChangeOf(offer, firstPrice);
-  const changedBy = flightTexts.price({
-    amount: Math.abs(priceChange),
-    currency: offer.price.currency,
-  });
+  const change = firstPrice && flightTexts.priceChange(offer, firstPrice);
   const texts = {
     flight: first.flightNumber,
     airline: offer.airline.name,
@@ -38,14 +32,14 @@ function useOfferTexts(offer: Offer, firstPrice: Price | undefined) {
     fewSeats: seats.few,
     price: offer.status === 'sold-out' ? t('soldOut') : flightTexts.price(offer.price),
   };
-  if (priceChange === 0) return { ...texts, label: t('offerLabel', texts), priceChange: undefined };
-  const down = priceChange < 0;
-  const spoken = t(down ? 'priceFell' : 'priceRose', { amount: changedBy });
+  if (!change) return { ...texts, label: t('offerLabel', texts), priceChange: undefined };
+  const { down, amount } = change;
+  const spoken = t(down ? 'priceFell' : 'priceRose', { amount });
   return {
     ...texts,
     label: t('offerLabelWithChange', { ...texts, change: spoken }),
     /** "↓ $12" or "↑ $12" since the first load. */
-    priceChange: { down, text: t(down ? 'priceDown' : 'priceUp', { amount: changedBy }) },
+    priceChange: { down, text: t(down ? 'priceDown' : 'priceUp', { amount }) },
   };
 }
 

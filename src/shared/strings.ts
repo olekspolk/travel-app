@@ -1,6 +1,7 @@
 import type { Strings } from '@/i18n';
 
 const en = {
+  route: '{{from}} → {{to}}',
   trip: '{{date}} · {{adults}} · {{cabin}}',
   adults_one: '{{count}} adult',
   adults_other: '{{count}} adults',
@@ -17,6 +18,7 @@ const en = {
 export const sharedStrings: Strings<keyof typeof en> = {
   en,
   fr: {
+    route: '{{from}} → {{to}}',
     trip: '{{date}} · {{adults}} · {{cabin}}',
     adults_one: '{{count}} adulte',
     adults_other: '{{count}} adultes',

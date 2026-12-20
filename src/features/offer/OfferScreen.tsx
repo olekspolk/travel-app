@@ -9,7 +9,7 @@ import { useOfferQuery } from './api';
 import { useActiveHoldsQuery, type TimedHold } from './hold-api';
 import { FareList } from './FareList';
 import { HoldBar } from './HoldBar';
-import { dateOf, fareOf } from './offer-fares';
+import { fareOf } from './offer-fares';
 import { PriceChangeBanner } from './PriceChangeBanner';
 import { SegmentsCard } from './SegmentsCard';
 import { useFareHold } from './use-hold';
@@ -68,9 +68,7 @@ function OfferContent({
         </View>
       </Stack.Title>
       <ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={styles.page}>
-        <Text style={styles.trip}>
-          {texts.trip({ date: dateOf(offer), adults: offer.adults, cabin: offer.cabin })}
-        </Text>
+        <Text style={styles.trip}>{texts.tripOf(offer)}</Text>
         {state.status === 'held' ? null : (
           <PriceChangeBanner
             fareId={fareId}
