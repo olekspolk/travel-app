@@ -1,0 +1,86 @@
+import type { Fare, FareId } from '@contrail/contract';
+import { useTranslation } from 'react-i18next';
+import { PlatformColor, Pressable, StyleSheet, Text, View } from 'react-native';
+
+import { cardStyles, useFlightTexts } from '@/shared';
+
+/** The three fares of an offer, one of them chosen. */
+export function FareList({
+  fares,
+  chosen,
+  onChoose,
+}: {
+  fares: Fare[];
+  chosen: FareId;
+  onChoose: (fareId: FareId) => void;
+}) {
+  return (
+    <View accessibilityRole="radiogroup" style={styles.list}>
+      {fares.map((fare) => (
+        <FareRow
+          key={fare.id}
+          fare={fare}
+          chosen={fare.id === chosen}
+          onPress={() => {
+            onChoose(fare.id);
+          }}
+        />
+      ))}
+    </View>
+  );
+}
+
+function FareRow({ fare, chosen, onPress }: { fare: Fare; chosen: boolean; onPress: () => void }) {
+  const { t } = useTranslation('offer');
+  const { price } = useFlightTexts();
+  const texts = {
+    name: t(fare.id),
+    conditions: t(`${fare.id}Conditions`),
+    price: price(fare.price),
+  };
+  return (
+    <Pressable
+      accessibilityRole="radio"
+      accessibilityState={{ checked: chosen }}
+      accessibilityLabel={t('fareLabel', texts)}
+      onPress={onPress}
+      style={[cardStyles.shape, styles.fare, chosen && styles.chosen]}
+    >
+      <View style={[styles.mark, chosen && styles.markChosen]} />
+      <View style={styles.texts}>
+        <Text style={styles.name}>{texts.name}</Text>
+        <Text style={styles.conditions}>{texts.conditions}</Text>
+      </View>
+      <Text style={styles.price}>{texts.price}</Text>
+    </Pressable>
+  );
+}
+
+const styles = StyleSheet.create({
+  list: { gap: 8 },
+  fare: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    borderWidth: 2,
+    borderColor: 'transparent',
+  },
+  chosen: { borderColor: PlatformColor('systemBlue') },
+  mark: {
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    borderWidth: 2,
+    borderColor: PlatformColor('systemGray3'),
+  },
+  markChosen: { borderWidth: 7, borderColor: PlatformColor('systemBlue') },
+  texts: { flex: 1, gap: 2 },
+  name: { fontSize: 16, fontWeight: '600', color: PlatformColor('label') },
+  conditions: { fontSize: 13, color: PlatformColor('secondaryLabel') },
+  price: {
+    fontSize: 17,
+    fontWeight: '600',
+    fontVariant: ['tabular-nums'],
+    color: PlatformColor('label'),
+  },
+});

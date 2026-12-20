@@ -1,0 +1,46 @@
+import type { Strings } from '@/i18n';
+
+const en = {
+  title: 'Flight',
+  loadingFlight: 'Loading flight',
+  loadFailed: "Couldn't load this flight",
+  tryAgain: 'Try again',
+  notAvailable: "This flight isn't available",
+  airport: '{{city}} {{code}}',
+  segmentDetails: '{{duration}} · {{aircraft}}',
+  segmentLabel: '{{from}}, {{departure}}, to {{to}}, {{arrival}}, {{duration}}, {{aircraft}}',
+  onTheGround: '{{duration}} in {{city}}',
+  fare: 'Fare',
+  basic: 'Basic',
+  standard: 'Standard',
+  flex: 'Flex',
+  basicConditions: 'Cabin bag, no changes',
+  standardConditions: 'Cabin bag, 23 kg bag, seat choice',
+  flexConditions: 'Standard with free changes',
+  fareLabel: '{{name}}, {{conditions}}, {{price}}',
+  pricedFor: '{{currency}} · {{adults}}',
+};
+
+export const offerStrings: Strings<keyof typeof en> = {
+  en,
+  fr: {
+    title: 'Vol',
+    loadingFlight: 'Chargement du vol',
+    loadFailed: 'Impossible de charger ce vol',
+    tryAgain: 'Réessayer',
+    notAvailable: 'Ce vol n’est pas disponible',
+    airport: '{{city}} {{code}}',
+    segmentDetails: '{{duration}} · {{aircraft}}',
+    segmentLabel: '{{from}}, {{departure}}, à {{to}}, {{arrival}}, {{duration}}, {{aircraft}}',
+    onTheGround: '{{duration}} à {{city}}',
+    fare: 'Tarif',
+    basic: 'Basique',
+    standard: 'Standard',
+    flex: 'Flex',
+    basicConditions: 'Bagage de cabine, sans modification',
+    standardConditions: 'Bagage de cabine, bagage de 23 kg, choix du siège',
+    flexConditions: 'Standard avec modifications gratuites',
+    fareLabel: '{{name}}, {{conditions}}, {{price}}',
+    pricedFor: '{{currency}} · {{adults}}',
+  },
+};

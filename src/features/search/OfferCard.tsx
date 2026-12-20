@@ -1,6 +1,7 @@
 import type { Offer, Price } from '@contrail/contract';
+import { Link } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { PlatformColor, StyleSheet, Text, View } from 'react-native';
+import { PlatformColor, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { cardStyles, endsOf, useFlightTexts } from '@/shared';
 
@@ -48,36 +49,41 @@ function useOfferTexts(offer: Offer, firstPrice: Price | undefined) {
   };
 }
 
-/** One offer of a search: its flight, times, stops, seats left and price. */
+/** One offer of a search: its flight, times, stops, seats left and price. Opens the offer. */
 export function OfferCard({ offer, firstPrice }: { offer: Offer; firstPrice: Price | undefined }) {
   const texts = useOfferTexts(offer, firstPrice);
   const { priceChange } = texts;
   return (
-    <View accessible accessibilityLabel={texts.label} style={[cardStyles.shape, styles.card]}>
-      <View style={styles.row}>
-        <Text style={styles.flight}>{texts.flight}</Text>
-        <Text style={styles.secondary}>{texts.airline}</Text>
-      </View>
-      <View style={styles.row}>
-        <Text style={styles.time}>{texts.departure}</Text>
-        <View style={styles.middle}>
-          <Text style={styles.secondary}>{texts.duration}</Text>
-          <Text style={styles.secondary}>{texts.stops}</Text>
+    <Link href={{ pathname: '/search/offers/[offerId]', params: { offerId: offer.id } }} asChild>
+      <Pressable
+        accessibilityLabel={texts.label}
+        style={StyleSheet.flatten([cardStyles.shape, styles.card])}
+      >
+        <View style={styles.row}>
+          <Text style={styles.flight}>{texts.flight}</Text>
+          <Text style={styles.secondary}>{texts.airline}</Text>
         </View>
-        <Text style={styles.time}>{texts.arrival}</Text>
-      </View>
-      <View style={styles.row}>
-        <Text style={[styles.secondary, texts.fewSeats && styles.fewSeats]}>{texts.seats}</Text>
-        <View style={styles.priceRow}>
-          {priceChange ? (
-            <Text style={[styles.change, priceChange.down ? styles.down : styles.up]}>
-              {priceChange.text}
-            </Text>
-          ) : null}
-          <Text style={styles.price}>{texts.price}</Text>
+        <View style={styles.row}>
+          <Text style={styles.time}>{texts.departure}</Text>
+          <View style={styles.middle}>
+            <Text style={styles.secondary}>{texts.duration}</Text>
+            <Text style={styles.secondary}>{texts.stops}</Text>
+          </View>
+          <Text style={styles.time}>{texts.arrival}</Text>
         </View>
-      </View>
-    </View>
+        <View style={styles.row}>
+          <Text style={[styles.secondary, texts.fewSeats && styles.fewSeats]}>{texts.seats}</Text>
+          <View style={styles.priceRow}>
+            {priceChange ? (
+              <Text style={[styles.change, priceChange.down ? styles.down : styles.up]}>
+                {priceChange.text}
+              </Text>
+            ) : null}
+            <Text style={styles.price}>{texts.price}</Text>
+          </View>
+        </View>
+      </Pressable>
+    </Link>
   );
 }
 

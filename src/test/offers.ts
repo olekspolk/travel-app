@@ -11,7 +11,7 @@ const vancouver = { code: 'YVR', city: 'Vancouver', timeZone: 'America/Vancouver
 function segment(
   flightNumber: string,
   [from, departs]: [Airport, string],
-  [to, arrives]: [Airport, string],
+  [to, arrives, aircraft = 'Boeing 737-800']: [Airport, string, string?],
 ): Segment {
   return {
     flightNumber,
@@ -21,7 +21,7 @@ function segment(
     toCity: to.city,
     departure: { at: `2027-01-15T${departs}`, timeZone: from.timeZone },
     arrival: { at: `2027-01-15T${arrives}`, timeZone: to.timeZone },
-    aircraft: 'Boeing 737-800',
+    aircraft,
   };
 }
 
@@ -69,7 +69,13 @@ export const pd2391 = offer(
 
 export const ac115 = offer(
   { code: 'AC', name: 'Air Canada' },
-  [segment('AC 115', [toronto, '08:00:00-05:00'], [vancouver, '10:25:00-08:00'])],
+  [
+    segment(
+      'AC 115',
+      [toronto, '08:00:00-05:00'],
+      [vancouver, '10:25:00-08:00', 'Boeing 737 MAX 8'],
+    ),
+  ],
   { duration: 325, basic: 38900, seats: 4 },
 );
 
