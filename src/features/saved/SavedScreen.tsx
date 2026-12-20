@@ -1,7 +1,7 @@
 import { Host, List } from '@expo/ui/swift-ui';
 import { listStyle } from '@expo/ui/swift-ui/modifiers';
 import { skipToken } from '@reduxjs/toolkit/query';
-import { Stack, useIsFocused } from 'expo-router';
+import { Stack, useSegments } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet } from 'react-native';
 
@@ -27,9 +27,9 @@ export function SavedScreen() {
 /** Skeletons while the list loads, the list, or why there is none. */
 function SavedAnswer() {
   const { t } = useTranslation('saved');
-  // The tab bar mounts every tab at the start: the list loads, and stays live, only while it is
-  // shown. `data` keeps the flights last shown, for when the traveller comes back.
-  const shown = useIsFocused();
+  // The tab bar mounts every tab at the start: the list loads, and stays live, only while this
+  // one is shown, also under a flight opened from it. `data` keeps the flights last shown, for when the traveller comes back.
+  const shown = useSegments()[0] === 'saved';
   const {
     data: list,
     isFetching,
