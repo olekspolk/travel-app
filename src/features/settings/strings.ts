@@ -16,6 +16,9 @@ const en = {
   currency: 'Currency',
   CAD: 'CAD ($)',
   USD: 'USD (US$)',
+  feedback: 'Feedback',
+  haptics: 'Haptic feedback',
+  hapticsHint: 'For swapping airports, picking a fare and the answer to a hold.',
 };
 
 export const settingsStrings: Strings<keyof typeof en> = {
@@ -35,5 +38,9 @@ export const settingsStrings: Strings<keyof typeof en> = {
     currency: 'Devise',
     CAD: 'CAD ($)',
     USD: 'USD ($ US)',
+    feedback: 'Retour',
+    haptics: 'Retour haptique',
+    hapticsHint:
+      'Pour l’inversion des aéroports, le choix du tarif et la réponse à un prix à retenir.',
   },
 };

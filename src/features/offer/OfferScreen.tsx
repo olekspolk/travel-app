@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { PlatformColor, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { SaveButton } from '@/features/saved';
-import { CardSkeletons, endsOf, Message, useFlightTexts } from '@/shared';
+import { CardSkeletons, endsOf, Message, useFlightTexts, useHaptics } from '@/shared';
 import { selectPreferences, useAppSelector } from '@/store';
 
 import { useOfferQuery } from './api';
@@ -61,6 +61,7 @@ function OfferContent({
 }) {
   const { t } = useTranslation('offer');
   const texts = useFlightTexts();
+  const haptics = useHaptics();
   const { fareId, pickFare, state } = useFareHold(offer, newestHold);
   const { first } = endsOf(offer);
   const seats = texts.seats(offer);
@@ -97,7 +98,10 @@ function OfferContent({
           fares={offer.fares}
           chosen={fareId}
           locked={state.status === 'held' || state.status === 'pending'}
-          onChoose={pickFare}
+          onChoose={(picked) => {
+            if (picked !== fareId) haptics.picked();
+            pickFare(picked);
+          }}
         />
       </ScrollView>
       <HoldBar offer={offer} fareId={fareId} state={state} />

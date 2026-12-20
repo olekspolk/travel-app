@@ -14,7 +14,10 @@ export type Preferences = {
   appearance: (typeof APPEARANCES)[number];
   language: Language;
   currency: Currency;
+  haptics: boolean;
 };
+
+const ON_OFF = [true, false];
 
 /** The value iOS keeps for a preference; undefined without one, or for one the app doesn't know. */
 function stored<Value>(key: keyof Preferences, known: readonly Value[]): Value | undefined {
@@ -32,6 +35,7 @@ export const preferencesSlice = createSlice({
     appearance: stored('appearance', APPEARANCES) ?? 'system',
     language: stored('language', LANGUAGES) ?? deviceLanguage(),
     currency: stored('currency', CurrencySchema.options) ?? 'CAD',
+    haptics: stored('haptics', ON_OFF) ?? true,
   }),
   reducers: {
     chosen: (state, { payload }: PayloadAction<Partial<Preferences>>) => ({ ...state, ...payload }),

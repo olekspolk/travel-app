@@ -26,3 +26,8 @@ export async function stepNativeStepper(testID: string, value: number) {
 export async function pressNativeButton(testID: string) {
   await fireEvent(screen.getByTestId(testID), 'buttonPress');
 }
+
+/** Switches a `Toggle`. */
+export async function switchNativeToggle(testID: string, isOn: boolean) {
+  await fireEvent(screen.getByTestId(testID), 'isOnChange', { nativeEvent: { isOn } });
+}

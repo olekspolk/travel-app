@@ -3,7 +3,7 @@
 import { renderRouter, screen } from 'expo-router/testing-library';
 import { Appearance, Settings } from 'react-native';
 
-import { chooseInNativePicker } from '@/test/native-controls';
+import { chooseInNativePicker, switchNativeToggle } from '@/test/native-controls';
 
 const openSettings = () => renderRouter('./src/app', { initialUrl: '/settings' });
 
@@ -54,4 +54,16 @@ test('takes a stored value it doesn’t know as not chosen', async () => {
   await openSettings();
 
   expect(chosenIn('appearance')).toBe('system');
+});
+
+test('keeps a switch off when the app starts again', async () => {
+  const app = await openSettings();
+  expect(screen.getByTestId('haptics')).toHaveProp('isOn', true);
+
+  await switchNativeToggle('haptics', false);
+  expect(screen.getByTestId('haptics')).toHaveProp('isOn', false);
+  await app.unmount();
+  await openSettings();
+
+  expect(screen.getByTestId('haptics')).toHaveProp('isOn', false);
 });

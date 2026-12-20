@@ -3,6 +3,8 @@ import { nanoid } from '@reduxjs/toolkit';
 import { skipToken } from '@reduxjs/toolkit/query';
 import { useState } from 'react';
 
+import { useHaptics } from '@/shared';
+
 import { useHoldQuery, usePlaceHoldMutation, type Attempt, type TimedHold } from './hold-api';
 import { fareOf } from './offer-fares';
 import { useIsRunning } from './use-seconds-left';
@@ -30,10 +32,12 @@ function useLiveHold(hold: TimedHold | undefined): TimedHold | undefined {
  */
 function useAttempts(offerId: string) {
   const [placeHold, placing] = usePlaceHoldMutation({ fixedCacheKey: offerId });
+  const haptics = useHaptics();
   const [overBefore] = useState(placing.isLoading ? undefined : placing.requestId);
   return {
-    send: (attempt: Attempt) => {
-      void placeHold(attempt);
+    send: async (attempt: Attempt) => {
+      const { data } = await placeHold(attempt);
+      haptics.answered(data?.outcome.kind === 'held');
     },
     pending: placing.isLoading,
     last: placing.requestId === overBefore ? undefined : placing.data,
@@ -46,7 +50,7 @@ function openStateOf(
   { send, pending, last }: ReturnType<typeof useAttempts>,
 ): OpenState {
   const place = () => {
-    send({ ...request, key: nanoid() });
+    void send({ ...request, key: nanoid() });
   };
   if (pending) return { status: 'pending' };
   if (last?.attempt.fareId !== request.fareId) return { status: 'idle', place };
@@ -56,7 +60,7 @@ function openStateOf(
     return {
       status: 'failed',
       retry: () => {
-        send(attempt);
+        void send(attempt);
       },
     };
   }

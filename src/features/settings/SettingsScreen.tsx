@@ -7,6 +7,7 @@ import { StyleSheet } from 'react-native';
 import { APPEARANCES, LANGUAGES } from '@/store';
 
 import { ChoicePicker } from './ChoicePicker';
+import { SettingSwitch } from './SettingSwitch';
 
 /** What the traveller can choose, in the system's own form (docs/specs/settings.md). */
 export function SettingsScreen() {
@@ -22,6 +23,9 @@ export function SettingsScreen() {
           <Section title={t('region')} footer={<Text>{t('regionHint')}</Text>}>
             <ChoicePicker setting="language" values={LANGUAGES} look="menu" />
             <ChoicePicker setting="currency" values={CurrencySchema.options} look="menu" />
+          </Section>
+          <Section title={t('feedback')} footer={<Text>{t('hapticsHint')}</Text>}>
+            <SettingSwitch setting="haptics" />
           </Section>
         </Form>
       </Host>

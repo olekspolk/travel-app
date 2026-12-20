@@ -13,7 +13,7 @@ import { useTranslation } from 'react-i18next';
 import { PlatformColor, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { useLocale } from '@/i18n';
-import { PillButton, useFlightTexts } from '@/shared';
+import { PillButton, useFlightTexts, useHaptics } from '@/shared';
 
 import { AirportPicker } from './AirportPicker';
 import {
@@ -35,6 +35,7 @@ export function SearchScreen() {
   const [form, change] = useReducer(changeForm, startingForm);
   const [picking, setPicking] = useState<AirportField>();
   const today = useToday();
+  const haptics = useHaptics();
   const search = searchOfForm(form, today);
   return (
     <>
@@ -48,6 +49,7 @@ export function SearchScreen() {
             accessibilityRole="button"
             accessibilityLabel={t('swap')}
             onPress={() => {
+              haptics.picked();
               change({ kind: 'swap' });
             }}
             style={styles.swap}
