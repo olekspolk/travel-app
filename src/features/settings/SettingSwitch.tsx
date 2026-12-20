@@ -8,7 +8,7 @@ export function SettingSwitch({
   setting,
   onSwitchedOff,
 }: {
-  setting: 'haptics' | 'holdReminders';
+  setting: 'haptics' | 'priceDrops' | 'holdReminders';
   onSwitchedOff?: () => Promise<void>;
 }) {
   const { t } = useTranslation('settings');

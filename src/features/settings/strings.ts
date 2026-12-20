@@ -21,7 +21,10 @@ const en = {
   hapticsHint: 'For swapping airports, picking a fare and the answer to a hold.',
   notifications: 'Notifications',
   notificationsHint: 'Sent by this iPhone. You can turn them off in iOS Settings at any time.',
+  priceDrops: 'Price drops on saved flights',
   holdReminders: 'Hold ends in 5 min',
+  notificationsOff: 'Notifications are off for this app in iOS Settings',
+  openIosSettings: 'Open iOS Settings',
 };
 
 export const settingsStrings: Strings<keyof typeof en> = {
@@ -48,6 +51,9 @@ export const settingsStrings: Strings<keyof typeof en> = {
     notifications: 'Notifications',
     notificationsHint:
       'Envoyées par cet iPhone. Vous pouvez les désactiver à tout moment dans Réglages iOS.',
+    priceDrops: 'Baisse de prix des vols enregistrés',
     holdReminders: 'Prix retenu encore 5 min',
+    notificationsOff: 'Les notifications de cette app sont désactivées dans Réglages iOS',
+    openIosSettings: 'Ouvrir Réglages iOS',
   },
 };

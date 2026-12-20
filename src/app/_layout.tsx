@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useColorScheme } from 'react-native';
 
 import { offerStrings } from '@/features/offer';
-import { savedStrings } from '@/features/saved';
+import { PriceDrops, savedStrings } from '@/features/saved';
 import { searchStrings } from '@/features/search';
 import { settingsStrings, useAppearance } from '@/features/settings';
 import { TranslationProvider } from '@/i18n';
@@ -41,6 +41,7 @@ function App() {
   return (
     <ThemeProvider value={theme}>
       <Tabs />
+      <PriceDrops />
     </ThemeProvider>
   );
 }

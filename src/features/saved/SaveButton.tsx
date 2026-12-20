@@ -3,6 +3,7 @@ import { Host, Image } from '@expo/ui/swift-ui';
 import { useTranslation } from 'react-i18next';
 import { Alert, PlatformColor, Pressable, StyleSheet } from 'react-native';
 
+import { askToNotify } from '@/notifications';
 import { endsOf } from '@/shared';
 import { selectPreferences, useAppSelector } from '@/store';
 
@@ -21,7 +22,7 @@ function statusOf(offerId: string, list: SavedList | undefined, isFetching: bool
 /** Where the offer stands among the saved flights, and the tap that changes it. */
 function useSaving(offer: Offer) {
   const { t } = useTranslation('saved');
-  const { currency } = useAppSelector(selectPreferences);
+  const { currency, priceDrops } = useAppSelector(selectPreferences);
   const { status, refetch } = useSavedQuery(currency, {
     refetchOnReconnect: true,
     selectFromResult: ({ currentData, isFetching }) => ({
@@ -39,6 +40,7 @@ function useSaving(offer: Offer) {
     const saved = status === 'saved';
     const { error } = saved ? await remove(offer) : await save(offer);
     if (error) Alert.alert(t(saved ? 'removeFailed' : 'saveFailed'));
+    else if (!saved && priceDrops) await askToNotify();
   };
   return { status, toggle };
 }

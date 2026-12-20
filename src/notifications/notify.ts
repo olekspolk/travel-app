@@ -5,6 +5,7 @@ import {
   requestPermissionsAsync,
   scheduleNotificationAsync,
   SchedulableTriggerInputTypes,
+  setNotificationHandler,
 } from 'expo-notifications';
 import type { Href } from 'expo-router';
 
@@ -21,6 +22,17 @@ type Notice = {
   /** When to show it, in milliseconds since the epoch; at once without it. */
   at?: number;
 };
+
+// Without this, iOS keeps to itself whatever comes while the app is open.
+setNotificationHandler({
+  handleNotification: () =>
+    Promise.resolve({
+      shouldShowBanner: true,
+      shouldShowList: true,
+      shouldPlaySound: false,
+      shouldSetBadge: false,
+    }),
+});
 
 /** Has iOS ask the traveller whether the app may notify them. It asks only once. */
 export async function askToNotify() {

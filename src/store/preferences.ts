@@ -15,6 +15,7 @@ export type Preferences = {
   language: Language;
   currency: Currency;
   haptics: boolean;
+  priceDrops: boolean;
   holdReminders: boolean;
 };
 
@@ -37,6 +38,7 @@ export const preferencesSlice = createSlice({
     language: stored('language', LANGUAGES) ?? deviceLanguage(),
     currency: stored('currency', CurrencySchema.options) ?? 'CAD',
     haptics: stored('haptics', ON_OFF) ?? true,
+    priceDrops: stored('priceDrops', ON_OFF) ?? true,
     holdReminders: stored('holdReminders', ON_OFF) ?? true,
   }),
   reducers: {

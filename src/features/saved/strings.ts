@@ -20,6 +20,8 @@ const en = {
   removed: 'Removed {{route}}',
   undo: 'Undo',
   undoFailed: "Couldn't put the flight back",
+  dropped: 'Price dropped',
+  droppedDetail: '{{route}} on {{date}} is now {{price}}, {{less}} less than when you saved it.',
 };
 
 export const savedStrings: Strings<keyof typeof en> = {
@@ -44,5 +46,8 @@ export const savedStrings: Strings<keyof typeof en> = {
     removed: 'Retiré : {{route}}',
     undo: 'Annuler',
     undoFailed: 'Impossible de remettre le vol',
+    dropped: 'Prix en baisse',
+    droppedDetail:
+      '{{route}}, {{date}} : maintenant {{price}}, soit {{less}} de moins qu’à l’enregistrement.',
   },
 };

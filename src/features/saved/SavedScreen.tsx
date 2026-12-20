@@ -1,7 +1,7 @@
 import { Host, List } from '@expo/ui/swift-ui';
 import { listStyle } from '@expo/ui/swift-ui/modifiers';
 import { skipToken } from '@reduxjs/toolkit/query';
-import { Stack, useSegments } from 'expo-router';
+import { Stack } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet } from 'react-native';
 
@@ -13,6 +13,7 @@ import { isPending, shownFlights, type SavedList } from './saved-list';
 import { SavedRow } from './SavedRow';
 import { UndoBar } from './UndoBar';
 import { useRemoval } from './use-removal';
+import { useSavedTabShown } from './use-saved-tab-shown';
 
 /** The flights the traveller follows (docs/specs/saved.md). */
 export function SavedScreen() {
@@ -28,10 +29,10 @@ export function SavedScreen() {
 /** Skeletons while the list loads, the list, or why there is none. */
 function SavedAnswer() {
   const { t } = useTranslation('saved');
-  // The tab bar mounts every tab at the start: the list loads, and stays live, only while this
-  // one is shown, also under a flight opened from it. `data` would keep the flights last shown while
+  // The tab bar mounts every tab at the start: this one asks for the list, and keeps it live, only
+  // while it is shown. `data` would keep the flights last shown while
   // the list loads again, but nothing would record a change to them.
-  const shown = useSegments()[0] === 'saved';
+  const shown = useSavedTabShown();
   const { currency } = useAppSelector(selectPreferences);
   const {
     currentData: list,

@@ -55,6 +55,8 @@ export function useFlightTexts() {
     trip,
     tripOf: (offer: Offer) =>
       trip({ date: dateOf(offer), adults: offer.adults, cabin: offer.cabin }),
+    /** "Fri, Jan 15" */
+    departureDate: (offer: Offer) => formatDate(dateOf(offer), locale),
     /** "Toronto → Vancouver" */
     route(offer: Offer): string {
       const { first, last } = endsOf(offer);

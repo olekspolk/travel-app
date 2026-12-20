@@ -11,6 +11,7 @@ type Request = {
   /** When to show it; null for at once. */
   trigger: { type: string; date: number } | null;
 };
+type Handler = { handleNotification: () => Promise<{ shouldShowBanner: boolean }> };
 type Response = { notification: { request: Request } };
 
 type Phone = {
@@ -33,6 +34,8 @@ const atFirst: Phone = {
 };
 let state: Phone = { ...atFirst };
 let listeners: (() => void)[] = [];
+/** Set once, when the app's code loads, so a new test keeps it. */
+let handler: Handler | null = null;
 
 export function resetNotifications() {
   state = { ...atFirst, shown: [], scheduled: [] };
@@ -58,16 +61,20 @@ export const expoNotifications = {
     }
     return Promise.resolve({ status: state.permission });
   },
-  scheduleNotificationAsync: (request: Request) => {
+  setNotificationHandler: (given: Handler) => {
+    handler = given;
+  },
+  scheduleNotificationAsync: async (request: Request) => {
     // iOS refuses those of an app that may not notify.
-    if (state.permission !== 'granted') return Promise.reject(new Error('Not allowed'));
+    if (state.permission !== 'granted') throw new Error('Not allowed');
     const { identifier } = request;
     if (request.trigger) {
       state.scheduled = [...without(state.scheduled, identifier), request];
-    } else {
+      // While the app is open, iOS shows only what the app's handler lets through.
+    } else if ((await handler?.handleNotification())?.shouldShowBanner) {
       state.shown = [...without(state.shown, identifier), request];
     }
-    return Promise.resolve(identifier);
+    return identifier;
   },
   cancelScheduledNotificationAsync: (identifier: string) => {
     state.scheduled = without(state.scheduled, identifier);

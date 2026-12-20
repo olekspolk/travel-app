@@ -35,6 +35,19 @@ export const shownFlights = ({ flights, changes }: SavedList): SavedFlight[] =>
     flights,
   );
 
+const isCheaper = ({ offer, savedPrice }: SavedFlight) => offer.price.amount < savedPrice.amount;
+
+/** The flights on sale whose price was at the saved one or above in `before`, and is now below it. */
+export function newlyCheaper(flights: SavedFlight[], before: SavedFlight[]): SavedFlight[] {
+  const notCheaper = new Set(
+    before.filter((each) => !isCheaper(each)).map(({ offer }) => offer.id),
+  );
+  return flights.filter(
+    (flight) =>
+      isCheaper(flight) && notCheaper.has(flight.offer.id) && flight.offer.status === 'available',
+  );
+}
+
 /** Whether a request to save, remove or restore the offer is still on its way. */
 export const isPending = ({ changes }: SavedList, offerId: string): boolean =>
   changes[offerId] !== undefined;

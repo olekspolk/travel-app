@@ -26,7 +26,7 @@ const savedQueries = api.enhanceEndpoints({ addTagTypes: ['Saved'] }).injectEndp
     saved: build.query<SavedList, Currency>({
       query: (currency) => ({ url: 'api/saved', params: { currency } }),
       providesTags: ['Saved'],
-      // Nobody follows the prices while no screen shows them.
+      // Prices are followed only while a screen, or a notice of a fall, needs them.
       keepUnusedDataFor: 0,
       transformResponse: (response: unknown): SavedList => ({
         flights: contractAnswer(SavedFlightsSchema, response),

@@ -4,10 +4,10 @@ import { Stack } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet } from 'react-native';
 
-import { takeBackAllSet } from '@/notifications';
 import { APPEARANCES, LANGUAGES } from '@/store';
 
 import { ChoicePicker } from './ChoicePicker';
+import { NotificationsSection } from './NotificationsSection';
 import { SettingSwitch } from './SettingSwitch';
 
 /** What the traveller can choose, in the system's own form (docs/specs/settings.md). */
@@ -28,9 +28,7 @@ export function SettingsScreen() {
           <Section title={t('feedback')} footer={<Text>{t('hapticsHint')}</Text>}>
             <SettingSwitch setting="haptics" />
           </Section>
-          <Section title={t('notifications')} footer={<Text>{t('notificationsHint')}</Text>}>
-            <SettingSwitch setting="holdReminders" onSwitchedOff={takeBackAllSet} />
-          </Section>
+          <NotificationsSection />
         </Form>
       </Host>
     </>

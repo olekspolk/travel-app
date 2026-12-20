@@ -63,7 +63,7 @@ AC 115 YYZ → YVR on 2027-01-15, 1 adult, Economy, CAD: Basic 38900.
 
 ## Out of scope
 
-- Notifications when a saved flight's price drops, and haptics: they come with the settings that switch them.
+- Notifications when a saved flight's price drops, and haptics: see `docs/specs/settings.md`.
 - Saving a fare: a saved flight follows the offer's price, which is its Basic fare's.
 - Sorting, filtering or grouping saved flights.
 - Accounts: the mock API has one demo traveller.
