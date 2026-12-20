@@ -67,6 +67,25 @@ test('is set even when the traveller left before the hold was made', async () =>
   await waitFor(() => expect(phone.scheduled()).toEqual([reminder]));
 });
 
+test('isn’t set when its switch goes off before the hold is made', async () => {
+  serveOffer();
+  const { promise: answered, resolve: answer } = Promise.withResolvers<void>();
+  answerHolding(async () => {
+    await answered;
+    return HttpResponse.json(holdOfAc115(), { status: 201 });
+  });
+  await open();
+  await pressHold();
+  await act(() => router.navigate('/settings'));
+  await switchNativeToggle('holdReminders', false);
+
+  answer();
+  await act(() => jest.advanceTimersByTimeAsync(1_000));
+
+  expect(phone.timesAsked()).toBe(0);
+  expect(phone.scheduled()).toEqual([]);
+});
+
 test('isn’t set, nor asked about, when no hold is made', async () => {
   serveOffer();
   answerHolding(unavailable);

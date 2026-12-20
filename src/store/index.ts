@@ -1,6 +1,6 @@
 export { api } from './api';
 export { selectConnectionStatus } from './connection';
-export { useAppDispatch, useAppSelector } from './hooks';
+export { useAppDispatch, useAppSelector, useAppStore } from './hooks';
 export { APPEARANCES, choose, LANGUAGES, selectPreferences } from './preferences';
 export type { Language } from './preferences';
 export { StoreProvider } from './StoreProvider';

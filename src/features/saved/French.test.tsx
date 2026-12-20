@@ -1,9 +1,12 @@
 // The Saved tab and the tab bar when the device's first language is French (docs/specs/saved.md, rule 15).
 
-import { renderRouter, screen } from 'expo-router/testing-library';
+import { channelOf } from '@contrail/contract';
+import { act, renderRouter, screen, waitFor } from 'expo-router/testing-library';
 
+import { phone } from '@/test/fake-notifications';
+import { fakeSocketServer } from '@/test/fake-socket-server';
 import { pressNativeButton } from '@/test/native-controls';
-import { ac115 } from '@/test/offers';
+import { ac115, ac115At } from '@/test/offers';
 
 import { fakeSavedApi } from './fake-saved-api';
 import { savedAt, serveSaved } from './test-saved';
@@ -49,4 +52,23 @@ test('names the tabs in French', async () => {
     expect(shown).toContain(`"title":"${label}"`);
   }
   expect(shown).not.toContain('"title":"Search"');
+});
+
+test('tells of a cheaper flight in French', async () => {
+  phone.setPermission('granted');
+  const socketServer = fakeSocketServer();
+  serveSaved(savedAt(ac115At(41200, 1), 40100));
+  await renderRouter('./src/app', { initialUrl: '/search' });
+  await waitFor(() => expect(socketServer.received).toHaveLength(1));
+
+  await act(() => socketServer.send(channelOf.saved('CAD'), ac115At(38900, 2)));
+
+  await waitFor(() =>
+    expect(phone.shown()).toEqual([
+      {
+        title: 'Prix en baisse',
+        body: `Toronto → Vancouver, ven. 15 janv. : maintenant 389${nbsp}$, soit 12${nbsp}$ de moins qu’à l’enregistrement.`,
+      },
+    ]),
+  );
 });

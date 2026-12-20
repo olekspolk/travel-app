@@ -78,7 +78,7 @@ AC 115 YYZ → YVR on 2027-01-15, 1 adult, Economy, CAD: Basic 38900, Standard 4
 ## Out of scope
 
 - Saving the offer: the Saved feature brings its button.
-- A reminder before the hold ends, and haptics: they come with the settings that switch them.
+- A reminder before the hold ends, and haptics: see `docs/specs/settings.md`.
 - Booking, passenger details and payment. The price isn't split into fare and taxes: the API doesn't know them.
 - A list of all the traveller's holds.
 - Terminals: the API doesn't know them.

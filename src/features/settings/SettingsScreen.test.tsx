@@ -56,7 +56,7 @@ test('takes a stored value it doesn’t know as not chosen', async () => {
   expect(chosenIn('appearance')).toBe('system');
 });
 
-test('keeps a switch off when the app starts again', async () => {
+test('keeps a switch off when the app is shown anew, as after an error', async () => {
   const app = await openSettings();
   expect(screen.getByTestId('haptics')).toHaveProp('isOn', true);
 
@@ -66,4 +66,23 @@ test('keeps a switch off when the app starts again', async () => {
   await openSettings();
 
   expect(screen.getByTestId('haptics')).toHaveProp('isOn', false);
+});
+
+test('keeps a switch off when the app starts again', async () => {
+  // iOS gives a stored switch back as a number.
+  Settings.set({ haptics: 0, priceDrops: 1 });
+
+  await openSettings();
+
+  expect(screen.getByTestId('haptics')).toHaveProp('isOn', false);
+  expect(screen.getByTestId('priceDrops')).toHaveProp('isOn', true);
+});
+
+test('takes an unknown stored currency as not chosen, that one alone', async () => {
+  Settings.set({ currency: 'EUR', appearance: 'dark' });
+
+  await openSettings();
+
+  expect(chosenIn('currency')).toBe('CAD');
+  expect(chosenIn('appearance')).toBe('dark');
 });

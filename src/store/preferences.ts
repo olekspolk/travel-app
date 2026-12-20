@@ -25,8 +25,8 @@ function stored<Value>(key: keyof Preferences, known: readonly Value[]): Value |
   return known.find((each) => each === value);
 }
 
-/** Whether a switch is on, as every one is at first. iOS gives a stored one back as 0 or 1. */
-const storedSwitch = (key: keyof Preferences) => stored(key, [0, 1]) !== 0;
+/** Whether a switch is on, as every one is at first. One set before a restart comes back as 0 or 1. */
+const storedSwitch = (key: keyof Preferences) => stored(key, [false, 0]) === undefined;
 
 /** French when it is the device's first language, English otherwise. */
 const deviceLanguage = (): Language => (getLocales().at(0)?.languageCode === 'fr' ? 'fr' : 'en');
