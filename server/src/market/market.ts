@@ -39,11 +39,13 @@ export type Market = {
   /** Fixes a fare's price for 20 minutes. A repeated `key` answers with the hold it made. */
   placeHold(request: HoldRequest & { key: string }): HoldResult;
   hold(holdId: string): Hold | undefined;
+  /** An offer's active holds, newest first. */
+  holdsOf(offerId: string): Hold[];
   /** Ends an active hold early and gives its seats back. */
   releaseHold(holdId: string): 'released' | 'not-found';
   /**
-   * Listens to a channel named by `channelOf` from the contract. A search's offers that already
-   * changed and a hold that already ended are sent at once. Returns a function that stops listening.
+   * Listens to a channel named by `channelOf` from the contract. Its offers that already changed
+   * and a hold that already ended are sent at once. Returns a function that stops listening.
    */
   on(channel: string, listener: (data: unknown) => void): () => void;
   /** Stops the market's timers. */
@@ -79,6 +81,7 @@ export function createMarket(firstVersion = 0): Market {
     offer: flights.findOffer,
     placeHold: holds.place,
     hold: holds.find,
+    holdsOf: holds.activeOf,
     releaseHold: holds.release,
     save: saved.save,
     unsave: saved.unsave,

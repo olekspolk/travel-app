@@ -17,7 +17,7 @@ export type SocketMessage = z.infer<typeof SocketMessageSchema>;
 export const channelOf = {
   /** Every offer of a search, each time one of them changes. */
   search: (searchId: string) => `search:${searchId}`,
-  /** One offer in one currency, each time it changes. */
+  /** One offer in one currency, each time it changes; one that already changed is sent on subscribe. */
   offer: (offerId: string, currency: Currency) => `offer:${offerId}:${currency}`,
   /** A hold, each time its status changes; one that already ended is sent on subscribe. */
   hold: (holdId: string) => `hold:${holdId}`,

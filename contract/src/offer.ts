@@ -48,7 +48,9 @@ const LocalTimeSchema = z.object({
 export const SegmentSchema = z.object({
   flightNumber: z.string(),
   from: AirportCodeSchema,
+  fromCity: z.string(),
   to: AirportCodeSchema,
+  toCity: z.string(),
   departure: LocalTimeSchema,
   arrival: LocalTimeSchema,
   aircraft: z.string(),
@@ -67,6 +69,9 @@ export type Fare = z.infer<typeof FareSchema>;
 
 export const OfferSchema = z.object({
   id: z.string(),
+  /** The adults and cabin of the search it answers; its prices are for all these adults. */
+  adults: z.number().int().positive(),
+  cabin: CabinSchema,
   airline: z.object({ code: z.string(), name: z.string() }),
   segments: z.array(SegmentSchema).min(1),
   stops: z.number().int().nonnegative(),

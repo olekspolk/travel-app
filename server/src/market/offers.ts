@@ -1,5 +1,6 @@
 import {
   SearchQuerySchema,
+  type Airport,
   type Currency,
   type Offer,
   type SearchQuery,
@@ -14,27 +15,30 @@ import { instantOf, localIso } from './zoned-time';
 /** What the market changes about a flight on one date. */
 export type FlightState = { economyPrice: number; seatsLeft: number; version: number };
 
-function timeZoneOf(code: string): string {
+function airportOf(code: string): Airport {
   const airport = airportByCode(code);
   if (!airport) throw new Error(`No airport ${code} in the market.`);
-  return airport.timeZone;
+  return airport;
 }
 
 function segmentsOf(flight: ScheduledFlight, query: SearchQuery): Segment[] {
-  let from = query.from;
-  let departure = instantOf(query.date, flight.departs, timeZoneOf(from));
+  let from = airportOf(query.from);
+  let departure = instantOf(query.date, flight.departs, from.timeZone);
   return flight.segments.map((planned) => {
     departure = new Date(departure.getTime() + (planned.layoverMinutes ?? 0) * 60_000);
     const arrival = new Date(departure.getTime() + planned.minutes * 60_000);
+    const to = airportOf(planned.to);
     const segment = {
       flightNumber: planned.flightNumber,
-      from,
-      to: planned.to,
-      departure: { at: localIso(departure, timeZoneOf(from)), timeZone: timeZoneOf(from) },
-      arrival: { at: localIso(arrival, timeZoneOf(planned.to)), timeZone: timeZoneOf(planned.to) },
+      from: from.code,
+      fromCity: from.city,
+      to: to.code,
+      toCity: to.city,
+      departure: { at: localIso(departure, from.timeZone), timeZone: from.timeZone },
+      arrival: { at: localIso(arrival, to.timeZone), timeZone: to.timeZone },
       aircraft: planned.aircraft,
     };
-    from = planned.to;
+    from = to;
     departure = arrival;
     return segment;
   });
@@ -49,6 +53,8 @@ export function offerOf(flight: ScheduledFlight, state: FlightState, query: Sear
   if (!first || !last || !basic) throw new Error('An offer has at least one segment and one fare.');
   return {
     id: offerIdOf(flight, query),
+    adults: query.adults,
+    cabin: query.cabin,
     airline: flight.airline,
     segments,
     stops: segments.length - 1,

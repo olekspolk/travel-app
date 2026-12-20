@@ -9,6 +9,7 @@ import {
   Inject,
   Param,
   Post,
+  Query,
   Res,
 } from '@nestjs/common';
 import type { Response } from 'express';
@@ -50,6 +51,12 @@ export class HoldsController {
     const hold = HoldRequestSchema.safeParse(body);
     if (!hold.success) return invalid(response, fieldOf(hold.error.issues, 'body'));
     return replyTo(response, this.market.placeHold({ ...hold.data, key }));
+  }
+
+  @Get()
+  list(@Query('offerId') offerId: unknown, @Res({ passthrough: true }) response: Response) {
+    if (typeof offerId !== 'string') return invalid(response, 'offerId');
+    return this.market.holdsOf(offerId);
   }
 
   @Get(':holdId')

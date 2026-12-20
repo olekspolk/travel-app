@@ -214,6 +214,27 @@ describe('holds', () => {
     expect(await bodyOf(response, HoldSchema)).toMatchObject({ id: hold.id, status: 'active' });
   });
 
+  test("answers an offer's active holds", async () => {
+    const hold = await bodyOf(await placeHold(standard, 'k1'), HoldSchema);
+
+    const response = await get(`/api/holds?offerId=${offerId}`);
+
+    expect(response.status).toBe(200);
+    expect(await bodyOf(response, z.array(HoldSchema))).toMatchObject([
+      { id: hold.id, status: 'active' },
+    ]);
+  });
+
+  test('answers 400 for holds without an offer', async () => {
+    const response = await get('/api/holds');
+
+    expect(response.status).toBe(400);
+    expect(await bodyOf(response, ApiErrorSchema)).toEqual({
+      error: 'invalid-request',
+      field: 'offerId',
+    });
+  });
+
   test('answers 400 for a hold without an idempotency key', async () => {
     const response = await placeHold(standard);
 

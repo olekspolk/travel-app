@@ -26,16 +26,25 @@ type Channels = { has(channel: string): boolean; send(channel: string, data: unk
 const flightKeyOf = (flight: ScheduledFlight, query: SearchQuery) =>
   offerIdOf(flight, { ...query, adults: 1, cabin: 'economy' });
 
-/** Sends a flight's new state on every search and offer channel it was seen in. */
-function announce(channels: Channels, { flight, searches, offers }: Audience, state: FlightState) {
-  const sendOffer = (channel: string, query: SearchQuery) => {
-    if (channels.has(channel)) channels.send(channel, offerOf(flight, state, query));
-  };
-  for (const [searchId, query] of searches) sendOffer(channelOf.search(searchId), query);
-  for (const [offerId, query] of offers) {
-    for (const currency of CurrencySchema.options) {
-      sendOffer(channelOf.offer(offerId, currency), { ...query, currency });
-    }
+/** Every search and offer channel a flight was seen in, with the search that prices it there. */
+function channelsOf({ searches, offers }: Audience): { channel: string; query: SearchQuery }[] {
+  const ofSearches = [...searches].map(([searchId, query]) => ({
+    channel: channelOf.search(searchId),
+    query,
+  }));
+  const ofOffers = [...offers].flatMap(([offerId, query]) =>
+    CurrencySchema.options.map((currency) => ({
+      channel: channelOf.offer(offerId, currency),
+      query: { ...query, currency },
+    })),
+  );
+  return [...ofSearches, ...ofOffers];
+}
+
+/** Sends a flight's new state on every channel it was seen in. */
+function announce(channels: Channels, audience: Audience, state: FlightState) {
+  for (const { channel, query } of channelsOf(audience)) {
+    if (channels.has(channel)) channels.send(channel, offerOf(audience.flight, state, query));
   }
 }
 
@@ -82,18 +91,18 @@ function createStates(firstVersion: number) {
   };
 }
 
-/** A search channel's offers that changed since the server started, as they stand now. */
+/** A search's or an offer's channel: its offers that changed since the server started, as they stand now. */
 function changedOffers(
   channel: string,
   audiences: Map<string, Audience>,
   states: ReturnType<typeof createStates>,
 ): Offer[] {
-  return [...audiences.values()].flatMap(({ key, flight, searches }) => {
-    const state = states.changed(key);
+  return [...audiences.values()].flatMap((audience) => {
+    const state = states.changed(audience.key);
     if (!state) return [];
-    return [...searches]
-      .filter(([searchId]) => channelOf.search(searchId) === channel)
-      .map(([, query]) => offerOf(flight, state, query));
+    return channelsOf(audience)
+      .filter((each) => each.channel === channel)
+      .map(({ query }) => offerOf(audience.flight, state, query));
   });
 }
 
@@ -146,7 +155,7 @@ export function createFlightBook(channels: Channels, firstVersion: number) {
       const found = flightOfOffer(offerId, 'CAD');
       if (found) addAudience(audiences, found);
     },
-    /** A search channel's offers that changed since the server started, as they stand now. */
+    /** The channel's offers that changed since the server started, as they stand now. */
     changedOn: (channel: string) => changedOffers(channel, audiences, states),
     /** Changes 1–3 watched flights that still have seats, and sends each change. */
     changeSome() {

@@ -124,7 +124,9 @@ describe('search', () => {
       {
         flightNumber: 'AC 115',
         from: 'YYZ',
+        fromCity: 'Toronto',
         to: 'YVR',
+        toCity: 'Vancouver',
         departure: { at: '2027-01-15T08:00:00-05:00', timeZone: 'America/Toronto' },
         arrival: { at: '2027-01-15T10:25:00-08:00', timeZone: 'America/Vancouver' },
         aircraft: 'Boeing 737 MAX 8',
@@ -230,6 +232,18 @@ describe('offer', () => {
     expect(market.offer(offerId, 'CAD')).toBeUndefined();
   });
 
+  test('gives an offer what its search asked for and the cities of its airports', () => {
+    const forTwo = { ...torontoToVancouver, adults: 2, cabin: 'business' } as const;
+    const { id } = offerOf(forTwo, 'F8 641');
+
+    const offer = market.offer(id, 'CAD');
+
+    expect(offer).toMatchObject({ adults: 2, cabin: 'business' });
+    expect(offer?.segments.map(({ fromCity, toCity }) => [fromCity, toCity])).toEqual([
+      ['Toronto', 'Calgary'],
+      ['Calgary', 'Vancouver'],
+    ]);
+  });
   test('finds no offer for an unknown id', () => {
     expect(market.offer('YYZ-YVR.2027-01-15.AC999.1.economy', 'CAD')).toBeUndefined();
     expect(market.offer('not an offer', 'CAD')).toBeUndefined();
@@ -357,6 +371,16 @@ describe('offer channels', () => {
   const ac115 = (adults: number) => `YYZ-YVR.2027-01-15.AC115.${adults}.economy`;
   const standard = { amount: 45500, currency: 'CAD' } as const;
 
+  test('sends a new listener of an offer the offer as it stands now, if it changed', () => {
+    const offerId = holdQuietAc115('k1').offerId;
+
+    const changed = listen(`offer:${offerId}:USD`);
+    const unchanged = listen('offer:YYZ-YVR.2027-01-15.WS701.1.economy:USD');
+
+    expect(changed.map((change) => change.data)).toEqual([market.offer(offerId, 'USD')]);
+    expect(OfferSchema.parse(changed[0]?.data).seatsLeft).toBe(3);
+    expect(unchanged).toEqual([]);
+  });
   test('sends a hold on an offer reached by its id alone to its listeners', () => {
     const sent = listen(`offer:${ac115(1)}:CAD`);
 
@@ -492,6 +516,20 @@ describe('holds', () => {
       serverTime: '2026-12-20T14:32:00.000Z',
     });
     expect(seatsLeftOf(offerId)).toBe(4);
+  });
+
+  test('lists the active holds of an offer, newest first', () => {
+    const { id: older, offerId } = holdQuietAc115('k1');
+    const expectedPrice = { amount: 45500, currency: 'CAD' } as const;
+    const holdAgain = (key: string) =>
+      heldOf(market.placeHold({ key, offerId, fareId: 'standard', expectedPrice })).id;
+    jest.advanceTimersByTime(1_000);
+    const newer = holdAgain('k2');
+    const released = holdAgain('k3');
+    market.releaseHold(released);
+
+    expect(market.holdsOf(offerId).map((hold) => hold.id)).toEqual([newer, older]);
+    expect(market.holdsOf('YYZ-YVR.2027-01-15.WS701.1.economy')).toEqual([]);
   });
 
   test('finds no hold for an unknown id', () => {

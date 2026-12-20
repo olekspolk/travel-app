@@ -19,7 +19,7 @@ Terms are those of `GLOSSARY.md`. Prices are integers in minor units with a curr
 4. Invalid input is a 400 `{ "error": "invalid-search", "field": "<name>" }`: an unknown airport, `from` equal to `to`, a `date` that isn't `YYYY-MM-DD` or is before today at the origin airport, `adults` outside 1–9, a `cabin` other than `economy`, `premium-economy` or `business`, a `currency` other than `CAD` or `USD`.
 5. A date more than 330 days after today at the origin airport returns no offers: airlines haven't published those schedules.
 6. The same search returns the same `searchId`, flights and times every time. Only prices, seats left and status change, through the **market**.
-7. An offer has an `id`, the airline, one or more flight segments, its stops, its duration in minutes, three **fares**, its seats left, a `status` (`available` or `sold-out`) and a `version`. Each segment's departure and arrival are an ISO 8601 time with the airport's offset plus the airport's IANA time zone.
+7. An offer has an `id`, the `adults` and `cabin` of its search, the airline, one or more flight segments, its stops, its duration in minutes, three **fares**, its seats left, a `status` (`available` or `sold-out`) and a `version`. Each segment names the city of both airports (`fromCity`, `toCity`); its departure and arrival are an ISO 8601 time with the airport's offset plus the airport's IANA time zone.
 8. The fares are Basic, Standard and Flex. Standard costs CAD 66 more per adult than Basic and Flex CAD 200 more. The offer's price is its Basic price. A fare price covers all adults: per-adult price × `adults`.
 9. Prices in USD are the CAD price × 0.73, rounded half up to the cent, each fare converted on its own.
 10. The cabin changes the price: Premium Economy is the Economy price × 1.6 and Business × 3, rounded to the whole dollar.
@@ -32,7 +32,7 @@ Terms are those of `GLOSSARY.md`. Prices are integers in minor units with a curr
 
 12. Every 5 to 15 seconds the market changes 1 to 3 **watched offers**: offers in a search made since the server started, or saved. A change either moves the Basic per-adult price by 3–8 % up or down, rounded to the whole dollar and kept within 50–200 % of its starting price, or lowers seats left by 1 or 2. Standard and Flex keep their difference to Basic.
 13. An offer whose seats left reach 0 is `sold-out`.
-14. Each change adds 1 to the offer's `version` and sends the whole offer on `search:<searchId>` for every search that contains it, and on `offer:<offerId>:CAD` and `offer:<offerId>:USD`, each in its channel's currency. Versions start higher every time the server starts, so an offer from before a restart is always the older copy. Subscribing to `search:<searchId>` sends that search's offers that have changed since the server started at once, so a change between the search's answer and the subscription isn't lost.
+14. Each change adds 1 to the offer's `version` and sends the whole offer on `search:<searchId>` for every search that contains it, and on `offer:<offerId>:CAD` and `offer:<offerId>:USD`, each in its channel's currency. Versions start higher every time the server starts, so an offer from before a restart is always the older copy. Subscribing to one of these channels sends its offers that have changed since the server started at once, so a change between the answer and the subscription isn't lost.
 
 ### Holds
 
@@ -41,7 +41,7 @@ Terms are those of `GLOSSARY.md`. Prices are integers in minor units with a curr
 17. An `expectedPrice` that differs from the fare's current price is a 409 `{ "error": "price-changed", "price": <current> }`. Too few seats left is a 409 `{ "error": "sold-out" }`.
 18. The market keeps moving the offer's price; the hold keeps its own.
 19. At `expiresAt` the hold becomes `expired` and its seats return to the offer. `DELETE /api/holds/:id` makes an active hold `released` and returns its seats; it answers 204, also for a hold that is no longer active. An unknown hold is a 404.
-20. `GET /api/holds/:id` returns the hold. Each change of status sends the hold on `hold:<id>`. Subscribing to `hold:<id>` of a hold that is no longer active sends it at once.
+20. `GET /api/holds/:id` returns the hold. `GET /api/holds?offerId=` returns the offer's active holds, newest first; a missing `offerId` is a 400. Each change of status sends the hold on `hold:<id>`. Subscribing to `hold:<id>` of a hold that is no longer active sends it at once.
 
 ### Saved flights
 

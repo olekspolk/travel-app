@@ -61,6 +61,21 @@ function createKeyBook() {
   };
 }
 
+type HoldsById = ReadonlyMap<string, StoredHold>;
+
+const activeHoldsOf = (holds: HoldsById, offerId: string): Hold[] =>
+  [...holds.values()]
+    .filter((hold) => hold.offerId === offerId && hold.status === 'active')
+    .reverse()
+    .map(sent);
+
+/** The hold a `hold:<id>` channel carries, if it already ended. */
+function endedHoldOn(holds: HoldsById, channel: string): Hold | undefined {
+  const [kind, id = ''] = channel.split(':');
+  const hold = kind === 'hold' ? holds.get(id) : undefined;
+  return hold?.status === 'active' ? undefined : hold && sent(hold);
+}
+
 /** Holds: a fare's price fixed for 20 minutes (docs/specs/mock-api.md, rules 15–20). */
 export function createHolds(flights: FlightBook, send: (channel: string, data: unknown) => void) {
   const holds = new Map<string, StoredHold>();
@@ -99,6 +114,8 @@ export function createHolds(flights: FlightBook, send: (channel: string, data: u
       const hold = holds.get(id);
       return hold && sent(hold);
     },
+    /** An offer's active holds, newest first. */
+    activeOf: (offerId: string) => activeHoldsOf(holds, offerId),
     /** Ends an active hold early; a hold that already ended stays as it is. */
     release(id: string): 'released' | 'not-found' {
       const hold = holds.get(id);
@@ -107,11 +124,7 @@ export function createHolds(flights: FlightBook, send: (channel: string, data: u
       return 'released';
     },
     /** The hold a `hold:<id>` channel carries, if it already ended: a late listener gets it at once. */
-    endedOn(channel: string): Hold | undefined {
-      const [kind, id = ''] = channel.split(':');
-      const hold = kind === 'hold' ? holds.get(id) : undefined;
-      return hold?.status === 'active' ? undefined : hold && sent(hold);
-    },
+    endedOn: (channel: string) => endedHoldOn(holds, channel),
     close() {
       for (const timer of expiries.values()) clearTimeout(timer);
     },
