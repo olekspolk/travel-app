@@ -3,7 +3,6 @@ import { randomUUID } from 'node:crypto';
 import { channelOf, type Fare, type Hold, type HoldRequest, type Price } from '@contrail/contract';
 
 import type { FlightBook } from './flight-book';
-import { searchOfOfferId } from './offers';
 
 const HOLD_MS = 20 * 60_000;
 
@@ -29,9 +28,8 @@ function checkHold(
 ): { kind: 'ok'; fare: Fare } | Exclude<HoldResult, { hold: Hold }> {
   const offer = flights.findOffer(offerId, expectedPrice.currency);
   const fare = offer?.fares.find((each) => each.id === fareId);
-  const search = searchOfOfferId(offerId, expectedPrice.currency);
-  if (!search || !offer || !fare) return { kind: 'not-found' };
-  if (offer.seatsLeft < search.adults) return { kind: 'sold-out' };
+  if (!offer || !fare) return { kind: 'not-found' };
+  if (offer.seatsLeft < offer.adults) return { kind: 'sold-out' };
   if (!samePrice(fare.price, expectedPrice)) return { kind: 'price-changed', price: fare.price };
   return { kind: 'ok', fare };
 }

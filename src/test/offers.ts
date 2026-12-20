@@ -25,13 +25,23 @@ function segment(
   };
 }
 
+const cad = (amount: number) => ({ amount, currency: 'CAD' as const });
+
+const pricedFrom = (basic: number): Pick<Offer, 'fares' | 'price'> => ({
+  fares: [
+    { id: 'basic', price: cad(basic) },
+    { id: 'standard', price: cad(basic + 6600) },
+    { id: 'flex', price: cad(basic + 20000) },
+  ],
+  price: cad(basic),
+});
+
 function offer(
   airline: Offer['airline'],
   segments: Segment[],
   { duration, basic, seats }: { duration: number; basic: number; seats: number },
 ): Offer {
   const number = segments[0]?.flightNumber.replace(' ', '') ?? '';
-  const cad = (amount: number) => ({ amount, currency: 'CAD' as const });
   return {
     id: `YYZ-YVR.2027-01-15.${number}.1.economy`,
     adults: 1,
@@ -40,12 +50,7 @@ function offer(
     segments,
     stops: segments.length - 1,
     durationMinutes: duration,
-    fares: [
-      { id: 'basic', price: cad(basic) },
-      { id: 'standard', price: cad(basic + 6600) },
-      { id: 'flex', price: cad(basic + 20000) },
-    ],
-    price: cad(basic),
+    ...pricedFrom(basic),
     seatsLeft: seats,
     status: 'available',
     version: 0,
@@ -78,6 +83,13 @@ export const ac115 = offer(
   ],
   { duration: 325, basic: 38900, seats: 4 },
 );
+
+/** AC 115 after the market moved its Basic price; Standard and Flex keep their difference to it. */
+export const ac115At = (basic: number, version: number): Offer => ({
+  ...ac115,
+  ...pricedFrom(basic),
+  version,
+});
 
 export const ws701 = offer(
   { code: 'WS', name: 'WestJet' },

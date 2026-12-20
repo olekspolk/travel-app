@@ -6,9 +6,9 @@ import { HttpResponse } from 'msw';
 import { PlatformColor } from 'react-native';
 
 import { fakeSocketServer } from '@/test/fake-socket-server';
-import { ac115 } from '@/test/offers';
+import { ac115, ac115At } from '@/test/offers';
 
-import { channelOf, type Offer } from '@contrail/contract';
+import { channelOf } from '@contrail/contract';
 
 import {
   answerSearches,
@@ -19,12 +19,6 @@ import {
 } from './test-offers';
 
 const channel = channelOf.search(torontoToVancouver.searchId);
-
-const ac115At = (amount: number, version: number): Offer => ({
-  ...ac115,
-  price: { amount, currency: 'CAD' },
-  version,
-});
 
 async function openOffersListening() {
   const socketServer = fakeSocketServer();

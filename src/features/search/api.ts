@@ -10,7 +10,7 @@ import {
   type SearchQuery,
 } from '@contrail/contract';
 
-import { newerOffer } from '@/shared';
+import { contractAnswer, newerOffer } from '@/shared';
 import { api, streamUpdates } from '@/store';
 
 /** A search as the app keeps it: its offers as they stand, and each one's price at first load. */
@@ -37,13 +37,7 @@ const searchApi = api.injectEndpoints({
     /** `GET /api/airports?q=`: the airports whose code, city or name starts with `q`. */
     airports: build.query<Airport[], string>({
       query: (q) => ({ url: 'api/airports', params: { q } }),
-      transformResponse: (response: unknown) => {
-        const parsed = AirportsSchema.safeParse(response);
-        if (!parsed.success) {
-          throw new Error('The airports answer breaks the contract.', { cause: parsed.error });
-        }
-        return parsed.data;
-      },
+      transformResponse: (response: unknown) => contractAnswer(AirportsSchema, response),
     }),
     /** `GET /api/offers`: the offers of a search (docs/specs/mock-api.md, rules 3–10), kept live. */
     search: build.query<LiveSearch, SearchQuery>({
@@ -51,11 +45,7 @@ const searchApi = api.injectEndpoints({
       // A search the traveller leaves stops listening for its changes right away.
       keepUnusedDataFor: 0,
       transformResponse: (response: unknown): LiveSearch => {
-        const parsed = SearchSchema.safeParse(response);
-        if (!parsed.success) {
-          throw new Error('The search answer breaks the contract.', { cause: parsed.error });
-        }
-        const { offers } = parsed.data;
+        const { offers } = contractAnswer(SearchSchema, response);
         return {
           offers,
           firstPrices: Object.fromEntries(offers.map((offer) => [offer.id, offer.price])),

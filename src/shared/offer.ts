@@ -8,7 +8,7 @@ export function endsOf(offer: Offer): { first: Segment; last: Segment } {
   return { first, last };
 }
 
-/** The newer of two copies of an offer: an older copy never replaces a newer one. */
+/** The newer of two copies of an offer: only a newer copy replaces the one shown. */
 export function newerOffer(shown: Offer | undefined, arrived: Offer): Offer {
-  return shown && shown.version > arrived.version ? shown : arrived;
+  return shown && shown.version >= arrived.version ? shown : arrived;
 }

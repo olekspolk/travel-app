@@ -13,7 +13,7 @@ import { useTranslation } from 'react-i18next';
 import { PlatformColor, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { useLocale } from '@/i18n';
-import { useFlightTexts } from '@/shared';
+import { PillButton, useFlightTexts } from '@/shared';
 
 import { AirportPicker } from './AirportPicker';
 import {
@@ -56,20 +56,13 @@ export function SearchScreen() {
           </Pressable>
         </View>
         <TripControls form={form} today={today} change={change} />
-        <Pressable
-          accessibilityRole="button"
+        <PillButton
+          label={t('searchFlights')}
           disabled={!search}
           onPress={() => {
-            if (search)
-              router.push({
-                pathname: '/search/offers',
-                params: search,
-              });
+            if (search) router.push({ pathname: '/search/offers', params: search });
           }}
-          style={[styles.button, !search && styles.disabled]}
-        >
-          <Text style={styles.buttonText}>{t('searchFlights')}</Text>
-        </Pressable>
+        />
       </ScrollView>
       {picking ? (
         <AirportPicker
@@ -211,12 +204,4 @@ const styles = StyleSheet.create({
     backgroundColor: PlatformColor('tertiarySystemFill'),
   },
   swapIcon: { fontSize: 22, color: PlatformColor('systemBlue') },
-  button: {
-    alignItems: 'center',
-    paddingVertical: 16,
-    borderRadius: 27,
-    backgroundColor: PlatformColor('systemBlue'),
-  },
-  disabled: { opacity: 0.4 },
-  buttonText: { fontSize: 17, fontWeight: '600', color: 'white' },
 });
