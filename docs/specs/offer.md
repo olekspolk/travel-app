@@ -16,7 +16,7 @@ Terms are those of `GLOSSARY.md`. The data comes from the mock API (`docs/specs/
 4. The screen shows the date, the adults and the cabin, then each segment: the city and code of both airports, departure and arrival in each airport's local time (with "+1" when it lands the next day), its duration and aircraft. Between two segments it shows the time on the ground and the airport.
 5. It shows the seats left as an offer's card does: "N seats left" up to 9, highlighted at 5 or fewer, and "9+ seats" above.
 6. It lists the three fares with their conditions and prices for all adults. Basic: cabin bag, no changes. Standard: cabin bag, 23 kg bag and seat choice. Flex: Standard and free changes. Standard is chosen at first.
-7. The bar at the bottom shows the chosen fare's price, the currency and the adults, and a "Hold for 20 min" button.
+7. The bar at the bottom shows the chosen fare's price, the currency and the adults, and a "Hold for 20 min" button. It takes the place of the tab bar, which the review hides too.
 
 ### Live prices
 
@@ -40,7 +40,7 @@ Terms are those of `GLOSSARY.md`. The data comes from the mock API (`docs/specs/
 19. Continue opens the review of the hold, also from a link: `travelapp:///search/holds/<holdId>`. Its title is "Review trip".
 20. It shows the time left, the route, the date, the times at both airports, the flight number, the fare, the adults and the held total. A disabled "Continue to payment" button says that booking isn't part of this demo.
 21. "Release hold" asks to confirm. After a yes, the hold ends, its seats go back and the traveller returns to the offer, which can be held again. While the release is on its way, it can't be sent twice. If it fails, the hold stays and the screen shows "Couldn't release the hold".
-22. When the hold has ended, the review shows "Your hold ended at 2:32 p.m." and "See current price", which opens the offer. An unknown hold shows "This hold isn't available"; one that can't load shows "Couldn't load your hold" and Try again.
+22. When the hold has ended, the review shows "Your hold ended at 2:32 p.m." and "See current price", which opens the offer; a hold that was released has no time to tell, so it shows "Your hold ended". An unknown hold shows "This hold isn't available"; one that can't load shows "Couldn't load your hold" and Try again.
 
 ### Accessibility and language
 
@@ -88,7 +88,8 @@ AC 115 YYZ → YVR on 2027-01-15, 1 adult, Economy, CAD: Basic 38900, Standard 4
 - The price changes while a fare is held: the held price stays, and the bar shows it.
 - The countdown reaches 0 before the mock API's message, or while the connection is down: the hold is shown as ended.
 - The mock API restarted and forgot the hold: the offer shows its current price and can be held again; the review shows "This hold isn't available".
-- The traveller leaves the screen while a hold is being made: when they come back, the hold shows if it was made.
+- The traveller leaves the screen while a hold is being made: when they come back, the hold shows if it was made, and a failure shows with Try again. A failure or a refusal they already saw isn't shown again: the screen has loaded the offer's holds since.
+- The traveller leaves the review while the hold is being released: they stay where they went.
 - An offer's date passed while the app stayed open: the mock API no longer knows it, as in rule 2.
 
 ## Open questions

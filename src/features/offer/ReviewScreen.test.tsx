@@ -1,6 +1,7 @@
 // The review of a hold (docs/specs/offer.md, rules 19–22).
 
 import { userEvent } from '@testing-library/react-native';
+import { router } from 'expo-router';
 import { act, renderRouter, screen, waitFor } from 'expo-router/testing-library';
 import { http, HttpResponse } from 'msw';
 import { Alert } from 'react-native';
@@ -129,7 +130,10 @@ test('releases the hold once and returns to the offer, which can be held again',
 test('lets the offer it came from be held again after a release', async () => {
   serveOffer();
   makeHold();
-  answerRelease(() => new HttpResponse(null, { status: 204 }));
+  answerRelease(() => {
+    serveHold();
+    return new HttpResponse(null, { status: 204 });
+  });
   await renderRouter('./src/app', { initialUrl: linkTo(ac115) });
   await screen.findByText('AC 115');
   await press('Hold for 20 min');
@@ -169,11 +173,15 @@ test('doesn’t say the hold ended while it is being released', async () => {
 
 test('shows the offer’s other hold after the newest one is released', async () => {
   serveOffer();
+  const older = holdOfAc115();
   serveHold(
     holdOfAc115({ id: 'h2', fareId: 'flex', price: { amount: 58900, currency: 'CAD' } }),
-    holdOfAc115(),
+    older,
   );
-  answerRelease(() => new HttpResponse(null, { status: 204 }));
+  answerRelease(() => {
+    serveHold(older);
+    return new HttpResponse(null, { status: 204 });
+  });
   await renderRouter('./src/app', { initialUrl: linkTo(ac115) });
   await screen.findByText('$589 held');
   await press('Continue');
@@ -184,6 +192,43 @@ test('shows the offer’s other hold after the newest one is released', async ()
 
   await waitFor(() => expect(screen).toHavePathname(linkTo(ac115)));
   expect(await screen.findByText('$455 held')).toBeOnTheScreen();
+});
+
+test('stays where the traveller went while the hold was being released', async () => {
+  const { promise: answered, resolve: answer } = Promise.withResolvers<void>();
+  const asked = answerRelease(async () => {
+    await answered;
+    return new HttpResponse(null, { status: 204 });
+  });
+  await openReview();
+  await press('Release hold');
+  await answerAlert('Release');
+  await waitFor(() => expect(asked).toHaveLength(1));
+
+  await act(() => router.back());
+  answer();
+  await act(() => jest.advanceTimersByTimeAsync(100));
+
+  expect(screen).toHavePathname('/search');
+});
+
+test('can’t release the hold twice by leaving the review and coming back', async () => {
+  const { promise: answered, resolve: answer } = Promise.withResolvers<void>();
+  const asked = answerRelease(async () => {
+    await answered;
+    return new HttpResponse(null, { status: 204 });
+  });
+  await openReview();
+  await press('Release hold');
+  await answerAlert('Release');
+
+  await act(() => router.back());
+  await act(() => router.push(linkToHold));
+
+  expect(await screen.findByRole('button', { name: 'Releasing…' })).toBeDisabled();
+  expect(asked).toHaveLength(1);
+  answer();
+  expect(await screen.findByText('Your hold ended')).toBeOnTheScreen();
 });
 
 test('keeps the hold and says so when the release fails', async () => {

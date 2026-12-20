@@ -1,6 +1,7 @@
 import type { Offer } from '@contrail/contract';
 import { skipToken } from '@reduxjs/toolkit/query';
-import { router, Stack } from 'expo-router';
+import { router, Stack, useNavigation } from 'expo-router';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { PlatformColor, ScrollView, StyleSheet, Text, View } from 'react-native';
 
@@ -51,13 +52,16 @@ function Review({ hold, offer }: { hold: TimedHold; offer: Offer }) {
   const { t } = useTranslation('offer');
   const texts = useFlightTexts();
   const running = useIsRunning(hold);
-  const [release, releasing] = useReleaseHoldMutation();
+  const navigation = useNavigation();
+  // Shared by every review of this hold, so leaving and coming back can't release it twice.
+  const [release, releasing] = useReleaseHoldMutation({ fixedCacheKey: `release ${hold.id}` });
+  // The API ends the hold before it answers, and the offer takes this screen's place after that.
+  const [leaving, setLeaving] = useState(false);
+  const pending = releasing.isLoading || leaving;
   const toOffer = () => {
     router.dismissTo({ pathname: '/search/offers/[offerId]', params: { offerId: offer.id } });
   };
-  // The API ends the hold before it answers, and the offer takes this screen's place after that.
-  const leaving = releasing.isLoading || releasing.isSuccess;
-  if (!running && !leaving) {
+  if (!running && !pending) {
     const time = texts.deviceTime(hold.endsAt);
     return (
       <Message
@@ -67,8 +71,10 @@ function Review({ hold, offer }: { hold: TimedHold; offer: Offer }) {
     );
   }
   const releaseHold = async () => {
+    setLeaving(true);
     const result = await release({ holdId: hold.id, offerId: offer.id });
-    if (!result.error) toOffer();
+    if (result.error) setLeaving(false);
+    else if (navigation.isFocused()) toOffer();
   };
   return (
     <ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={styles.page}>
@@ -83,7 +89,7 @@ function Review({ hold, offer }: { hold: TimedHold; offer: Offer }) {
       {releasing.isError ? (
         <Text style={[styles.failure, styles.centered]}>{t('releaseFailed')}</Text>
       ) : null}
-      <ReleaseButton pending={leaving} onRelease={releaseHold} />
+      <ReleaseButton pending={pending} onRelease={releaseHold} />
     </ScrollView>
   );
 }
