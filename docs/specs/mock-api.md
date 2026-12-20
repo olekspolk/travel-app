@@ -11,7 +11,7 @@ Terms are those of `GLOSSARY.md`. Prices are integers in minor units with a curr
 ### Airports
 
 1. `GET /api/airports?q=` returns up to 10 **airports** whose code starts with `q`, or whose city or name has a word that starts with `q`, ignoring case and accents. Airports whose code matches come first, then the rest by city, then by code.
-2. A `q` shorter than 2 characters returns an empty list. A missing `q` is a 400.
+2. An empty `q` returns the 10 popular airports, the busiest in Canada first. A missing `q` is a 400.
 
 ### Search
 
@@ -65,7 +65,8 @@ Today is 2026-12-20 at every airport below. Toronto → Vancouver has a fixed sc
 | ----------------------------------------------------- | --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
 | —                                                     | `GET /api/airports?q=tor`                           | `YTZ` Billy Bishop Toronto City, `YYZ` Toronto Pearson                                                                                           |
 | —                                                     | `GET /api/airports?q=montre`                        | `YUL` Montréal–Trudeau                                                                                                                           |
-| —                                                     | `GET /api/airports?q=y`                             | `[]`                                                                                                                                             |
+| —                                                     | `GET /api/airports?q=`                              | `YYZ`, `YVR`, `YUL`, `YYC`, `YEG`, `YOW`, `YWG`, `YHZ`, `YTZ`, `YLW`                                                                             |
+| —                                                     | `GET /api/airports?q=q`                             | `YQB` Québec City Jean Lesage                                                                                                                    |
 | —                                                     | search YYZ → YVR, 2027-01-15, 1 adult, economy, CAD | 4 offers: F8 641 06:00 (1 stop, YYC), PD 2391 07:15, AC 115 08:00, WS 701 10:30                                                                  |
 | —                                                     | the same search                                     | AC 115 departs `2027-01-15T08:00:00-05:00` `America/Toronto`, arrives `2027-01-15T10:25:00-08:00` `America/Vancouver`, 325 minutes, seats left 4 |
 | —                                                     | the same search                                     | AC 115 Basic 38900 CAD, Standard 45500 CAD, Flex 58900 CAD                                                                                       |

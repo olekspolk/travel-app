@@ -24,7 +24,10 @@ type SearchResult =
 
 /** The mock API's fares and the simulation that moves them (docs/specs/mock-api.md). */
 export type Market = {
-  /** Airports matching what a traveller typed: a code, or the start of a city or name word. */
+  /**
+   * Airports matching what a traveller typed: the start of a code, or of a city or name word.
+   * An empty query gives the popular ones.
+   */
   airports(query: string): Airport[];
   /** Offers for a search, which the market then keeps changing and sends on `search:<searchId>`. */
   search(query: SearchQuery): SearchResult;

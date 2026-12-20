@@ -1,7 +1,6 @@
 import type { Airport } from '@contrail/contract';
 
 const MAX_AIRPORTS = 10;
-const MIN_QUERY_LENGTH = 2;
 
 const AIRPORTS: readonly Airport[] = [
   { code: 'YYZ', name: 'Toronto Pearson', city: 'Toronto', timeZone: 'America/Toronto' },
@@ -206,6 +205,9 @@ const AIRPORTS: readonly Airport[] = [
   },
 ];
 
+/** The busiest airports in Canada, busiest first. */
+const POPULAR = ['YYZ', 'YVR', 'YUL', 'YYC', 'YEG', 'YOW', 'YWG', 'YHZ', 'YTZ', 'YLW'];
+
 const AIRPORT_BY_CODE = new Map(AIRPORTS.map((airport) => [airport.code, airport]));
 
 export function airportByCode(code: string): Airport | undefined {
@@ -222,9 +224,10 @@ function words(text: string): string[] {
     .filter(Boolean);
 }
 
+/** The airports that match what a traveller typed; the popular ones while that is nothing. */
 export function findAirports(query: string): Airport[] {
-  const [prefix = ''] = words(query);
-  if (prefix.length < MIN_QUERY_LENGTH) return [];
+  const [prefix] = words(query);
+  if (prefix === undefined) return POPULAR.flatMap((code) => airportByCode(code) ?? []);
   const byCode = (airport: Airport) => airport.code.toLowerCase().startsWith(prefix);
   const byWord = (airport: Airport) =>
     [...words(airport.city), ...words(airport.name)].some((word) => word.startsWith(prefix));

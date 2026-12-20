@@ -46,7 +46,7 @@ beforeEach(() => {
   airportsAsked.length = 0;
   jest.useFakeTimers({ now: new Date(2027, 0, 14, 9, 30) });
   user = userEvent.setup({ advanceTimers: (ms) => jest.advanceTimersByTime(ms) });
-  answerAirports({ tor: [billyBishop, pearson], van: [vancouver] });
+  answerAirports({ '': [pearson, vancouver], tor: [billyBishop, pearson], van: [vancouver] });
   searchesSent = answerSearches();
 });
 
@@ -72,14 +72,47 @@ test('starts with no airports and Search flights disabled', async () => {
   expect(searchButton()).toBeDisabled();
 });
 
-test('asks for 2 letters before looking up airports', async () => {
+test('offers the popular airports before the traveller types', async () => {
   await renderRouter('./src/app', { initialUrl: '/search' });
 
   await user.press(field('From'));
-  await typeInPicker('t');
 
-  expect(screen.getByText('Type at least 2 letters')).toBeOnTheScreen();
-  expect(airportsAsked).toEqual([]);
+  expect(await screen.findByText('Popular airports')).toBeOnTheScreen();
+  expect(screen.getByRole('button', { name: /^YYZ,/ })).toBeOnTheScreen();
+  await user.press(screen.getByRole('button', { name: /^YVR,/ }));
+  expect(field('From')).toHaveAccessibleName('From, Vancouver, YVR · Vancouver International');
+});
+
+test('looks up airports by one letter, and offers the popular ones again without it', async () => {
+  answerAirports({ '': [pearson, vancouver], b: [billyBishop] });
+  await renderRouter('./src/app', { initialUrl: '/search' });
+  await user.press(field('From'));
+
+  await typeInPicker('b');
+
+  expect(await screen.findByRole('button', { name: /^YTZ,/ })).toBeOnTheScreen();
+  expect(screen.queryByText('Popular airports')).not.toBeOnTheScreen();
+  expect(screen.queryByRole('button', { name: /^YVR,/ })).not.toBeOnTheScreen();
+
+  await user.clear(screen.getByLabelText('Search airports'));
+  await act(() => jest.advanceTimersByTimeAsync(300));
+
+  expect(screen.getByText('Popular airports')).toBeOnTheScreen();
+  expect(screen.getByRole('button', { name: /^YVR,/ })).toBeOnTheScreen();
+  expect(screen.queryByRole('button', { name: /^YTZ,/ })).not.toBeOnTheScreen();
+});
+
+test('says that airports are loading', async () => {
+  const { promise: popularLate, resolve: answerPopular } = Promise.withResolvers<Airport[]>();
+  answerAirports({ '': popularLate });
+  await renderRouter('./src/app', { initialUrl: '/search' });
+
+  await user.press(field('From'));
+
+  expect(screen.getByLabelText('Loading airports')).toBeOnTheScreen();
+  answerPopular([pearson]);
+  expect(await screen.findByRole('button', { name: /^YYZ,/ })).toBeOnTheScreen();
+  expect(screen.queryByLabelText('Loading airports')).not.toBeOnTheScreen();
 });
 
 test('looks up airports once the traveller stops typing', async () => {
@@ -92,7 +125,7 @@ test('looks up airports once the traveller stops typing', async () => {
     'YTZ, Billy Bishop Toronto City, Toronto',
   );
   expect(screen.getByRole('button', { name: /^YYZ,/ })).toBeOnTheScreen();
-  expect(airportsAsked).toEqual(['tor']);
+  expect(airportsAsked).toEqual(['', 'tor']);
 });
 
 test('sets the field the picker was opened for and closes it', async () => {

@@ -34,9 +34,11 @@ const AirportsSchema = AirportSchema.array();
 
 const searchApi = api.injectEndpoints({
   endpoints: (build) => ({
-    /** `GET /api/airports?q=`: the airports whose code, city or name starts with `q`. */
+    /** `GET /api/airports?q=`: the airports whose code, city or name starts with `q`; popular ones without it. */
     airports: build.query<Airport[], string>({
       query: (q) => ({ url: 'api/airports', params: { q } }),
+      // Airports don't change while the app is open: a list seen before shows at once.
+      keepUnusedDataFor: 60 * 60,
       transformResponse: (response: unknown) => contractAnswer(AirportsSchema, response),
     }),
     /** `GET /api/offers`: the offers of a search (docs/specs/mock-api.md, rules 3–10), kept live. */

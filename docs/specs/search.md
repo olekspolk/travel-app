@@ -19,8 +19,8 @@ Terms are those of `GLOSSARY.md`. Searches go to the mock API (`docs/specs/mock-
 
 ### The airport picker
 
-7. The picker has a search field. 300 ms after the traveller stops typing, it lists the airports that match (`GET /api/airports?q=`), each with its city, name and code. If the lookup fails, it shows "Couldn't look up airports" and a Try again button.
-8. With fewer than 2 characters it shows "Type at least 2 letters" and sends no request.
+7. The picker opens with the popular airports, under "Popular airports", and a search field. 300 ms after the traveller stops typing, it lists the airports that match (`GET /api/airports?q=`), each with its city, name and code. If the lookup fails, it shows "Couldn't look up airports" and a Try again button.
+8. One letter is enough to look airports up. With the field empty again, the popular airports are back. While a list loads, the picker shows a spinner. The keyboard never hides the end of a list.
 9. A list for older text never replaces the list for newer text.
 10. Choosing an airport sets the field the picker was opened for and closes the picker. The airport already chosen for the other field is not offered.
 
@@ -47,7 +47,8 @@ YYZ → YVR on 2027-01-15, 1 adult, Economy, CAD, as the mock API serves it.
 
 | Given                                 | When                                                  | Then                                                                                                       |
 | ------------------------------------- | ----------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| —                                     | the traveller types "t" in the picker                 | "Type at least 2 letters", no request                                                                      |
+| —                                     | the traveller opens the picker                        | "Popular airports": YYZ, YVR, YUL, YYC, YEG, YOW, YWG, YHZ, YTZ, YLW                                       |
+| From is YYZ                           | the traveller opens the picker for To                 | the same without YYZ                                                                                       |
 | —                                     | the traveller types "tor"                             | YTZ Billy Bishop Toronto City, YYZ Toronto Pearson                                                         |
 | From is YYZ                           | the traveller opens the picker for To and types "tor" | YTZ only                                                                                                   |
 | From YYZ, To YVR                      | the traveller taps swap                               | From YVR, To YYZ                                                                                           |

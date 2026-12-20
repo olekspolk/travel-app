@@ -101,8 +101,22 @@ describe('airports', () => {
   test('returns at most 10 airports', () => {
     expect(market.airports('international')).toHaveLength(10);
   });
-  test('returns no airports for a query shorter than 2 characters', () => {
-    expect(market.airports('y')).toEqual([]);
+  test('finds airports by a single letter', () => {
+    expect(codes(market.airports('q'))).toEqual(['YQB']);
+  });
+  test('returns the popular airports, busiest first, for an empty query', () => {
+    expect(codes(market.airports(''))).toEqual([
+      'YYZ',
+      'YVR',
+      'YUL',
+      'YYC',
+      'YEG',
+      'YOW',
+      'YWG',
+      'YHZ',
+      'YTZ',
+      'YLW',
+    ]);
   });
 });
 
