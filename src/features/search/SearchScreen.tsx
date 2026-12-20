@@ -35,7 +35,7 @@ export function SearchScreen() {
   const search = searchOfForm(form, today);
   return (
     <>
-      <Stack.Title large>{t('flights')}</Stack.Title>
+      <Stack.Title large>{t('title')}</Stack.Title>
       <ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={styles.page}>
         <View style={styles.group}>
           <AirportRow field="from" airport={form.from} onPress={setPicking} />

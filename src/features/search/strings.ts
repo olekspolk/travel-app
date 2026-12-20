@@ -1,7 +1,7 @@
 import type { Strings } from '@/i18n';
 
 const en = {
-  flights: 'Flights',
+  title: 'Search',
   from: 'From',
   to: 'To',
   chooseAirport: 'Choose an airport',
@@ -51,7 +51,7 @@ const en = {
 export const searchStrings: Strings<keyof typeof en> = {
   en,
   fr: {
-    flights: 'Vols',
+    title: 'Recherche',
     from: 'De',
     to: 'À',
     chooseAirport: 'Choisir un aéroport',
