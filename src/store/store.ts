@@ -5,9 +5,10 @@ import { Socket } from '@/realtime';
 
 import { api } from './api';
 import { connectionSlice, followConnection } from './connection';
+import { preferencesSlice } from './preferences';
 
 // Add a feature's slice here, imported from the feature's index.ts.
-const rootReducer = combineSlices(api, connectionSlice);
+const rootReducer = combineSlices(api, connectionSlice, preferencesSlice);
 
 export type RootState = ReturnType<typeof rootReducer>;
 

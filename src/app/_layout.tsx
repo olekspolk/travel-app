@@ -6,7 +6,7 @@ import { useColorScheme } from 'react-native';
 import { offerStrings } from '@/features/offer';
 import { savedStrings } from '@/features/saved';
 import { searchStrings } from '@/features/search';
-import { settingsStrings } from '@/features/settings';
+import { settingsStrings, useAppearance } from '@/features/settings';
 import { TranslationProvider } from '@/i18n';
 import { sharedStrings } from '@/shared';
 import { StoreProvider } from '@/store';
@@ -23,15 +23,23 @@ const namespaces = {
 };
 
 export default function RootLayout() {
-  const theme = useColorScheme() === 'dark' ? DarkTheme : DefaultTheme;
   return (
     <StoreProvider>
       <TranslationProvider namespaces={namespaces}>
-        <ThemeProvider value={theme}>
-          <Tabs />
-        </ThemeProvider>
+        <App />
       </TranslationProvider>
     </StoreProvider>
+  );
+}
+
+/** The tabs, in the appearance the traveller chose. */
+function App() {
+  useAppearance();
+  const theme = useColorScheme() === 'dark' ? DarkTheme : DefaultTheme;
+  return (
+    <ThemeProvider value={theme}>
+      <Tabs />
+    </ThemeProvider>
   );
 }
 
