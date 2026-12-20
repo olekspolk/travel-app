@@ -70,11 +70,14 @@ async function showAtOnce(
         changes[offerId] = pending;
       }),
     );
+  // Holds on to the list, and the change in it, even if every screen that shows it is left meanwhile.
+  const list = dispatch(savedQueries.endpoints.saved.initiate(LIST_CURRENCY));
   setPending(change);
   const accepted = (await dataOf(queryFulfilled)) !== undefined;
   if (accepted) dispatch(keepChange(offerId, change));
   setPending(undefined);
   dispatch(savedQueries.util.invalidateTags(['Saved']));
+  list.unsubscribe();
 }
 
 const urlOf = (offerId: string) => `api/saved/${encodeURIComponent(offerId)}`;

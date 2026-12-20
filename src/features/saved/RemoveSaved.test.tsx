@@ -1,6 +1,7 @@
 // Removing a saved flight by a swipe, and Undo (docs/specs/saved.md, rules 10–12).
 
 import { userEvent } from '@testing-library/react-native';
+import { router } from 'expo-router';
 import { act, renderRouter, screen, waitFor } from 'expo-router/testing-library';
 import { Alert } from 'react-native';
 
@@ -135,4 +136,24 @@ test('offers no second change of a flight while the first is on its way', async 
   await screen.findByText(/^AC 115/);
   expect(screen.queryByTestId(`remove ${ac115.id}`)).not.toBeOnTheScreen();
   expect(screen.getByTestId(`remove ${ws701.id}`)).toBeOnTheScreen();
+});
+
+test('Undo still waits for the answer when the traveller leaves the tab and comes back', async () => {
+  const api = await openSaved();
+  const answerRemoval = api.holdBack();
+  await swipeAway(ac115);
+  await waitFor(() => expect(flightNumbersShown()).toEqual(['WS 701', 'PD 2391']));
+
+  await act(() => router.navigate('/settings'));
+  // Long enough for a list nobody shows to be dropped.
+  await act(() => jest.advanceTimersByTimeAsync(1_000));
+  api.holdBack()();
+  await act(() => router.navigate('/saved'));
+
+  // Not even once a list asked for again would have arrived.
+  await expect(waitFor(() => expect(undo()).toBeEnabled())).rejects.toThrow();
+  expect(flightNumbersShown()).toEqual(['WS 701', 'PD 2391']);
+  answerRemoval();
+  await waitFor(() => expect(undo()).toBeEnabled());
+  expect(flightNumbersShown()).toEqual(['WS 701', 'PD 2391']);
 });
