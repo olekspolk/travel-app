@@ -13,7 +13,7 @@ import type {
   QueryReturnValue,
 } from '@reduxjs/toolkit/query';
 
-import { contractAnswer } from '@/shared';
+import { contractAnswer, dataOf } from '@/shared';
 import { api, streamUpdates } from '@/store';
 
 import { showRefusedPrice } from './api';
@@ -45,13 +45,6 @@ function timed(hold: Hold): TimedHold {
 }
 
 const REFUSED = [NOT_FOUND, 409];
-
-/** A mutation's data; undefined if it failed, which the screen shows from the mutation's own state. */
-const dataOf = <Data>(fulfilled: Promise<{ data: Data }>): Promise<Data | undefined> =>
-  fulfilled.then(
-    ({ data }) => data,
-    () => undefined,
-  );
 
 const taggedApi = api.enhanceEndpoints({ addTagTypes: ['Offer', 'ActiveHolds'] });
 

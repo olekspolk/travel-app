@@ -9,7 +9,6 @@ import { PillButton, useFlightTexts } from '@/shared';
 
 import type { TimedHold } from './hold-api';
 import { fareOf } from './offer-fares';
-import type { Tab } from './tab';
 import { TimeLeft } from './TimeLeft';
 import type { HoldState, OpenState } from './use-hold';
 import { useSecondsLeft } from './use-seconds-left';
@@ -19,18 +18,16 @@ export function HoldBar({
   offer,
   fareId,
   state,
-  tab,
 }: {
   offer: Offer;
   fareId: FareId;
   state: HoldState;
-  tab: Tab;
 }) {
   const { bottom } = useSafeAreaInsets();
   return (
     <GlassView testID="hold-bar" style={[styles.bar, { bottom: Math.max(bottom, 12) }]}>
       {state.status === 'held' ? (
-        <HeldFare hold={state.hold} tab={tab} />
+        <HeldFare hold={state.hold} />
       ) : (
         <FareToHold offer={offer} fareId={fareId} state={state} />
       )}
@@ -38,7 +35,7 @@ export function HoldBar({
   );
 }
 
-function HeldFare({ hold, tab }: { hold: TimedHold; tab: Tab }) {
+function HeldFare({ hold }: { hold: TimedHold }) {
   const { t } = useTranslation('offer');
   const texts = useFlightTexts();
   return (
@@ -51,7 +48,7 @@ function HeldFare({ hold, tab }: { hold: TimedHold; tab: Tab }) {
       <PillButton
         label={t('continue')}
         onPress={() => {
-          router.push({ pathname: `/${tab}/holds/[holdId]`, params: { holdId: hold.id } });
+          router.push({ pathname: '../holds/[holdId]', params: { holdId: hold.id } });
         }}
       />
     </View>
@@ -109,8 +106,9 @@ function noticeOf({ status }: OpenState) {
 function HoldButton({ offer, state }: { offer: Offer; state: OpenState }) {
   const { t } = useTranslation('offer');
   if (state.status === 'pending') return <PillButton label={t('holding')} disabled />;
-  if (state.status === 'failed') return <PillButton label={t('tryAgain')} onPress={state.retry} />;
-  if (offer.seatsLeft === 0) return <PillButton label={t('soldOut')} disabled />;
+  if (state.status === 'failed')
+    return <PillButton label={t('shared:tryAgain')} onPress={state.retry} />;
+  if (offer.seatsLeft === 0) return <PillButton label={t('shared:soldOut')} disabled />;
   if (offer.seatsLeft < offer.adults) return <PillButton label={t('notEnoughSeats')} disabled />;
   return <PillButton label={t('hold')} onPress={state.place} />;
 }

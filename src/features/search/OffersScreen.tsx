@@ -38,7 +38,9 @@ function SearchOffersContent({ search }: { search: SearchQuery }) {
   // A reload, even a failed one, keeps the offers already shown.
   if (!currentData) {
     if (isFetching) return <CardSkeletons label={t('loadingFlights')} cards={4} />;
-    return <Message text={t('loadFailed')} action={{ label: t('tryAgain'), onPress: refetch }} />;
+    return (
+      <Message text={t('loadFailed')} action={{ label: t('shared:tryAgain'), onPress: refetch }} />
+    );
   }
   return (
     <FlatList

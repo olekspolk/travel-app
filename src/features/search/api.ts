@@ -10,7 +10,7 @@ import {
   type SearchQuery,
 } from '@contrail/contract';
 
-import { contractAnswer, newerOffer } from '@/shared';
+import { contractAnswer, newerOffer, newestOf } from '@/shared';
 import { api, streamUpdates } from '@/store';
 
 /** A search as the app keeps it: its offers as they stand, and each one's price at first load. */
@@ -54,8 +54,7 @@ const searchApi = api.injectEndpoints({
       // A search loaded again keeps the prices of its first load, so price changes still count from
       // them, and the offers the market changed since it answered.
       merge: (shown, loaded) => {
-        const shownById = new Map(shown.offers.map((offer) => [offer.id, offer]));
-        shown.offers = loaded.offers.map((offer) => newerOffer(shownById.get(offer.id), offer));
+        shown.offers = loaded.offers.map(newestOf(shown.offers));
         shown.firstPrices = { ...loaded.firstPrices, ...shown.firstPrices };
       },
       onCacheEntryAdded: (search, lifecycle) =>

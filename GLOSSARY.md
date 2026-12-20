@@ -35,7 +35,7 @@ An amount of money in minor units of a currency: CAD 389.00 is 38900 CAD.
 _Avoid_: Cost, amount (alone)
 
 **Price change**:
-How far an **Offer**'s **Price** has moved since the **Traveller**'s search first loaded it: "↓ $12" or "↑ $9".
+How far a **Price** has moved since the **Traveller**'s search or offer screen first loaded it, or since they saved the **Offer**: "↓ $12" or "↑ $9".
 _Avoid_: Delta, price diff
 
 **Order**:

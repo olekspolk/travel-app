@@ -1,6 +1,6 @@
 import { OfferSchema, type SavedFlight } from '@contrail/contract';
 
-import { newerOffer } from '@/shared';
+import { newerOffer, newestOf } from '@/shared';
 
 /** What a request still on its way makes of a flight. */
 export type Change = { kind: 'saved'; flight: SavedFlight } | { kind: 'removed' };
@@ -36,9 +36,6 @@ export function applyOfferChange({ flights }: SavedList, data: unknown) {
 
 /** Takes the loaded flights, but the offers the market changed since, and the changes under way. */
 export function takeLoaded(shown: SavedList, loaded: SavedList) {
-  const shownById = new Map(shown.flights.map(({ offer }) => [offer.id, offer]));
-  shown.flights = loaded.flights.map((flight) => ({
-    ...flight,
-    offer: newerOffer(shownById.get(flight.offer.id), flight.offer),
-  }));
+  const newest = newestOf(shown.flights.map(({ offer }) => offer));
+  shown.flights = loaded.flights.map((flight) => ({ ...flight, offer: newest(flight.offer) }));
 }

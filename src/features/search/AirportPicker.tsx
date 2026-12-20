@@ -103,7 +103,7 @@ function LookupFailed({ onRetry }: { onRetry: () => unknown }) {
     <View style={styles.failed}>
       <Text style={styles.hint}>{t('lookupFailed')}</Text>
       <Pressable accessibilityRole="button" onPress={onRetry}>
-        <Text style={styles.retry}>{t('tryAgain')}</Text>
+        <Text style={styles.retry}>{t('shared:tryAgain')}</Text>
       </Pressable>
     </View>
   );

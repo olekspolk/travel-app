@@ -10,23 +10,22 @@ import { cardStyles, CardSkeletons, endsOf, Message, PillButton, useFlightTexts 
 import { useOfferQuery } from './api';
 import { useHoldQuery, useReleaseHoldMutation, type TimedHold } from './hold-api';
 import { ReleaseButton } from './ReleaseButton';
-import type { Tab } from './tab';
 import { TimeLeft } from './TimeLeft';
 import { useIsRunning, useSecondsLeft } from './use-seconds-left';
 
 /** A held fare, summed up before booking (docs/specs/offer.md, rules 19–22). */
-export function ReviewScreen({ holdId, tab }: { holdId: string; tab: Tab }) {
+export function ReviewScreen({ holdId }: { holdId: string }) {
   const { t } = useTranslation('offer');
   return (
     <>
       <Stack.Title>{t('reviewTrip')}</Stack.Title>
-      <HoldAnswer holdId={holdId} tab={tab} />
+      <HoldAnswer holdId={holdId} />
     </>
   );
 }
 
 /** Skeletons while the hold and its offer load, the review, or why there is none. */
-function HoldAnswer({ holdId, tab }: { holdId: string; tab: Tab }) {
+function HoldAnswer({ holdId }: { holdId: string }) {
   const { t } = useTranslation('offer');
   const hold = useHoldQuery(holdId, { refetchOnReconnect: true });
   const held = hold.currentData?.kind === 'found' ? hold.currentData.hold : undefined;
@@ -35,8 +34,7 @@ function HoldAnswer({ holdId, tab }: { holdId: string; tab: Tab }) {
   );
   if (hold.currentData?.kind === 'not-found') return <Message text={t('holdNotAvailable')} />;
   if (offer.currentData?.kind === 'not-found') return <Message text={t('notAvailable')} />;
-  if (held && offer.currentData)
-    return <Review hold={held} offer={offer.currentData.offer} tab={tab} />;
+  if (held && offer.currentData) return <Review hold={held} offer={offer.currentData.offer} />;
   if (hold.isFetching || offer.isFetching) {
     return <CardSkeletons label={t('loadingHold')} cards={2} />;
   }
@@ -45,11 +43,14 @@ function HoldAnswer({ holdId, tab }: { holdId: string; tab: Tab }) {
     if (offer.isError) void offer.refetch();
   };
   return (
-    <Message text={t('holdLoadFailed')} action={{ label: t('tryAgain'), onPress: loadAgain }} />
+    <Message
+      text={t('holdLoadFailed')}
+      action={{ label: t('shared:tryAgain'), onPress: loadAgain }}
+    />
   );
 }
 
-function Review({ hold, offer, tab }: { hold: TimedHold; offer: Offer; tab: Tab }) {
+function Review({ hold, offer }: { hold: TimedHold; offer: Offer }) {
   const { t } = useTranslation('offer');
   const texts = useFlightTexts();
   const running = useIsRunning(hold);
@@ -60,7 +61,7 @@ function Review({ hold, offer, tab }: { hold: TimedHold; offer: Offer; tab: Tab 
   const [leaving, setLeaving] = useState(false);
   const pending = releasing.isLoading || leaving;
   const toOffer = () => {
-    router.dismissTo({ pathname: `/${tab}/offers/[offerId]`, params: { offerId: offer.id } });
+    router.dismissTo({ pathname: '../offers/[offerId]', params: { offerId: offer.id } });
   };
   if (!running && !pending) {
     const time = texts.deviceTime(hold.endsAt);

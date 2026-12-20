@@ -1,4 +1,4 @@
-import type { Offer, Price, Segment } from '@contrail/contract';
+import type { Offer, Segment } from '@contrail/contract';
 
 /** An offer's first and last segment; the contract gives every offer at least one. */
 export function endsOf(offer: Offer): { first: Segment; last: Segment } {
@@ -12,16 +12,13 @@ export function endsOf(offer: Offer): { first: Segment; last: Segment } {
 export const dateOf = (offer: Offer): string =>
   endsOf(offer).first.departure.at.slice(0, 'YYYY-MM-DD'.length);
 
-/**
- * An offer's price change (GLOSSARY.md), in minor units: how far its price moved from `since`.
- * 0 while it hasn't moved, and for an offer that sold out.
- */
-export function priceChangeOf(offer: Offer, since: Price): number {
-  if (offer.status === 'sold-out') return 0;
-  return offer.price.amount - since.amount;
-}
-
 /** The newer of two copies of an offer: only a newer copy replaces the one shown. */
 export function newerOffer(shown: Offer | undefined, arrived: Offer): Offer {
   return shown && shown.version >= arrived.version ? shown : arrived;
+}
+
+/** Takes an offer just loaded, unless the market has changed it since: then the one shown stays. */
+export function newestOf(shown: Offer[]): (loaded: Offer) => Offer {
+  const shownById = new Map(shown.map((offer) => [offer.id, offer]));
+  return (loaded) => newerOffer(shownById.get(loaded.id), loaded);
 }

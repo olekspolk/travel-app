@@ -13,6 +13,8 @@ const en = {
   seatsLeft_one: '{{count}} seat left',
   seatsLeft_other: '{{count}} seats left',
   manySeats: '9+ seats',
+  soldOut: 'Sold out',
+  tryAgain: 'Try again',
 };
 
 export const sharedStrings: Strings<keyof typeof en> = {
@@ -30,5 +32,7 @@ export const sharedStrings: Strings<keyof typeof en> = {
     seatsLeft_one: '{{count}} place restante',
     seatsLeft_other: '{{count}} places restantes',
     manySeats: '9+ places',
+    soldOut: 'Complet',
+    tryAgain: 'Réessayer',
   },
 };

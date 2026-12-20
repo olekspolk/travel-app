@@ -7,7 +7,7 @@ import {
 } from '@contrail/contract';
 import type { ThunkDispatch, UnknownAction } from '@reduxjs/toolkit';
 
-import { contractAnswer } from '@/shared';
+import { contractAnswer, dataOf } from '@/shared';
 import { api, streamUpdates } from '@/store';
 
 import {
@@ -62,26 +62,18 @@ const keepChange =
 /** Shows a change while its request is on its way, then what the API made of it. */
 async function showAtOnce(
   { offerId, change }: { offerId: string; change: Change },
-  { dispatch, queryFulfilled }: { dispatch: Dispatch; queryFulfilled: Promise<unknown> },
+  { dispatch, queryFulfilled }: { dispatch: Dispatch; queryFulfilled: Promise<{ data: null }> },
 ) {
-  const updateChanges = (update: (changes: SavedList['changes']) => void) =>
+  const setPending = (pending: Change | undefined) =>
     dispatch(
       savedQueries.util.updateQueryData('saved', LIST_CURRENCY, ({ changes }) => {
-        update(changes);
+        changes[offerId] = pending;
       }),
     );
-  updateChanges((changes) => {
-    changes[offerId] = change;
-  });
-  const accepted = await queryFulfilled.then(
-    () => true,
-    // The heart that was tapped tells the traveller; the list only takes the change back.
-    () => false,
-  );
+  setPending(change);
+  const accepted = (await dataOf(queryFulfilled)) !== undefined;
   if (accepted) dispatch(keepChange(offerId, change));
-  updateChanges((changes) => {
-    changes[offerId] = undefined;
-  });
+  setPending(undefined);
   dispatch(savedQueries.util.invalidateTags(['Saved']));
 }
 

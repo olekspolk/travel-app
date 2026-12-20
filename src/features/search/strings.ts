@@ -20,7 +20,6 @@ const en = {
   nonstop: 'Nonstop',
   stops_one: '{{count}} stop · {{airports}}',
   stops_other: '{{count}} stops · {{airports}}',
-  soldOut: 'Sold out',
   offerLabel:
     '{{flight}}, {{airline}}, {{departure}} to {{arrival}}, {{duration}}, {{stops}}, {{seats}}, {{price}}',
   offerLabelWithChange:
@@ -37,7 +36,6 @@ const en = {
   priceUp: '↑ {{amount}}',
   noFlights: 'No flights on this date',
   loadFailed: "Couldn't load flights",
-  tryAgain: 'Try again',
   incompleteLink: "This search link isn't complete",
 };
 
@@ -63,7 +61,6 @@ export const searchStrings: Strings<keyof typeof en> = {
     nonstop: 'Direct',
     stops_one: '{{count}} escale · {{airports}}',
     stops_other: '{{count}} escales · {{airports}}',
-    soldOut: 'Complet',
     offerLabel:
       '{{flight}}, {{airline}}, {{departure}} à {{arrival}}, {{duration}}, {{stops}}, {{seats}}, {{price}}',
     offerLabelWithChange:
@@ -80,7 +77,6 @@ export const searchStrings: Strings<keyof typeof en> = {
     priceUp: '↑ {{amount}}',
     noFlights: 'Aucun vol à cette date',
     loadFailed: 'Impossible de charger les vols',
-    tryAgain: 'Réessayer',
     incompleteLink: 'Ce lien de recherche est incomplet',
   },
 };

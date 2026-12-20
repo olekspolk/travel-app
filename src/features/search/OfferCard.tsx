@@ -12,7 +12,9 @@ function useOfferTexts(offer: Offer, firstPrice: Price | undefined) {
   const flightTexts = useFlightTexts();
   const { first, last } = endsOf(offer);
   const seats = flightTexts.seats(offer);
-  const change = firstPrice && flightTexts.priceChange(offer, firstPrice);
+  const soldOut = offer.status === 'sold-out';
+  const change =
+    firstPrice && !soldOut ? flightTexts.priceChange(offer.price, firstPrice) : undefined;
   const texts = {
     flight: first.flightNumber,
     airline: offer.airline.name,
@@ -31,7 +33,7 @@ function useOfferTexts(offer: Offer, firstPrice: Price | undefined) {
           }),
     seats: seats.text,
     fewSeats: seats.few,
-    price: offer.status === 'sold-out' ? t('soldOut') : flightTexts.price(offer.price),
+    price: soldOut ? t('shared:soldOut') : flightTexts.price(offer.price),
   };
   if (!change) return { ...texts, label: t('offerLabel', texts), priceChange: undefined };
   const { down, amount } = change;

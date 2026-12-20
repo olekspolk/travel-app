@@ -100,14 +100,11 @@ const styles = StyleSheet.create({
   },
 });
 
+const change = { fontSize: 12, fontWeight: '600', textAlign: 'right' } as const;
+
 const toneStyles = StyleSheet.create({
-  down: {
-    fontSize: 12,
-    fontWeight: '600',
-    textAlign: 'right',
-    color: PlatformColor('systemGreen'),
-  },
-  up: { fontSize: 12, fontWeight: '600', textAlign: 'right', color: PlatformColor('systemRed') },
+  down: { ...change, color: PlatformColor('systemGreen') },
+  up: { ...change, color: PlatformColor('systemRed') },
   same: { fontSize: 12, color: PlatformColor('secondaryLabel') },
   soldOut: { fontSize: 15, fontWeight: '600', color: PlatformColor('secondaryLabel') },
 });

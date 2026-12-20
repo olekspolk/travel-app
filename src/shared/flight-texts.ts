@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import { useLocale } from '@/i18n';
 
-import { dateOf, endsOf, priceChangeOf } from './offer';
+import { dateOf, endsOf } from './offer';
 import { daysLater, formatClockTime, formatDate, formatDeviceTime, formatPrice } from './format';
 
 /** Seats left at or below this many are few: screens highlight them. */
@@ -26,11 +26,13 @@ export function useFlightTexts() {
   return {
     /** "$389" */
     price,
-    /** "$12", down or up since the offer had that price; undefined while it is the same. */
-    priceChange(offer: Offer, since: Price): { down: boolean; amount: string } | undefined {
-      const change = priceChangeOf(offer, since);
+    /** A price change (GLOSSARY.md): "$12", down or up; undefined while the price is the same. */
+    priceChange(
+      { amount, currency }: Price,
+      since: Price,
+    ): { down: boolean; amount: string } | undefined {
+      const change = amount - since.amount;
       if (change === 0) return undefined;
-      const { currency } = offer.price;
       return { down: change < 0, amount: price({ amount: Math.abs(change), currency }) };
     },
     /** "8:00 a.m.", on the clock of the place whose offset the time carries. */

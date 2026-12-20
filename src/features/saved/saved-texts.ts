@@ -10,9 +10,9 @@ function useStanding({ offer, savedPrice }: SavedFlight): Standing {
   const { t } = useTranslation('saved');
   const { priceChange } = useFlightTexts();
   if (offer.status === 'sold-out') {
-    return { tone: 'soldOut', text: t('soldOut'), spoken: t('soldOut') };
+    return { tone: 'soldOut', text: t('shared:soldOut'), spoken: t('shared:soldOut') };
   }
-  const change = priceChange(offer, savedPrice);
+  const change = priceChange(offer.price, savedPrice);
   if (!change) return { tone: 'same', text: t('same'), spoken: t('same') };
   const { amount } = change;
   return change.down

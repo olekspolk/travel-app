@@ -16,12 +16,11 @@ export function PriceChangeBanner({
 }) {
   const { t } = useTranslation('offer');
   const texts = useFlightTexts();
-  const change = price.amount - firstPrice.amount;
-  if (change === 0) return null;
-  const amount = texts.price({ amount: Math.abs(change), currency: price.currency });
+  const change = texts.priceChange(price, firstPrice);
+  if (!change) return null;
   return (
     <Text style={[cardStyles.shape, styles.banner]}>
-      {t(change > 0 ? 'wentUp' : 'wentDown', { fare: t(fareId), amount })}
+      {t(change.down ? 'wentDown' : 'wentUp', { fare: t(fareId), amount: change.amount })}
     </Text>
   );
 }

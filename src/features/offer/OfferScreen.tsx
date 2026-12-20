@@ -13,30 +13,29 @@ import { HoldBar } from './HoldBar';
 import { fareOf } from './offer-fares';
 import { PriceChangeBanner } from './PriceChangeBanner';
 import { SegmentsCard } from './SegmentsCard';
-import type { Tab } from './tab';
 import { useFareHold } from './use-hold';
 
 /** One offer, to choose a fare of and hold (docs/specs/offer.md, rules 1–18). */
-export function OfferScreen({ offerId, tab }: { offerId: string; tab: Tab }) {
+export function OfferScreen({ offerId }: { offerId: string }) {
   const { t } = useTranslation('offer');
   return (
     <>
       {/* Until the offer is there to give its own title, which then takes this one's place. */}
       <Stack.Title>{t('title')}</Stack.Title>
-      <OfferAnswer offerId={offerId} tab={tab} />
+      <OfferAnswer offerId={offerId} />
     </>
   );
 }
 
 /** Skeletons while the offer loads, the offer, or why there is none. */
-function OfferAnswer({ offerId, tab }: { offerId: string; tab: Tab }) {
+function OfferAnswer({ offerId }: { offerId: string }) {
   const { t } = useTranslation('offer');
   const offer = useOfferQuery({ offerId, currency: 'CAD' }, { refetchOnReconnect: true });
   // Whether a fare is held already decides what the bar offers, so the screen waits for both.
   const holds = useActiveHoldsQuery(offerId);
   if (offer.currentData?.kind === 'not-found') return <Message text={t('notAvailable')} />;
   if (offer.currentData && holds.currentData) {
-    return <OfferContent {...offer.currentData} newestHold={holds.currentData[0]} tab={tab} />;
+    return <OfferContent {...offer.currentData} newestHold={holds.currentData[0]} />;
   }
   if (offer.isFetching || holds.isFetching)
     return <CardSkeletons label={t('loadingFlight')} cards={3} />;
@@ -44,19 +43,19 @@ function OfferAnswer({ offerId, tab }: { offerId: string; tab: Tab }) {
     if (offer.isError) void offer.refetch();
     if (holds.isError) void holds.refetch();
   };
-  return <Message text={t('loadFailed')} action={{ label: t('tryAgain'), onPress: loadAgain }} />;
+  return (
+    <Message text={t('loadFailed')} action={{ label: t('shared:tryAgain'), onPress: loadAgain }} />
+  );
 }
 
 function OfferContent({
   offer,
   firstFares,
   newestHold,
-  tab,
 }: {
   offer: Offer;
   firstFares: Fare[];
   newestHold: TimedHold | undefined;
-  tab: Tab;
 }) {
   const { t } = useTranslation('offer');
   const texts = useFlightTexts();
@@ -99,7 +98,7 @@ function OfferContent({
           onChoose={pickFare}
         />
       </ScrollView>
-      <HoldBar offer={offer} fareId={fareId} state={state} tab={tab} />
+      <HoldBar offer={offer} fareId={fareId} state={state} />
     </>
   );
 }

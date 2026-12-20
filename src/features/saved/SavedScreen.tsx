@@ -39,7 +39,9 @@ function SavedAnswer() {
   if (list) return <SavedFlights list={list} />;
   if (isFetching) return <CardSkeletons label={t('loading')} cards={3} />;
   if (isError) {
-    return <Message text={t('loadFailed')} action={{ label: t('tryAgain'), onPress: refetch }} />;
+    return (
+      <Message text={t('loadFailed')} action={{ label: t('shared:tryAgain'), onPress: refetch }} />
+    );
   }
   return null;
 }
