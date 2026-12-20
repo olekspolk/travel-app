@@ -16,6 +16,10 @@ const en = {
   remove: 'Remove {{flight}} from saved',
   saveFailed: "Couldn't save the flight",
   removeFailed: "Couldn't remove the flight",
+  swipeRemove: 'Remove',
+  removed: 'Removed {{route}}',
+  undo: 'Undo',
+  undoFailed: "Couldn't put the flight back",
 };
 
 export const savedStrings: Strings<keyof typeof en> = {
@@ -36,5 +40,9 @@ export const savedStrings: Strings<keyof typeof en> = {
     remove: 'Retirer {{flight}} des vols enregistrés',
     saveFailed: 'Impossible d’enregistrer le vol',
     removeFailed: 'Impossible de retirer le vol',
+    swipeRemove: 'Retirer',
+    removed: 'Retiré : {{route}}',
+    undo: 'Annuler',
+    undoFailed: 'Impossible de remettre le vol',
   },
 };

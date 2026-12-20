@@ -1,4 +1,10 @@
-import { channelOf, SavedFlightSchema, type Currency, type Offer } from '@contrail/contract';
+import {
+  channelOf,
+  SavedFlightSchema,
+  type Currency,
+  type Offer,
+  type SavedFlight,
+} from '@contrail/contract';
 import type { ThunkDispatch, UnknownAction } from '@reduxjs/toolkit';
 
 import { contractAnswer } from '@/shared';
@@ -99,7 +105,14 @@ const savedApi = savedQueries.injectEndpoints({
       onQueryStarted: (offerId, lifecycle) =>
         showAtOnce({ offerId, change: { kind: 'removed' } }, lifecycle),
     }),
+    /** `POST /api/saved/:offerId/restore`: puts a removed flight back as it was first saved. */
+    restore: build.mutation<null, SavedFlight>({
+      query: ({ offer }) => ({ url: `${urlOf(offer.id)}/restore`, method: 'POST' }),
+      transformResponse: () => null,
+      onQueryStarted: (flight, lifecycle) =>
+        showAtOnce({ offerId: flight.offer.id, change: { kind: 'saved', flight } }, lifecycle),
+    }),
   }),
 });
 
-export const { useSavedQuery, useSaveMutation, useRemoveMutation } = savedApi;
+export const { useSavedQuery, useSaveMutation, useRemoveMutation, useRestoreMutation } = savedApi;

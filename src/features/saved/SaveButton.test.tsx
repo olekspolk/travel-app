@@ -8,7 +8,8 @@ import { Alert } from 'react-native';
 import { fakeSocketServer } from '@/test/fake-socket-server';
 import { ac115, ws701 } from '@/test/offers';
 
-import { fakeSavedApi, flightNumbersShown, row, savedAt, searchLink } from './test-saved';
+import { fakeSavedApi, searchLink } from './fake-saved-api';
+import { flightNumbersShown, row, savedAt } from './test-saved';
 
 const open = (initialUrl: string) => renderRouter('./src/app', { initialUrl });
 
@@ -44,7 +45,7 @@ test('fills the heart before the API answers, with one request however often it 
   const answer = api.holdBack();
 
   await userEvent.press(empty);
-  expect(heart(filledHeart)).toBeDisabled();
+  await waitFor(() => expect(heart(filledHeart)).toBeDisabled());
   await userEvent.press(heart(filledHeart));
   answer();
 
@@ -61,7 +62,7 @@ test('empties a filled heart before the API answers', async () => {
   const answer = api.holdBack();
 
   await userEvent.press(filled);
-  expect(heart(emptyHeart)).toBeDisabled();
+  await waitFor(() => expect(heart(emptyHeart)).toBeDisabled());
   answer();
 
   expect(await readyHeart(emptyHeart)).toBeOnTheScreen();
@@ -154,7 +155,7 @@ test('saves the offer from its own screen, and its card in the search shows it',
   await screen.findByText('Hold for 20 min');
 
   await userEvent.press(await readyHeart(emptyHeart));
-  expect(heart(filledHeart)).toBeOnTheScreen();
+  await screen.findByRole('button', { name: filledHeart });
   await act(() => router.back());
 
   expect(await screen.findByLabelText(/^AC 115,/)).toBeOnTheScreen();

@@ -21,3 +21,8 @@ export async function chooseNativeDate(testID: string, date: Date) {
 export async function stepNativeStepper(testID: string, value: number) {
   await fireEvent(screen.getByTestId(testID), 'valueChange', { nativeEvent: { value } });
 }
+
+/** Presses a `Button`, such as one a swipe reveals. */
+export async function pressNativeButton(testID: string) {
+  await fireEvent(screen.getByTestId(testID), 'buttonPress');
+}

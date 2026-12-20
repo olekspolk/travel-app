@@ -1,5 +1,5 @@
 import type { SavedFlight } from '@contrail/contract';
-import { RNHostView, VStack } from '@expo/ui/swift-ui';
+import { Button, RNHostView, SwipeActions } from '@expo/ui/swift-ui';
 import { listRowBackground, listRowInsets, listRowSeparator } from '@expo/ui/swift-ui/modifiers';
 import { useTranslation } from 'react-i18next';
 import { PlatformColor, StyleSheet, Text, View } from 'react-native';
@@ -13,27 +13,54 @@ const looksLikeCard = [
   listRowInsets({ top: 6, bottom: 6, leading: 16, trailing: 16 }),
 ];
 
-/** One saved flight in the native list: its trip, its price now and the change since it was saved. */
-export function SavedRow({ flight }: { flight: SavedFlight }) {
+/** One saved flight in the native list. Swiping it left removes it, unless a change is on its way. */
+export function SavedRow({
+  flight,
+  pending,
+  onRemove,
+}: {
+  flight: SavedFlight;
+  pending: boolean;
+  onRemove: () => void;
+}) {
+  const { t } = useTranslation('saved');
+  return (
+    <SwipeActions modifiers={looksLikeCard}>
+      <RNHostView matchContents={{ vertical: true }}>
+        <SavedCard flight={flight} />
+      </RNHostView>
+      {pending ? null : (
+        <SwipeActions.Actions>
+          <Button
+            testID={`remove ${flight.offer.id}`}
+            role="destructive"
+            label={t('swipeRemove')}
+            systemImage="trash"
+            onPress={onRemove}
+          />
+        </SwipeActions.Actions>
+      )}
+    </SwipeActions>
+  );
+}
+
+/** The flight's trip, its price now and the change since it was saved. */
+function SavedCard({ flight }: { flight: SavedFlight }) {
   const { t } = useTranslation('saved');
   const texts = useFlightTexts();
   const { offer } = flight;
   const { flightNumber, departure } = endsOf(offer).first;
   return (
-    <VStack modifiers={looksLikeCard}>
-      <RNHostView matchContents={{ vertical: true }}>
-        <View testID={`saved ${offer.id}`} style={[cardStyles.shape, styles.row]}>
-          <View style={styles.trip}>
-            <Text style={styles.route}>{texts.route(offer)}</Text>
-            <Text style={styles.secondary}>{texts.tripOf(offer)}</Text>
-            <Text style={styles.secondary}>
-              {t('departure', { flight: flightNumber, time: texts.clockTime(departure.at) })}
-            </Text>
-          </View>
-          <PriceNow flight={flight} />
-        </View>
-      </RNHostView>
-    </VStack>
+    <View testID={`saved ${offer.id}`} style={[cardStyles.shape, styles.row]}>
+      <View style={styles.trip}>
+        <Text style={styles.route}>{texts.route(offer)}</Text>
+        <Text style={styles.secondary}>{texts.tripOf(offer)}</Text>
+        <Text style={styles.secondary}>
+          {t('departure', { flight: flightNumber, time: texts.clockTime(departure.at) })}
+        </Text>
+      </View>
+      <PriceNow flight={flight} />
+    </View>
   );
 }
 

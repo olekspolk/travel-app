@@ -26,7 +26,7 @@ Terms are those of `GLOSSARY.md`. The data comes from the mock API (`docs/specs/
 ### Removing
 
 10. Swiping a saved flight to the left reveals Remove; a full swipe removes it. It leaves the list at once. Rule 3 applies if the request fails.
-11. For 5 seconds a bar says "Removed Toronto → Vancouver" with Undo. Undo puts the flight back in its place, with the price and the time it was first saved with. Removing another flight shows the bar for that one.
+11. A bar then says "Removed Toronto → Vancouver" with Undo, until 5 seconds after the mock API answers. Undo waits for that answer, as a heart does (rule 4), then puts the flight back in its place at once, with the price and the time it was first saved with. Removing another flight shows the bar for that one.
 12. If Undo fails, an alert says "Couldn't put the flight back" and it stays removed.
 
 ### Opening a saved flight
