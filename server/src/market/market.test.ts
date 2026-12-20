@@ -325,6 +325,34 @@ describe('market', () => {
   });
 });
 
+describe('search channels', () => {
+  test('sends a new listener the offers that changed, as they stand now', () => {
+    const searchId = searchIdOf(torontoToVancouver);
+    heldOf(holdAc115(torontoToVancouver, 'standard', 'k1'));
+
+    const sent = listen(`search:${searchId}`);
+
+    expect(sent.map((each) => each.data)).toEqual([offerOf(torontoToVancouver, 'AC 115')]);
+  });
+
+  test('sends a new listener nothing while no offer has changed', () => {
+    const sent = listen(`search:${searchIdOf(torontoToVancouver)}`);
+
+    expect(sent).toEqual([]);
+  });
+
+  test('sends a new listener only the offers of its own search', () => {
+    const forTwo = searchIdOf({ ...torontoToVancouver, adults: 2 });
+    heldOf(holdAc115(torontoToVancouver, 'standard', 'k1'));
+
+    const sent = listen(`search:${forTwo}`);
+
+    expect(sent.map((each) => OfferSchema.parse(each.data))).toMatchObject([
+      { id: 'YYZ-YVR.2027-01-15.AC115.2.economy', seatsLeft: 3 },
+    ]);
+  });
+});
+
 describe('offer channels', () => {
   const ac115 = (adults: number) => `YYZ-YVR.2027-01-15.AC115.${adults}.economy`;
   const standard = { amount: 45500, currency: 'CAD' } as const;

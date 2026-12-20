@@ -42,8 +42,8 @@ export type Market = {
   /** Ends an active hold early and gives its seats back. */
   releaseHold(holdId: string): 'released' | 'not-found';
   /**
-   * Listens to a channel named by `channelOf` from the contract. A hold that already ended is
-   * sent at once. Returns a function that stops listening.
+   * Listens to a channel named by `channelOf` from the contract. A search's offers that already
+   * changed and a hold that already ended are sent at once. Returns a function that stops listening.
    */
   on(channel: string, listener: (data: unknown) => void): () => void;
   /** Stops the market's timers. */
@@ -87,6 +87,7 @@ export function createMarket(firstVersion = 0): Market {
       const stop = channels.on(channel, listener);
       const offerId = offerIdOfChannel(channel);
       if (offerId !== undefined) flights.follow(offerId);
+      for (const offer of flights.changedOn(channel)) listener(offer);
       const ended = holds.endedOn(channel);
       if (ended) listener(ended);
       return stop;

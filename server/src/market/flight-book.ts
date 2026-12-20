@@ -76,8 +76,25 @@ function createStates(firstVersion: number) {
         seatsLeft: flight.seats,
         version: firstVersion,
       },
+    /** The flight's state, if anything changed it. */
+    changed: (key: string) => changed.get(key),
     set: (key: string, state: FlightState) => changed.set(key, state),
   };
+}
+
+/** A search channel's offers that changed since the server started, as they stand now. */
+function changedOffers(
+  channel: string,
+  audiences: Map<string, Audience>,
+  states: ReturnType<typeof createStates>,
+): Offer[] {
+  return [...audiences.values()].flatMap(({ key, flight, searches }) => {
+    const state = states.changed(key);
+    if (!state) return [];
+    return [...searches]
+      .filter(([searchId]) => channelOf.search(searchId) === channel)
+      .map(([, query]) => offerOf(flight, state, query));
+  });
 }
 
 export type FlightBook = ReturnType<typeof createFlightBook>;
@@ -129,6 +146,8 @@ export function createFlightBook(channels: Channels, firstVersion: number) {
       const found = flightOfOffer(offerId, 'CAD');
       if (found) addAudience(audiences, found);
     },
+    /** A search channel's offers that changed since the server started, as they stand now. */
+    changedOn: (channel: string) => changedOffers(channel, audiences, states),
     /** Changes 1–3 watched flights that still have seats, and sends each change. */
     changeSome() {
       const open = [...watched].flatMap((key) => {
