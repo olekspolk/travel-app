@@ -32,7 +32,7 @@ Terms are those of `GLOSSARY.md`. Prices are integers in minor units with a curr
 
 12. Every 5 to 15 seconds the market changes 1 to 3 **watched offers**: offers in a search made since the server started, or saved. A change either moves the Basic per-adult price by 3–8 % up or down, rounded to the whole dollar and kept within 50–200 % of its starting price, or lowers seats left by 1 or 2. Standard and Flex keep their difference to Basic.
 13. An offer whose seats left reach 0 is `sold-out`.
-14. Each change adds 1 to the offer's `version` and sends the whole offer on `search:<searchId>` for every search that contains it, and on `offer:<offerId>:CAD` and `offer:<offerId>:USD`, each in its channel's currency. Versions start higher every time the server starts, so an offer from before a restart is always the older copy. Subscribing to one of these channels sends its offers that have changed since the server started at once, so a change between the answer and the subscription isn't lost.
+14. Each change adds 1 to the offer's `version` and sends the whole offer on `search:<searchId>` for every search that contains it, on `offer:<offerId>:CAD` and `offer:<offerId>:USD`, and for a saved offer on `saved:CAD` and `saved:USD`, each in its channel's currency. Versions start higher every time the server starts, so an offer from before a restart is always the older copy. Subscribing to one of these channels sends its offers that have changed since the server started at once, so a change between the answer and the subscription isn't lost.
 
 ### Holds
 
@@ -47,7 +47,7 @@ Terms are those of `GLOSSARY.md`. Prices are integers in minor units with a curr
 
 21. `PUT /api/saved/:offerId` saves the offer with its current Basic price and answers 204. Saving it again keeps the first saved price. An unknown offer is a 404.
 22. `GET /api/saved?currency=` returns the **saved flights**, newest first, each `{ offer, savedPrice, savedAt }` in the requested currency.
-23. `DELETE /api/saved/:offerId` answers 204, also when the offer isn't saved.
+23. `DELETE /api/saved/:offerId` answers 204, also when the offer isn't saved. `POST /api/saved/:offerId/restore` puts a removed flight back in its place, with its first saved price and time, and answers 204, also when it is still saved. An offer that was never saved is a 404.
 
 ### Live updates
 

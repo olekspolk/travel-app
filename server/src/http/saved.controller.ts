@@ -1,5 +1,16 @@
 import { CurrencySchema } from '@contrail/contract';
-import { Controller, Delete, Get, HttpCode, Inject, Param, Put, Query, Res } from '@nestjs/common';
+import {
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  Inject,
+  Param,
+  Post,
+  Put,
+  Query,
+  Res,
+} from '@nestjs/common';
 import type { Response } from 'express';
 
 import type { Market } from '../market/market';
@@ -28,5 +39,12 @@ export class SavedController {
   @HttpCode(204)
   unsave(@Param('offerId') offerId: string) {
     this.market.unsave(offerId);
+  }
+
+  @Post(':offerId/restore')
+  @HttpCode(204)
+  restore(@Param('offerId') offerId: string, @Res({ passthrough: true }) response: Response) {
+    if (this.market.restore(offerId) === 'not-found') return notFound(response);
+    return undefined;
   }
 }

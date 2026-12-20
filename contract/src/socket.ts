@@ -19,6 +19,8 @@ export const channelOf = {
   search: (searchId: string) => `search:${searchId}`,
   /** One offer in one currency, each time it changes; one that already changed is sent on subscribe. */
   offer: (offerId: string, currency: Currency) => `offer:${offerId}:${currency}`,
+  /** Every saved offer in one currency, each time one changes; changed ones are sent on subscribe. */
+  saved: (currency: Currency) => `saved:${currency}`,
   /** A hold, each time its status changes; one that already ended is sent on subscribe. */
   hold: (holdId: string) => `hold:${holdId}`,
 };

@@ -11,12 +11,14 @@ import { scheduleOf, type ScheduledFlight } from './schedules';
 import { checkSearch } from './search-rules';
 import { change, pickChanged } from './market-moves';
 
-/** Who hears about a flight's changes: every search and offer it was seen or listened to in. */
+/** Who hears about a flight's changes: every search and offer it was seen in, and who saved it. */
 type Audience = {
   key: string;
   flight: ScheduledFlight;
   searches: Map<string, SearchQuery>;
   offers: Map<string, SearchQuery>;
+  /** The ids in `offers` that are saved. */
+  saved: Set<string>;
 };
 
 /** Where the flight book sends changes: only to channels someone listens to. */
@@ -26,17 +28,23 @@ type Channels = { has(channel: string): boolean; send(channel: string, data: unk
 const flightKeyOf = (flight: ScheduledFlight, query: SearchQuery) =>
   offerIdOf(flight, { ...query, adults: 1, cabin: 'economy' });
 
-/** Every search and offer channel a flight was seen in, with the search that prices it there. */
-function channelsOf({ searches, offers }: Audience): { channel: string; query: SearchQuery }[] {
+/** Every channel that hears about a flight, with the search that prices it there. */
+function channelsOf({
+  searches,
+  offers,
+  saved,
+}: Audience): { channel: string; query: SearchQuery }[] {
   const ofSearches = [...searches].map(([searchId, query]) => ({
     channel: channelOf.search(searchId),
     query,
   }));
   const ofOffers = [...offers].flatMap(([offerId, query]) =>
-    CurrencySchema.options.map((currency) => ({
-      channel: channelOf.offer(offerId, currency),
-      query: { ...query, currency },
-    })),
+    CurrencySchema.options.flatMap((currency) =>
+      [
+        channelOf.offer(offerId, currency),
+        ...(saved.has(offerId) ? [channelOf.saved(currency)] : []),
+      ].map((channel) => ({ channel, query: { ...query, currency } })),
+    ),
   );
   return [...ofSearches, ...ofOffers];
 }
@@ -58,17 +66,23 @@ function flightOfOffer(offerId: string, currency: Currency) {
   return flight && { query, flight };
 }
 
-/** Adds an offer, and the search it came from if any, to its flight's audience; returns the key. */
+/** Adds an offer, and the search it came from if any, to its flight's audience; returns that. */
 function addAudience(
   audiences: Map<string, Audience>,
   { flight, query, searchId }: { flight: ScheduledFlight; query: SearchQuery; searchId?: string },
 ) {
   const key = flightKeyOf(flight, query);
-  const audience = audiences.get(key) ?? { key, flight, searches: new Map(), offers: new Map() };
+  const audience = audiences.get(key) ?? {
+    key,
+    flight,
+    searches: new Map(),
+    offers: new Map(),
+    saved: new Set(),
+  };
   if (searchId !== undefined) audience.searches.set(searchId, query);
   audience.offers.set(offerIdOf(flight, query), query);
   audiences.set(key, audience);
-  return key;
+  return audience;
 }
 
 function withSeatsTaken(state: FlightState, seats: number): FlightState {
@@ -91,7 +105,7 @@ function createStates(firstVersion: number) {
   };
 }
 
-/** A search's or an offer's channel: its offers that changed since the server started, as they stand now. */
+/** A channel's offers that changed since the server started, as they stand now. */
 function changedOffers(
   channel: string,
   audiences: Map<string, Audience>,
@@ -104,6 +118,12 @@ function changedOffers(
       .filter((each) => each.channel === channel)
       .map(({ query }) => offerOf(audience.flight, state, query));
   });
+}
+
+/** Who hears about the flight of an offer known by its id alone. */
+function audienceOfOffer(audiences: Map<string, Audience>, offerId: string) {
+  const found = flightOfOffer(offerId, 'CAD');
+  return found && addAudience(audiences, found);
 }
 
 export type FlightBook = ReturnType<typeof createFlightBook>;
@@ -143,17 +163,22 @@ export function createFlightBook(channels: Channels, firstVersion: number) {
     },
     /** Keeps the flight changing, and sends its changes on the search's and the offer's channels. */
     watch(flight: ScheduledFlight, query: SearchQuery, searchId: string) {
-      watched.add(addAudience(audiences, { flight, query, searchId }));
+      watched.add(addAudience(audiences, { flight, query, searchId }).key);
     },
-    /** Keeps a saved offer's flight changing, and sends its changes on the offer's channels. */
-    watchOffer(offerId: string) {
-      const found = flightOfOffer(offerId, 'CAD');
-      if (found) watched.add(addAudience(audiences, found));
+    /** Keeps a saved offer's flight changing, and sends its changes to who saved it too. */
+    watchSaved(offerId: string) {
+      const audience = audienceOfOffer(audiences, offerId);
+      if (!audience) return;
+      audience.saved.add(offerId);
+      watched.add(audience.key);
+    },
+    /** Stops sending the offer's changes as a saved one's. */
+    unwatchSaved(offerId: string) {
+      audienceOfOffer(audiences, offerId)?.saved.delete(offerId);
     },
     /** Sends the offer's changes on its channels, without making the market move it. */
     follow(offerId: string) {
-      const found = flightOfOffer(offerId, 'CAD');
-      if (found) addAudience(audiences, found);
+      audienceOfOffer(audiences, offerId);
     },
     /** The channel's offers that changed since the server started, as they stand now. */
     changedOn: (channel: string) => changedOffers(channel, audiences, states),

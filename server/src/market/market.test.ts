@@ -600,6 +600,18 @@ describe('holds', () => {
 });
 
 describe('saved flights', () => {
+  /** AC 115, WS 701 and PD 2391 saved a second apart, and the time moved on a second more. */
+  function savedInTurn() {
+    const [ac115, ws701, pd2391] = ['AC 115', 'WS 701', 'PD 2391'].map((flightNumber) => {
+      const offer = offerOf(torontoToVancouver, flightNumber);
+      market.save(offer.id);
+      jest.advanceTimersByTime(1_000);
+      return offer;
+    });
+    if (!ac115 || !ws701 || !pd2391) throw new Error('Three flights were saved.');
+    return { ac115, ws701, pd2391 };
+  }
+
   test('saves an offer with its current Basic price', () => {
     const offer = offerOf(torontoToVancouver, 'AC 115');
 
@@ -671,5 +683,112 @@ describe('saved flights', () => {
 
     expect(changes.length).toBeGreaterThan(0);
     expect(OfferSchema.parse(changes[0]?.data).version).toBe(1);
+  });
+
+  test('puts a removed flight back in its place with its first saved price and time', () => {
+    const { ac115, ws701, pd2391 } = savedInTurn();
+    market.unsave(ws701.id);
+
+    expect(market.restore(ws701.id)).toBe('saved');
+
+    const saved = market.saved('CAD');
+    expect(saved.map(({ offer }) => offer.id)).toEqual([pd2391.id, ws701.id, ac115.id]);
+    expect(saved[1]).toMatchObject({
+      savedPrice: { amount: 34200, currency: 'CAD' },
+      savedAt: '2026-12-20T14:12:01.000Z',
+    });
+  });
+
+  test('restores a flight that is still saved without a change', () => {
+    savedInTurn();
+    const before = market.saved('CAD');
+
+    expect(market.restore(before[1]?.offer.id ?? '')).toBe('saved');
+
+    expect(market.saved('CAD')).toEqual(before);
+  });
+
+  test('restores no flight that was never saved', () => {
+    const ac115 = offerOf(torontoToVancouver, 'AC 115');
+
+    expect(market.restore(ac115.id)).toBe('not-found');
+    expect(market.saved('CAD')).toEqual([]);
+  });
+
+  test('saves a removed flight as new, first in the list', () => {
+    const { ac115, ws701, pd2391 } = savedInTurn();
+    market.unsave(ac115.id);
+
+    market.save(ac115.id);
+
+    const saved = market.saved('CAD');
+    expect(saved.map(({ offer }) => offer.id)).toEqual([ac115.id, pd2391.id, ws701.id]);
+    expect(saved[0]?.savedAt).toBe('2026-12-20T14:12:03.000Z');
+  });
+});
+
+describe('saved channels', () => {
+  const ac115 = (adults: number) => `YYZ-YVR.2027-01-15.AC115.${adults}.economy`;
+  /** Changes AC 115 without waiting for the market: a hold takes one of its 4 seats. */
+  const changeAc115 = () =>
+    heldOf(
+      market.placeHold({
+        key: 'k1',
+        offerId: ac115(1),
+        fareId: 'standard',
+        expectedPrice: { amount: 45500, currency: 'CAD' },
+      }),
+    );
+
+  test('sends each change of a saved offer in the currency of the channel', () => {
+    market.save(ac115(1));
+    const sent = listen('saved:USD');
+
+    changeAc115();
+
+    expect(sent.map((each) => each.data)).toEqual([market.offer(ac115(1), 'USD')]);
+    expect(OfferSchema.parse(sent[0]?.data)).toMatchObject({ seatsLeft: 3, version: 1 });
+  });
+
+  test('sends a flight saved for one and for two adults as two offers', () => {
+    market.save(ac115(1));
+    market.save(ac115(2));
+    const sent = listen('saved:CAD');
+
+    changeAc115();
+
+    expect(sent.map((each) => OfferSchema.parse(each.data).id)).toEqual([ac115(1), ac115(2)]);
+  });
+
+  test('sends nothing for an offer that is not saved, or no longer', () => {
+    offersOf(torontoToVancouver);
+    market.save(ac115(1));
+    market.unsave(ac115(1));
+    const sent = listen('saved:CAD');
+
+    changeAc115();
+
+    expect(sent).toEqual([]);
+  });
+
+  test('sends a new listener the saved offers that changed, as they stand now', () => {
+    changeAc115();
+    market.save(ac115(1));
+    market.save('YYZ-YVR.2027-01-15.WS701.1.economy');
+
+    const sent = listen('saved:CAD');
+
+    expect(sent.map((each) => each.data)).toEqual([market.offer(ac115(1), 'CAD')]);
+  });
+
+  test('sends the changes of a restored flight again', () => {
+    market.save(ac115(1));
+    market.unsave(ac115(1));
+    market.restore(ac115(1));
+    const sent = listen('saved:CAD');
+
+    changeAc115();
+
+    expect(sent).toHaveLength(1);
   });
 });

@@ -34,6 +34,8 @@ export type Market = {
   save(offerId: string): 'saved' | 'not-found';
   /** Forgets a saved flight; one that was never saved is fine too. */
   unsave(offerId: string): void;
+  /** Puts a removed flight back in its place, with the price and time it was first saved with. */
+  restore(offerId: string): 'saved' | 'not-found';
   /** Saved flights, newest first, in the currency. */
   saved(currency: Currency): SavedFlight[];
   /** Fixes a fare's price for 20 minutes. A repeated `key` answers with the hold it made. */
@@ -85,6 +87,7 @@ export function createMarket(firstVersion = 0): Market {
     releaseHold: holds.release,
     save: saved.save,
     unsave: saved.unsave,
+    restore: saved.restore,
     saved: saved.list,
     on(channel, listener) {
       const stop = channels.on(channel, listener);

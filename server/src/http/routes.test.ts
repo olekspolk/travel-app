@@ -330,6 +330,7 @@ describe('saved flights', () => {
   const offerId = 'YYZ-YVR.2027-01-15.AC115.1.economy';
   const save = (id = offerId) => fetch(`${base}/api/saved/${id}`, { method: 'PUT' });
   const unsave = (id = offerId) => fetch(`${base}/api/saved/${id}`, { method: 'DELETE' });
+  const restore = () => fetch(`${base}/api/saved/${offerId}/restore`, { method: 'POST' });
 
   async function savedIds() {
     const response = await get('/api/saved?currency=USD');
@@ -364,6 +365,23 @@ describe('saved flights', () => {
       error: 'invalid-request',
       field: 'currency',
     });
+  });
+
+  test('answers 204 when restoring a removed flight', async () => {
+    await save();
+    await unsave();
+
+    const restored = await restore();
+
+    expect(restored.status).toBe(204);
+    expect(await savedIds()).toEqual([offerId]);
+  });
+
+  test('answers 404 when restoring a flight that was never saved', async () => {
+    const response = await restore();
+
+    expect(response.status).toBe(404);
+    expect(await bodyOf(response, ApiErrorSchema)).toEqual({ error: 'not-found' });
   });
 
   test('answers 404 when saving an unknown offer', async () => {
