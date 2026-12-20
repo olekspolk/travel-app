@@ -19,6 +19,9 @@ const en = {
   feedback: 'Feedback',
   haptics: 'Haptic feedback',
   hapticsHint: 'For swapping airports, picking a fare and the answer to a hold.',
+  notifications: 'Notifications',
+  notificationsHint: 'Sent by this iPhone. You can turn them off in iOS Settings at any time.',
+  holdReminders: 'Hold ends in 5 min',
 };
 
 export const settingsStrings: Strings<keyof typeof en> = {
@@ -42,5 +45,9 @@ export const settingsStrings: Strings<keyof typeof en> = {
     haptics: 'Retour haptique',
     hapticsHint:
       'Pour l’inversion des aéroports, le choix du tarif et la réponse à un prix à retenir.',
+    notifications: 'Notifications',
+    notificationsHint:
+      'Envoyées par cet iPhone. Vous pouvez les désactiver à tout moment dans Réglages iOS.',
+    holdReminders: 'Prix retenu encore 5 min',
   },
 };

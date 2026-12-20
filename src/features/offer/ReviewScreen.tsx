@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { PlatformColor, ScrollView, StyleSheet, Text, View } from 'react-native';
 
+import { takeBack } from '@/notifications';
 import { cardStyles, CardSkeletons, endsOf, Message, PillButton, useFlightTexts } from '@/shared';
 
 import { useOfferQuery } from './api';
@@ -75,8 +76,12 @@ function Review({ hold, offer }: { hold: TimedHold; offer: Offer }) {
   const releaseHold = async () => {
     setLeaving(true);
     const result = await release({ holdId: hold.id, offerId: offer.id });
-    if (result.error) setLeaving(false);
-    else if (navigation.isFocused()) toOffer();
+    if (result.error) {
+      setLeaving(false);
+      return;
+    }
+    await takeBack(hold.id);
+    if (navigation.isFocused()) toOffer();
   };
   return (
     <ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={styles.page}>

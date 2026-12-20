@@ -22,7 +22,11 @@
       },
       "predictiveBackGestureEnabled": false
     },
-    "plugins": ["expo-router", "expo-localization"],
+    "plugins": [
+      "expo-router",
+      "expo-localization",
+      ["expo-notifications", { "enableRemoteNotifications": false }]
+    ],
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true

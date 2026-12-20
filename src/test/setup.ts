@@ -1,3 +1,4 @@
+import { resetNotifications } from './fake-notifications';
 import { server } from './server';
 
 process.env.EXPO_PUBLIC_API_URL = 'https://api.test';
@@ -20,12 +21,20 @@ jest.mock('react-native/Libraries/Settings/Settings', () => ({
   },
 }));
 
+jest.mock(
+  'expo-notifications',
+  () =>
+    jest.requireActual<typeof import('./fake-notifications')>('./fake-notifications')
+      .expoNotifications,
+);
+
 beforeAll(() => {
   server.listen({ onUnhandledFrame: 'error' });
 });
 afterEach(() => {
   server.resetHandlers();
   mockStored.clear();
+  resetNotifications();
   jest.useRealTimers();
 });
 afterAll(() => {

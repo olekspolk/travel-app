@@ -4,6 +4,7 @@ import { Stack } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet } from 'react-native';
 
+import { takeBackAllSet } from '@/notifications';
 import { APPEARANCES, LANGUAGES } from '@/store';
 
 import { ChoicePicker } from './ChoicePicker';
@@ -26,6 +27,9 @@ export function SettingsScreen() {
           </Section>
           <Section title={t('feedback')} footer={<Text>{t('hapticsHint')}</Text>}>
             <SettingSwitch setting="haptics" />
+          </Section>
+          <Section title={t('notifications')} footer={<Text>{t('notificationsHint')}</Text>}>
+            <SettingSwitch setting="holdReminders" onSwitchedOff={takeBackAllSet} />
           </Section>
         </Form>
       </Host>

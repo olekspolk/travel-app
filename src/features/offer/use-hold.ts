@@ -7,6 +7,7 @@ import { useHaptics } from '@/shared';
 
 import { useHoldQuery, usePlaceHoldMutation, type Attempt, type TimedHold } from './hold-api';
 import { fareOf } from './offer-fares';
+import { useHoldReminder } from './use-hold-reminder';
 import { useIsRunning } from './use-seconds-left';
 
 /** Where holding a fare stands while none is held (docs/specs/offer.md, rules 10–18). */
@@ -30,14 +31,17 @@ function useLiveHold(hold: TimedHold | undefined): TimedHold | undefined {
  * screen of the offer, so leaving while it is pending and coming back can't ask twice. One that was
  * over before this screen opened doesn't count: the screen loaded the offer's holds since.
  */
-function useAttempts(offerId: string) {
-  const [placeHold, placing] = usePlaceHoldMutation({ fixedCacheKey: offerId });
+function useAttempts(offer: Offer) {
+  const [placeHold, placing] = usePlaceHoldMutation({ fixedCacheKey: offer.id });
   const haptics = useHaptics();
+  const remindOf = useHoldReminder(offer);
   const [overBefore] = useState(placing.isLoading ? undefined : placing.requestId);
   return {
     send: async (attempt: Attempt) => {
       const { data } = await placeHold(attempt);
-      haptics.answered(data?.outcome.kind === 'held');
+      const hold = data?.outcome.kind === 'held' ? data.outcome.hold : undefined;
+      haptics.answered(hold !== undefined);
+      if (hold) await remindOf(hold);
     },
     pending: placing.isLoading,
     last: placing.requestId === overBefore ? undefined : placing.data,
@@ -75,7 +79,7 @@ export function useFareHold(
   const [picked, setPicked] = useState<FareId>();
   const hold = useLiveHold(newestHold);
   const running = useIsRunning(hold);
-  const attempts = useAttempts(offer.id);
+  const attempts = useAttempts(offer);
   if (hold && running) {
     return { fareId: hold.fareId, pickFare: setPicked, state: { status: 'held', hold } };
   }

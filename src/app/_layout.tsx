@@ -8,6 +8,7 @@ import { savedStrings } from '@/features/saved';
 import { searchStrings } from '@/features/search';
 import { settingsStrings, useAppearance } from '@/features/settings';
 import { TranslationProvider } from '@/i18n';
+import { useNotificationTaps } from '@/notifications';
 import { sharedStrings } from '@/shared';
 import { StoreProvider } from '@/store';
 
@@ -32,9 +33,10 @@ export default function RootLayout() {
   );
 }
 
-/** The tabs, in the appearance the traveller chose. */
+/** The tabs, in the appearance the traveller chose, opened where a notice they tapped leads. */
 function App() {
   useAppearance();
+  useNotificationTaps();
   const theme = useColorScheme() === 'dark' ? DarkTheme : DefaultTheme;
   return (
     <ThemeProvider value={theme}>
