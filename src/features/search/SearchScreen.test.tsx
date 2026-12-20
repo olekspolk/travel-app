@@ -192,3 +192,24 @@ test('keeps its values after the traveller visits another tab', async () => {
 
   expect(field('From')).toHaveAccessibleName('From, Toronto, YYZ · Toronto Pearson');
 });
+
+test('says when the airports cannot be looked up, and tries again', async () => {
+  let failing = true;
+  server.use(
+    http.get(`${config.apiUrl}/api/airports`, () =>
+      failing
+        ? HttpResponse.json({ error: 'unavailable' }, { status: 503 })
+        : HttpResponse.json([billyBishop, pearson]),
+    ),
+  );
+  await renderRouter('./src/app', { initialUrl: '/search' });
+  await user.press(field('From'));
+  await typeInPicker('tor');
+
+  expect(await screen.findByText("Couldn't look up airports")).toBeOnTheScreen();
+  failing = false;
+  await user.press(screen.getByRole('button', { name: 'Try again' }));
+
+  expect(await screen.findByRole('button', { name: /^YYZ,/ })).toBeOnTheScreen();
+  expect(screen.queryByText("Couldn't look up airports")).not.toBeOnTheScreen();
+});

@@ -45,10 +45,12 @@ export function AirportPicker({
 }) {
   const { t } = useTranslation('search');
   const [text, setText] = useState('');
-  const q = useSettled(text.trim());
+  const settledText = useSettled(text.trim());
   const tooShort = text.trim().length < MIN_LETTERS;
-  // currentData is the answer for this q only, so an older answer never shows in its place.
-  const { currentData } = useAirportsQuery(q, { skip: q.length < MIN_LETTERS });
+  // currentData and isError are for this text only, so an older answer never shows in its place.
+  const { currentData, isError, refetch } = useAirportsQuery(settledText, {
+    skip: settledText.length < MIN_LETTERS,
+  });
   const airports = tooShort
     ? []
     : (currentData ?? []).filter((each) => each.code !== excluded?.code);
@@ -71,6 +73,7 @@ export function AirportPicker({
           </Pressable>
         </View>
         {tooShort ? <Text style={styles.hint}>{t('typeTwoLetters')}</Text> : null}
+        {!tooShort && isError ? <LookupFailed onRetry={refetch} /> : null}
         <FlatList
           data={airports}
           keyExtractor={(airport) => airport.code}
@@ -94,6 +97,18 @@ export function AirportPicker({
   );
 }
 
+function LookupFailed({ onRetry }: { onRetry: () => unknown }) {
+  const { t } = useTranslation('search');
+  return (
+    <View style={styles.failed}>
+      <Text style={styles.hint}>{t('lookupFailed')}</Text>
+      <Pressable accessibilityRole="button" onPress={onRetry}>
+        <Text style={styles.retry}>{t('tryAgain')}</Text>
+      </Pressable>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
   sheet: { flex: 1, paddingTop: 16, backgroundColor: PlatformColor('systemGroupedBackground') },
   bar: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16 },
@@ -108,6 +123,13 @@ const styles = StyleSheet.create({
   },
   cancel: { fontSize: 17, color: PlatformColor('systemBlue') },
   hint: { padding: 16, fontSize: 15, color: PlatformColor('secondaryLabel') },
+  failed: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingRight: 16,
+  },
+  retry: { fontSize: 15, fontWeight: '600', color: PlatformColor('systemBlue') },
   row: { paddingHorizontal: 16, paddingVertical: 12, gap: 2 },
   city: { fontSize: 17, fontWeight: '600', color: PlatformColor('label') },
   name: { fontSize: 14, color: PlatformColor('secondaryLabel') },

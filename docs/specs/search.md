@@ -19,7 +19,7 @@ Terms are those of `GLOSSARY.md`. Searches go to the mock API (`docs/specs/mock-
 
 ### The airport picker
 
-7. The picker has a search field. 300 ms after the traveller stops typing, it lists the airports that match (`GET /api/airports?q=`), each with its city, name and code.
+7. The picker has a search field. 300 ms after the traveller stops typing, it lists the airports that match (`GET /api/airports?q=`), each with its city, name and code. If the lookup fails, it shows "Couldn't look up airports" and a Try again button.
 8. With fewer than 2 characters it shows "Type at least 2 letters" and sends no request.
 9. A list for older text never replaces the list for newer text.
 10. Choosing an airport sets the field the picker was opened for and closes the picker. The airport already chosen for the other field is not offered.
