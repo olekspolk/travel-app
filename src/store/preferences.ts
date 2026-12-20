@@ -19,13 +19,14 @@ export type Preferences = {
   holdReminders: boolean;
 };
 
-const ON_OFF = [true, false];
-
 /** The value iOS keeps for a preference; undefined without one, or for one the app doesn't know. */
 function stored<Value>(key: keyof Preferences, known: readonly Value[]): Value | undefined {
   const value: unknown = Settings.get(key);
   return known.find((each) => each === value);
 }
+
+/** Whether a switch is on, as every one is at first. iOS gives a stored one back as 0 or 1. */
+const storedSwitch = (key: keyof Preferences) => stored(key, [0, 1]) !== 0;
 
 /** French when it is the device's first language, English otherwise. */
 const deviceLanguage = (): Language => (getLocales().at(0)?.languageCode === 'fr' ? 'fr' : 'en');
@@ -37,9 +38,9 @@ export const preferencesSlice = createSlice({
     appearance: stored('appearance', APPEARANCES) ?? 'system',
     language: stored('language', LANGUAGES) ?? deviceLanguage(),
     currency: stored('currency', CurrencySchema.options) ?? 'CAD',
-    haptics: stored('haptics', ON_OFF) ?? true,
-    priceDrops: stored('priceDrops', ON_OFF) ?? true,
-    holdReminders: stored('holdReminders', ON_OFF) ?? true,
+    haptics: storedSwitch('haptics'),
+    priceDrops: storedSwitch('priceDrops'),
+    holdReminders: storedSwitch('holdReminders'),
   }),
   reducers: {
     chosen: (state, { payload }: PayloadAction<Partial<Preferences>>) => ({ ...state, ...payload }),
