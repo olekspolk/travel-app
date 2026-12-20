@@ -20,9 +20,6 @@ import {
 
 const SavedFlightsSchema = SavedFlightSchema.array();
 
-/** The hearts and the Saved tab show one list, until the settings let the traveller pick USD. */
-export const LIST_CURRENCY = 'CAD';
-
 const savedQueries = api.enhanceEndpoints({ addTagTypes: ['Saved'] }).injectEndpoints({
   endpoints: (build) => ({
     /** `GET /api/saved`: the saved flights, newest first (docs/specs/mock-api.md, rule 22), kept live. */
@@ -47,34 +44,39 @@ type Dispatch = ThunkDispatch<State, unknown, UnknownAction>;
 
 /** Makes a change the API accepted part of the list. Lists still on their way don't know of it. */
 const keepChange =
-  (offerId: string, change: Change) => (dispatch: Dispatch, getState: () => State) => {
-    const { data: list } = savedQueries.endpoints.saved.select(LIST_CURRENCY)(getState());
+  ({ id, price: { currency } }: Offer, change: Change) =>
+  (dispatch: Dispatch, getState: () => State) => {
+    const { data: list } = savedQueries.endpoints.saved.select(currency)(getState());
     if (!list) return;
-    const flights = withChange(list.flights, offerId, change);
+    const flights = withChange(list.flights, id, change);
     dispatch(
       savedQueries.util.upsertQueryEntries(
-        [{ endpointName: 'saved', arg: LIST_CURRENCY, value: { flights, changes: {} } }],
+        [{ endpointName: 'saved', arg: currency, value: { flights, changes: {} } }],
         { ignoreEarlierFetches: true, keepRequestState: true },
       ),
     );
   };
 
-/** Shows a change while its request is on its way, then what the API made of it. */
+/**
+ * Shows a change while its request is on its way, then what the API made of it: in the list of the
+ * currency the offer is priced in, the one the traveller sees.
+ */
 async function showAtOnce(
-  { offerId, change }: { offerId: string; change: Change },
+  { offer, change }: { offer: Offer; change: Change },
   { dispatch, queryFulfilled }: { dispatch: Dispatch; queryFulfilled: Promise<{ data: null }> },
 ) {
+  const { currency } = offer.price;
   const setPending = (pending: Change | undefined) =>
     dispatch(
-      savedQueries.util.updateQueryData('saved', LIST_CURRENCY, ({ changes }) => {
-        changes[offerId] = pending;
+      savedQueries.util.updateQueryData('saved', currency, ({ changes }) => {
+        changes[offer.id] = pending;
       }),
     );
   // Holds on to the list, and the change in it, even if every screen that shows it is left meanwhile.
-  const list = dispatch(savedQueries.endpoints.saved.initiate(LIST_CURRENCY));
+  const list = dispatch(savedQueries.endpoints.saved.initiate(currency));
   setPending(change);
   const accepted = (await dataOf(queryFulfilled)) !== undefined;
-  if (accepted) dispatch(keepChange(offerId, change));
+  if (accepted) dispatch(keepChange(offer, change));
   setPending(undefined);
   dispatch(savedQueries.util.invalidateTags(['Saved']));
   list.unsubscribe();
@@ -90,22 +92,22 @@ const savedApi = savedQueries.injectEndpoints({
       transformResponse: () => null,
       onQueryStarted: (offer, lifecycle) => {
         const flight = { offer, savedPrice: offer.price, savedAt: new Date().toISOString() };
-        return showAtOnce({ offerId: offer.id, change: { kind: 'saved', flight } }, lifecycle);
+        return showAtOnce({ offer, change: { kind: 'saved', flight } }, lifecycle);
       },
     }),
     /** `DELETE /api/saved/:offerId`. */
-    remove: build.mutation<null, string>({
-      query: (offerId) => ({ url: urlOf(offerId), method: 'DELETE' }),
+    remove: build.mutation<null, Offer>({
+      query: ({ id }) => ({ url: urlOf(id), method: 'DELETE' }),
       transformResponse: () => null,
-      onQueryStarted: (offerId, lifecycle) =>
-        showAtOnce({ offerId, change: { kind: 'removed' } }, lifecycle),
+      onQueryStarted: (offer, lifecycle) =>
+        showAtOnce({ offer, change: { kind: 'removed' } }, lifecycle),
     }),
     /** `POST /api/saved/:offerId/restore`: puts a removed flight back as it was first saved. */
     restore: build.mutation<null, SavedFlight>({
       query: ({ offer }) => ({ url: `${urlOf(offer.id)}/restore`, method: 'POST' }),
       transformResponse: () => null,
       onQueryStarted: (flight, lifecycle) =>
-        showAtOnce({ offerId: flight.offer.id, change: { kind: 'restored', flight } }, lifecycle),
+        showAtOnce({ offer: flight.offer, change: { kind: 'restored', flight } }, lifecycle),
     }),
   }),
 });

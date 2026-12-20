@@ -22,7 +22,7 @@ export function useRemoval() {
       setLast((current) => (current === removal ? undefined : current));
     };
     setLast(removal);
-    const { error } = await removeFlight(flight.offer.id);
+    const { error } = await removeFlight(flight.offer);
     if (error) {
       forget();
       Alert.alert(t('removeFailed'));

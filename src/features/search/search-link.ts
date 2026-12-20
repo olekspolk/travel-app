@@ -1,4 +1,4 @@
-import { SearchQuerySchema, type SearchQuery } from '@contrail/contract';
+import { SearchQuerySchema, type Currency, type SearchQuery } from '@contrail/contract';
 
 /** A link's params, as the router reads them. */
 export type LinkParams = Record<string, string | string[] | undefined>;
@@ -8,8 +8,8 @@ const SearchLinkSchema = SearchQuerySchema.omit({ currency: true }).refine(
   (search) => search.from !== search.to,
 );
 
-/** The search a link's params ask for, priced in CAD; undefined if a value is missing or malformed. */
-export function searchOfLink(params: LinkParams): SearchQuery | undefined {
+/** The search a link's params ask for, in the traveller's currency; undefined if a value is missing or malformed. */
+export function searchOfLink(params: LinkParams, currency: Currency): SearchQuery | undefined {
   const parsed = SearchLinkSchema.safeParse(params);
-  return parsed.success ? { ...parsed.data, currency: 'CAD' } : undefined;
+  return parsed.success ? { ...parsed.data, currency } : undefined;
 }

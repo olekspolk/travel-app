@@ -6,8 +6,9 @@ import { useTranslation } from 'react-i18next';
 import { StyleSheet } from 'react-native';
 
 import { CardSkeletons, Message, useFlightTexts } from '@/shared';
+import { selectPreferences, useAppSelector } from '@/store';
 
-import { LIST_CURRENCY, useSavedQuery } from './api';
+import { useSavedQuery } from './api';
 import { isPending, shownFlights, type SavedList } from './saved-list';
 import { SavedRow } from './SavedRow';
 import { UndoBar } from './UndoBar';
@@ -31,12 +32,13 @@ function SavedAnswer() {
   // one is shown, also under a flight opened from it. `data` would keep the flights last shown while
   // the list loads again, but nothing would record a change to them.
   const shown = useSegments()[0] === 'saved';
+  const { currency } = useAppSelector(selectPreferences);
   const {
     currentData: list,
     isFetching,
     isError,
     refetch,
-  } = useSavedQuery(shown ? LIST_CURRENCY : skipToken, { refetchOnReconnect: true });
+  } = useSavedQuery(shown ? currency : skipToken, { refetchOnReconnect: true });
   if (list) return <SavedFlights list={list} />;
   if (isFetching) return <CardSkeletons label={t('loading')} cards={3} />;
   if (isError) {

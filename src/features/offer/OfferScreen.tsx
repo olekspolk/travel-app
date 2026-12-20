@@ -5,6 +5,7 @@ import { PlatformColor, ScrollView, StyleSheet, Text, View } from 'react-native'
 
 import { SaveButton } from '@/features/saved';
 import { CardSkeletons, endsOf, Message, useFlightTexts } from '@/shared';
+import { selectPreferences, useAppSelector } from '@/store';
 
 import { useOfferQuery } from './api';
 import { useActiveHoldsQuery, type TimedHold } from './hold-api';
@@ -30,7 +31,8 @@ export function OfferScreen({ offerId }: { offerId: string }) {
 /** Skeletons while the offer loads, the offer, or why there is none. */
 function OfferAnswer({ offerId }: { offerId: string }) {
   const { t } = useTranslation('offer');
-  const offer = useOfferQuery({ offerId, currency: 'CAD' }, { refetchOnReconnect: true });
+  const { currency } = useAppSelector(selectPreferences);
+  const offer = useOfferQuery({ offerId, currency }, { refetchOnReconnect: true });
   // Whether a fare is held already decides what the bar offers, so the screen waits for both.
   const holds = useActiveHoldsQuery(offerId);
   if (offer.currentData?.kind === 'not-found') return <Message text={t('notAvailable')} />;

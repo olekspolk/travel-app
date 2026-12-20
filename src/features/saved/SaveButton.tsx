@@ -4,8 +4,9 @@ import { useTranslation } from 'react-i18next';
 import { Alert, PlatformColor, Pressable, StyleSheet } from 'react-native';
 
 import { endsOf } from '@/shared';
+import { selectPreferences, useAppSelector } from '@/store';
 
-import { LIST_CURRENCY, useRemoveMutation, useSavedQuery, useSaveMutation } from './api';
+import { useRemoveMutation, useSavedQuery, useSaveMutation } from './api';
 import { isPending, shownFlights, type SavedList } from './saved-list';
 
 type Status = 'loading' | 'unknown' | 'saved' | 'not-saved' | 'saving' | 'removing';
@@ -20,9 +21,12 @@ function statusOf(offerId: string, list: SavedList | undefined, isFetching: bool
 /** Where the offer stands among the saved flights, and the tap that changes it. */
 function useSaving(offer: Offer) {
   const { t } = useTranslation('saved');
-  const { status, refetch } = useSavedQuery(LIST_CURRENCY, {
+  const { currency } = useAppSelector(selectPreferences);
+  const { status, refetch } = useSavedQuery(currency, {
     refetchOnReconnect: true,
-    selectFromResult: ({ data, isFetching }) => ({ status: statusOf(offer.id, data, isFetching) }),
+    selectFromResult: ({ currentData, isFetching }) => ({
+      status: statusOf(offer.id, currentData, isFetching),
+    }),
   });
   const [save] = useSaveMutation();
   const [remove] = useRemoveMutation();
@@ -33,7 +37,7 @@ function useSaving(offer: Offer) {
       return;
     }
     const saved = status === 'saved';
-    const { error } = saved ? await remove(offer.id) : await save(offer);
+    const { error } = saved ? await remove(offer) : await save(offer);
     if (error) Alert.alert(t(saved ? 'removeFailed' : 'saveFailed'));
   };
   return { status, toggle };

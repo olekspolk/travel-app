@@ -6,7 +6,7 @@ The traveller found an offer they like, but its price keeps moving. They need to
 
 ## Behaviour
 
-Terms are those of `GLOSSARY.md`. The data comes from the mock API (`docs/specs/mock-api.md`), priced in CAD until the settings feature lets the traveller pick USD.
+Terms are those of `GLOSSARY.md`. The data comes from the mock API (`docs/specs/mock-api.md`), priced in the currency picked in the settings (`docs/specs/settings.md`).
 
 ### The offer screen
 

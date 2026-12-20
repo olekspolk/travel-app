@@ -96,3 +96,14 @@ export const ws701 = offer(
   [segment('WS 701', [toronto, '10:30:00-05:00'], [vancouver, '12:55:00-08:00'])],
   { duration: 325, basic: 34200, seats: 15 },
 );
+
+/** AC 115 as the mock API prices it in USD. */
+export const ac115InUsd: Offer = {
+  ...ac115,
+  fares: [
+    { id: 'basic', price: { amount: 28397, currency: 'USD' } },
+    { id: 'standard', price: { amount: 33215, currency: 'USD' } },
+    { id: 'flex', price: { amount: 42997, currency: 'USD' } },
+  ],
+  price: { amount: 28397, currency: 'USD' },
+};

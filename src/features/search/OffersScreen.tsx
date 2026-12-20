@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { FlatList, PlatformColor, StyleSheet, Text, View } from 'react-native';
 
 import { CardSkeletons, Message, useFlightTexts } from '@/shared';
+import { selectPreferences, useAppSelector } from '@/store';
 
 import { useSearchQuery } from './api';
 import { LiveStatus } from './LiveStatus';
@@ -16,7 +17,8 @@ import { searchOfLink, type LinkParams } from './search-link';
 /** The offers of the search a link asks for (docs/specs/search.md, rules 11–20). */
 export function OffersScreen({ params }: { params: LinkParams }) {
   const { t } = useTranslation('search');
-  const search = searchOfLink(params);
+  const { currency } = useAppSelector(selectPreferences);
+  const search = searchOfLink(params, currency);
   if (!search) return <Message text={t('incompleteLink')} />;
   return (
     <>

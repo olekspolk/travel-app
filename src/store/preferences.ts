@@ -1,3 +1,4 @@
+import { CurrencySchema, type Currency } from '@contrail/contract';
 import { createSlice, type Dispatch, type PayloadAction } from '@reduxjs/toolkit';
 import { getLocales } from 'expo-localization';
 import { Settings } from 'react-native';
@@ -12,6 +13,7 @@ export type Language = (typeof LANGUAGES)[number];
 export type Preferences = {
   appearance: (typeof APPEARANCES)[number];
   language: Language;
+  currency: Currency;
 };
 
 /** The value iOS keeps for a preference; undefined without one, or for one the app doesn't know. */
@@ -29,6 +31,7 @@ export const preferencesSlice = createSlice({
   initialState: (): Preferences => ({
     appearance: stored('appearance', APPEARANCES) ?? 'system',
     language: stored('language', LANGUAGES) ?? deviceLanguage(),
+    currency: stored('currency', CurrencySchema.options) ?? 'CAD',
   }),
   reducers: {
     chosen: (state, { payload }: PayloadAction<Partial<Preferences>>) => ({ ...state, ...payload }),

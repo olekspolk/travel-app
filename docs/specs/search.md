@@ -6,7 +6,7 @@ The traveller wants one-way flights between two airports on one date and needs t
 
 ## Behaviour
 
-Terms are those of `GLOSSARY.md`. Searches go to the mock API (`docs/specs/mock-api.md`), priced in CAD until the settings feature lets the traveller pick USD.
+Terms are those of `GLOSSARY.md`. Searches go to the mock API (`docs/specs/mock-api.md`), priced in the currency picked in the settings (`docs/specs/settings.md`).
 
 ### The search form
 
