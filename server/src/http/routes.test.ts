@@ -78,6 +78,24 @@ describe('airports', () => {
 });
 
 describe('offers', () => {
+  test('gives offers a higher version after a restart, so clients take them for newer', async () => {
+    const search = async () => {
+      const { offers } = await bodyOf(
+        await get(`${torontoToVancouver}&currency=CAD`),
+        SearchSchema,
+      );
+      return offers.map((offer) => offer.version);
+    };
+    const before = await search();
+    await app.close();
+    jest.setSystemTime(new Date('2026-12-20T14:13:00Z'));
+    await start({ latencyMs: 0, errorRate: 0 });
+
+    const after = await search();
+
+    expect(Math.min(...after)).toBeGreaterThan(Math.max(...before));
+  });
+
   test.each([
     ['to', '/api/offers?from=YYZ&to=YYZ&date=2027-01-15&adults=1&cabin=economy&currency=CAD'],
     ['date', '/api/offers?from=YYZ&to=YVR&date=2026-12-19&adults=1&cabin=economy&currency=CAD'],

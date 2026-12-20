@@ -33,7 +33,7 @@ Terms are those of `GLOSSARY.md`. Searches go to the mock API (`docs/specs/mock-
 15. Prices show in the device's language, whole amounts without cents.
 16. The offers are ordered Best, Cheapest or Fastest, Best first. Best: fewest stops, then lowest price, then earliest departure. Cheapest: lowest price, then earliest departure. Fastest: shortest duration, then earliest departure. A live change re-orders them.
 17. While the search is open, each change the market sends updates its offer in place: price, seats left and status. A change older than the offer shown (a lower `version`) is ignored.
-18. The offers screen shows "Live" while the connection is up and "Reconnecting…" while it is down. After the connection comes back, the search loads again, since changes sent while it was down are lost. The price change still counts from the first load.
+18. The offers screen shows "Live" while the connection is up and "Reconnecting…" while it is down. After the connection comes back, the search loads again, since changes sent while it was down are lost, also when the mock API restarted meanwhile. The price change still counts from the first load.
 19. If the search fails, the offers screen shows "Couldn't load flights" and a Try again button. A search with no offers shows "No flights on this date".
 20. The offers screen opens from a link too: `travelapp:///search/offers?from=YYZ&to=YVR&date=2027-01-15&adults=1&cabin=economy`. A link with a missing or malformed value shows "This search link isn't complete" and no request is sent.
 

@@ -50,9 +50,13 @@ export type Market = {
   close(): void;
 };
 
-export function createMarket(): Market {
+/**
+ * Offers start at `firstVersion`. A market that replaces an earlier one needs a higher one, or
+ * clients take its offers for older copies.
+ */
+export function createMarket(firstVersion = 0): Market {
   const channels = createChannels();
-  const flights = createFlightBook(channels);
+  const flights = createFlightBook(channels, firstVersion);
   const holds = createHolds(flights, channels.send);
   const saved = createSavedFlights(flights);
 

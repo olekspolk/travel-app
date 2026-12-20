@@ -32,7 +32,7 @@ Terms are those of `GLOSSARY.md`. Prices are integers in minor units with a curr
 
 12. Every 5 to 15 seconds the market changes 1 to 3 **watched offers**: offers in a search made since the server started, or saved. A change either moves the Basic per-adult price by 3–8 % up or down, rounded to the whole dollar and kept within 50–200 % of its starting price, or lowers seats left by 1 or 2. Standard and Flex keep their difference to Basic.
 13. An offer whose seats left reach 0 is `sold-out`.
-14. Each change adds 1 to the offer's `version` and sends the whole offer on `search:<searchId>` for every search that contains it, and on `offer:<offerId>:CAD` and `offer:<offerId>:USD`, each in its channel's currency.
+14. Each change adds 1 to the offer's `version` and sends the whole offer on `search:<searchId>` for every search that contains it, and on `offer:<offerId>:CAD` and `offer:<offerId>:USD`, each in its channel's currency. Versions start higher every time the server starts, so an offer from before a restart is always the older copy.
 
 ### Holds
 
