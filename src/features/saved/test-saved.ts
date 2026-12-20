@@ -1,7 +1,7 @@
 // Saved flights as the mock API answers them (docs/specs/saved.md, Examples).
 
 import type { Offer, SavedFlight } from '@contrail/contract';
-import { screen, within } from '@testing-library/react-native';
+import { screen, waitFor, within } from '@testing-library/react-native';
 import { http, HttpResponse } from 'msw';
 
 import { config } from '@/config';
@@ -12,15 +12,20 @@ export const savedAt = (
   offer: Offer,
   amount: number,
   time = '2026-12-19T14:12:00.000Z',
-): SavedFlight => ({ offer, savedPrice: { amount, currency: 'CAD' }, savedAt: time });
+): SavedFlight => ({
+  offer,
+  savedPrice: { amount, currency: offer.price.currency },
+  savedAt: time,
+});
 
 /** Answers `GET /api/saved` with what `answer` returns. Returns the currencies asked for. */
-export function answerSaved(answer: () => Response | Promise<Response>) {
+export function answerSaved(answer: (currency: string | null) => Response | Promise<Response>) {
   const asked: (string | null)[] = [];
   server.use(
     http.get(`${config.apiUrl}/api/saved`, ({ request }) => {
-      asked.push(new URL(request.url).searchParams.get('currency'));
-      return answer();
+      const currency = new URL(request.url).searchParams.get('currency');
+      asked.push(currency);
+      return answer(currency);
     }),
   );
   return asked;
@@ -32,6 +37,16 @@ export const serveSaved = (...flights: SavedFlight[]) =>
 
 /** The row of a saved offer, to look inside. */
 export const row = (offer: Offer) => within(screen.getByTestId(`saved ${offer.id}`));
+
+export const emptyHeart = 'Save AC 115';
+export const filledHeart = 'Remove AC 115 from saved';
+export const heart = (name: string) => screen.getByRole('button', { name });
+
+/** The heart once the saved flights have loaded: until then it can't be tapped. */
+export async function readyHeart(name: string) {
+  await waitFor(() => expect(heart(name)).toBeEnabled());
+  return heart(name);
+}
 
 /** The flight numbers of the rows, top to bottom. */
 export const flightNumbersShown = () =>

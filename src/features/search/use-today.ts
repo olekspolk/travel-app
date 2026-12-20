@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { AppState } from 'react-native';
+
+import { onForeground } from '@/shared';
 
 import { calendarDateOf } from './search-form';
 
@@ -9,13 +10,12 @@ import { calendarDateOf } from './search-form';
  */
 export function useToday(): string {
   const [today, setToday] = useState(() => calendarDateOf(new Date()));
-  useEffect(() => {
-    const subscription = AppState.addEventListener('change', (state) => {
-      if (state === 'active') setToday(calendarDateOf(new Date()));
-    });
-    return () => {
-      subscription.remove();
-    };
-  }, []);
+  useEffect(
+    () =>
+      onForeground(() => {
+        setToday(calendarDateOf(new Date()));
+      }),
+    [],
+  );
   return today;
 }

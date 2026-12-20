@@ -10,19 +10,17 @@ import { ac115, ws701 } from '@/test/offers';
 import { torontoToVancouverLink } from '@/test/searches';
 
 import { fakeSavedApi } from './fake-saved-api';
-import { flightNumbersShown, row, savedAt } from './test-saved';
+import {
+  emptyHeart,
+  filledHeart,
+  flightNumbersShown,
+  heart,
+  readyHeart,
+  row,
+  savedAt,
+} from './test-saved';
 
 const open = (initialUrl: string) => renderRouter('./src/app', { initialUrl });
-
-const emptyHeart = 'Save AC 115';
-const filledHeart = 'Remove AC 115 from saved';
-const heart = (name: string) => screen.getByRole('button', { name });
-
-/** The heart once the saved flights have loaded: until then it can't be tapped. */
-async function readyHeart(name: string) {
-  await waitFor(() => expect(heart(name)).toBeEnabled());
-  return heart(name);
-}
 
 // An alert is a native view: here, what the traveller would read in it.
 beforeEach(() => {

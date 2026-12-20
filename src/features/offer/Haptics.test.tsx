@@ -2,14 +2,13 @@
 
 import { userEvent } from '@testing-library/react-native';
 import { notificationAsync, NotificationFeedbackType, selectionAsync } from 'expo-haptics';
-import { renderRouter, screen } from 'expo-router/testing-library';
+import { screen } from 'expo-router/testing-library';
 import { HttpResponse } from 'msw';
 import { Settings } from 'react-native';
 
-import { ac115 } from '@/test/offers';
 import { unavailable } from '@/test/server';
 
-import { answerHolding, linkTo, makeHold, serveOffer } from './test-offer';
+import { answerHolding, makeHold, open, pressHold, serveOffer } from './test-offer';
 
 // The Taptic Engine is a native module's.
 jest.mock('expo-haptics', () => ({
@@ -18,14 +17,11 @@ jest.mock('expo-haptics', () => ({
   selectionAsync: jest.fn(),
 }));
 
-async function open() {
+beforeEach(() => {
   serveOffer();
-  await renderRouter('./src/app', { initialUrl: linkTo(ac115) });
-  await screen.findByText('AC 115');
-}
+});
 
 const fare = (name: RegExp) => screen.getByRole('radio', { name });
-const pressHold = () => userEvent.press(screen.getByRole('button', { name: 'Hold for 20 min' }));
 
 test('gives a light tap for another fare, none for the one already chosen', async () => {
   await open();

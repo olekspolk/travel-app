@@ -14,7 +14,7 @@ import { ac115, ac115At, ws701 } from '@/test/offers';
 import { torontoToVancouverLink } from '@/test/searches';
 
 import { fakeSavedApi } from './fake-saved-api';
-import { savedAt, serveSaved } from './test-saved';
+import { emptyHeart, filledHeart, readyHeart, savedAt, serveSaved } from './test-saved';
 
 const channel = channelOf.saved('CAD');
 
@@ -134,12 +134,8 @@ describe('permission', () => {
   const saveAc115 = async () => {
     await renderRouter('./src/app', { initialUrl: torontoToVancouverLink });
     await screen.findByText('AC 115');
-    const heart = screen.getByRole('button', { name: 'Save AC 115' });
-    await waitFor(() => expect(heart).toBeEnabled());
-    await userEvent.press(heart);
-    await waitFor(() =>
-      expect(screen.getByRole('button', { name: 'Remove AC 115 from saved' })).toBeEnabled(),
-    );
+    await userEvent.press(await readyHeart(emptyHeart));
+    await readyHeart(filledHeart);
   };
 
   beforeEach(() => {

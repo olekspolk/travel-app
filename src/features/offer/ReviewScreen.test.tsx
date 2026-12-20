@@ -14,17 +14,19 @@ import { server, unavailable } from '@/test/server';
 import { channelOf } from '@contrail/contract';
 
 import {
+  answerAlert,
+  answerRelease,
   holdBar,
   holdOfAc115,
   linkTo,
   makeHold,
   passInBackground,
+  press,
   serveHold,
   serveOffer,
 } from './test-offer';
 
 const linkToHold = '/search/holds/h1';
-const press = (name: string) => userEvent.press(screen.getByRole('button', { name }));
 
 /** Opens the review of a hold made at 2:12 p.m. on the device's clock, from its link. */
 async function openReview() {
@@ -33,24 +35,6 @@ async function openReview() {
   serveHold(holdOfAc115());
   await renderRouter('./src/app', { initialUrl: linkToHold });
   await screen.findByText('Toronto → Vancouver');
-}
-
-/** Answers `DELETE /api/holds/h1`. Returns how many times it was asked. */
-function answerRelease(answer: () => Response | Promise<Response>) {
-  const asked: unknown[] = [];
-  server.use(
-    http.delete(`${config.apiUrl}/api/holds/:holdId`, ({ params }) => {
-      asked.push(params.holdId);
-      return answer();
-    }),
-  );
-  return asked;
-}
-
-/** Answers the system's question with the button that has this text. */
-async function answerAlert(text: string) {
-  const [, , buttons = []] = jest.mocked(Alert.alert).mock.lastCall ?? [];
-  await act(() => buttons.find((button) => button.text === text)?.onPress?.());
 }
 
 beforeEach(() => {

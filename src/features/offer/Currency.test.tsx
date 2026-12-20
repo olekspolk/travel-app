@@ -1,30 +1,26 @@
 // An offer and its hold in the currency the traveller picks (docs/specs/settings.md, rules 7–9).
 
-import { userEvent } from '@testing-library/react-native';
 import { router } from 'expo-router';
-import { act, renderRouter, screen, waitFor } from 'expo-router/testing-library';
+import { act, screen, waitFor } from 'expo-router/testing-library';
 import { HttpResponse } from 'msw';
 
 import { ac115, ac115InUsd } from '@/test/offers';
 import { pickUsDollars } from '@/test/settings';
 import { unavailable } from '@/test/server';
 
-import { answerHolding, answerOffer, holdBar, linkTo, makeHold, serveOffer } from './test-offer';
+import {
+  answerHolding,
+  answerOffer,
+  holdBar,
+  makeHold,
+  open,
+  pressHold,
+  serveOffer,
+} from './test-offer';
 
 /** AC 115 as it is in the currency each request asks for. */
-const serveInBoth = () => {
-  const asked = answerOffer(() =>
-    HttpResponse.json(asked.at(-1)?.currency === 'USD' ? ac115InUsd : ac115),
-  );
-  return asked;
-};
-
-async function open() {
-  await renderRouter('./src/app', { initialUrl: linkTo(ac115) });
-  await screen.findByText('AC 115');
-}
-
-const pressHold = () => userEvent.press(holdBar().getByRole('button', { name: 'Hold for 20 min' }));
+const serveInBoth = () =>
+  answerOffer((currency) => HttpResponse.json(currency === 'USD' ? ac115InUsd : ac115));
 
 /** Picks US dollars in the Settings tab, and comes back to the offer. */
 async function changeToUsd() {

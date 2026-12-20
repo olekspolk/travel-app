@@ -2,7 +2,7 @@
 
 import { userEvent } from '@testing-library/react-native';
 import { router } from 'expo-router';
-import { act, renderRouter, screen, waitFor } from 'expo-router/testing-library';
+import { act, screen, waitFor } from 'expo-router/testing-library';
 import { http, HttpResponse } from 'msw';
 
 import { config } from '@/config';
@@ -10,7 +10,7 @@ import { fakeSocketServer } from '@/test/fake-socket-server';
 import { ac115, ac115At } from '@/test/offers';
 import { server, unavailable } from '@/test/server';
 
-import { channelOf, type Offer } from '@contrail/contract';
+import { channelOf } from '@contrail/contract';
 
 import {
   holdBar,
@@ -19,18 +19,14 @@ import {
   holdOfAc115,
   linkTo,
   makeHold,
+  open,
   passInBackground,
+  pressHold,
   serveHold,
   serveOffer,
 } from './test-offer';
 
-async function open(offer: Offer = ac115) {
-  await renderRouter('./src/app', { initialUrl: linkTo(offer) });
-  await screen.findByText('AC 115');
-}
-
 const button = (name: string) => holdBar().getByRole('button', { name });
-const pressHold = () => userEvent.press(button('Hold for 20 min'));
 const pickFare = (name: RegExp) => userEvent.press(screen.getByRole('radio', { name }));
 
 /** Goes back to the search form, and lets the app drop what only the offer's screen used. */

@@ -38,7 +38,7 @@ let listeners: (() => void)[] = [];
 let handler: Handler | null = null;
 
 export function resetNotifications() {
-  state = { ...atFirst, shown: [], scheduled: [] };
+  state = { ...atFirst };
   listeners = [];
 }
 

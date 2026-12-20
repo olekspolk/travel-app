@@ -18,6 +18,7 @@ import { api, streamUpdates } from '@/store';
 
 import { showRefusedPrice } from './api';
 import { NOT_FOUND, okOrNotFound } from './not-found';
+import { takeBackReminder } from './use-hold-reminder';
 
 /** A hold with its end on this device's clock, however wrong that clock is. */
 export type TimedHold = Hold & {
@@ -167,6 +168,7 @@ const holdApi = holdQueries.injectEndpoints({
             if (shown.kind === 'found') shown.hold.status = 'released';
           }),
         );
+        await takeBackReminder(holdId);
       },
     }),
   }),

@@ -1,13 +1,21 @@
 import type { Offer } from '@contrail/contract';
 import { useTranslation } from 'react-i18next';
 
-import { askToNotify, notify } from '@/notifications';
+import { askToNotify, notify, takeBack, takeBackAllSet } from '@/notifications';
 import { endsOf, useFlightTexts } from '@/shared';
 import { selectPreferences, useAppSelector } from '@/store';
 
 import type { TimedHold } from './hold-api';
 
 const BEFORE_END_MS = 5 * 60_000;
+
+// A reminder is a notice with its hold's id.
+
+/** Takes back the reminder of a hold that was released. */
+export const takeBackReminder = (holdId: string) => takeBack(holdId);
+
+/** Takes back every reminder: the app sets no other notices for later. */
+export const takeBackHoldReminders = () => takeBackAllSet();
 
 /** Sets a reminder before a hold of the offer ends, if the traveller wants them (docs/specs/settings.md). */
 export function useHoldReminder(offer: Offer) {

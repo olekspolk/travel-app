@@ -2,7 +2,8 @@ import { Button, Section, Text } from '@expo/ui/swift-ui';
 import { useTranslation } from 'react-i18next';
 import { Linking } from 'react-native';
 
-import { takeBackAllSet, useNotificationPermission } from '@/notifications';
+import { takeBackHoldReminders } from '@/features/offer';
+import { useNotificationPermission } from '@/notifications';
 
 import { SettingSwitch } from './SettingSwitch';
 
@@ -13,16 +14,18 @@ export function NotificationsSection() {
   return (
     <Section title={t('notifications')} footer={<Text>{t('notificationsHint')}</Text>}>
       <SettingSwitch setting="priceDrops" />
-      <SettingSwitch setting="holdReminders" onSwitchedOff={takeBackAllSet} />
-      {refused ? <Text>{t('notificationsOff')}</Text> : null}
+      <SettingSwitch setting="holdReminders" onSwitchedOff={takeBackHoldReminders} />
       {refused ? (
-        <Button
-          testID="allowNotifications"
-          label={t('openIosSettings')}
-          onPress={() => {
-            void Linking.openSettings();
-          }}
-        />
+        <>
+          <Text>{t('notificationsOff')}</Text>
+          <Button
+            testID="allowNotifications"
+            label={t('openIosSettings')}
+            onPress={() => {
+              void Linking.openSettings();
+            }}
+          />
+        </>
       ) : null}
     </Section>
   );

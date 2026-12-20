@@ -5,6 +5,7 @@ export { dataOf } from './data-of';
 export { useFlightTexts } from './flight-texts';
 export { useHaptics } from './haptics';
 export { Message } from './Message';
+export { onForeground } from './on-foreground';
 export { PillButton } from './PillButton';
 export { endsOf, newerOffer, newestOf } from './offer';
 export { sharedStrings } from './strings';

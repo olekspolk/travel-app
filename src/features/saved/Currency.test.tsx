@@ -1,6 +1,6 @@
 // The saved flights in the currency the traveller picks (docs/specs/settings.md, rules 7–8).
 
-import { channelOf, type SavedFlight } from '@contrail/contract';
+import { channelOf } from '@contrail/contract';
 import { userEvent } from '@testing-library/react-native';
 import { router } from 'expo-router';
 import { act, renderRouter, screen, waitFor } from 'expo-router/testing-library';
@@ -14,17 +14,23 @@ import { torontoToVancouverLink } from '@/test/searches';
 import { pickUsDollars } from '@/test/settings';
 
 import { fakeSavedApi } from './fake-saved-api';
-import { answerSaved, flightNumbersShown, row, savedAt } from './test-saved';
+import {
+  answerSaved,
+  emptyHeart,
+  filledHeart,
+  flightNumbersShown,
+  heart,
+  readyHeart,
+  row,
+  savedAt,
+} from './test-saved';
 
-const inUsd: SavedFlight = {
-  ...savedAt(ac115InUsd, 29273),
-  savedPrice: { amount: 29273, currency: 'USD' },
-};
+const inUsd = savedAt(ac115InUsd, 29273);
 
 test('tells the change since saved in the new currency, kept live', async () => {
   const socketServer = fakeSocketServer();
-  const asked = answerSaved(() =>
-    HttpResponse.json([asked.at(-1) === 'USD' ? inUsd : savedAt(ac115, 40100)]),
+  answerSaved((currency) =>
+    HttpResponse.json([currency === 'USD' ? inUsd : savedAt(ac115, 40100)]),
   );
   await renderRouter('./src/app', { initialUrl: '/saved' });
   expect(await screen.findByText('↓ $12 since saved')).toBeOnTheScreen();
@@ -44,7 +50,7 @@ test('tells the change since saved in the new currency, kept live', async () => 
 
 test('removes a flight, and puts it back, in US dollars', async () => {
   Settings.set({ currency: 'USD' });
-  fakeSavedApi({ flights: [{ ...inUsd, savedPrice: ac115InUsd.price }], offers: [ac115InUsd] });
+  fakeSavedApi({ flights: [savedAt(ac115InUsd, 28397)], offers: [ac115InUsd] });
   await renderRouter('./src/app', { initialUrl: '/saved' });
   await screen.findByText(/^AC 115/);
 
@@ -61,11 +67,10 @@ test('fills the heart at once in US dollars too', async () => {
   const api = fakeSavedApi({ offers: [ac115InUsd] });
   await renderRouter('./src/app', { initialUrl: torontoToVancouverLink });
   await screen.findByText('AC 115');
-  const empty = await screen.findByRole('button', { name: 'Save AC 115' });
-  await waitFor(() => expect(empty).toBeEnabled());
+  const empty = await readyHeart(emptyHeart);
   api.holdBack();
 
   await userEvent.press(empty);
 
-  expect(await screen.findByRole('button', { name: 'Remove AC 115 from saved' })).toBeOnTheScreen();
+  expect(heart(filledHeart)).toBeOnTheScreen();
 });

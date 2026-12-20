@@ -5,7 +5,7 @@ import { I18nextProvider, initReactI18next, useTranslation } from 'react-i18next
 import { selectPreferences, useAppSelector, type Language } from '@/store';
 
 /** A feature's strings: French has every key English has. */
-export type Strings<Keys extends string> = { en: Record<Keys, string>; fr: Record<Keys, string> };
+export type Strings<Keys extends string> = Record<Language, Record<Keys, string>>;
 
 function createTranslations(namespaces: Record<string, Strings<string>>, first: Language): I18n {
   const translations = createInstance();
@@ -35,7 +35,7 @@ export function TranslationProvider({
   const { language } = useAppSelector(selectPreferences);
   const [translations] = useState(() => createTranslations(namespaces, language));
   useLayoutEffect(() => {
-    void translations.changeLanguage(language);
+    if (translations.language !== language) void translations.changeLanguage(language);
   }, [translations, language]);
   return <I18nextProvider i18n={translations}>{children}</I18nextProvider>;
 }

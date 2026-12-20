@@ -1,8 +1,10 @@
 // AC 115 opened on its own, as the mock API answers it (docs/specs/offer.md, Examples).
 
 import type { Hold, Offer } from '@contrail/contract';
-import { act, screen, within } from '@testing-library/react-native';
+import { userEvent, within } from '@testing-library/react-native';
+import { act, renderRouter, screen } from 'expo-router/testing-library';
 import { http, HttpResponse } from 'msw';
+import { Alert } from 'react-native';
 
 import { config } from '@/config';
 import { ac115 } from '@/test/offers';
@@ -11,21 +13,28 @@ import { server } from '@/test/server';
 /** The link that opens an offer's screen. */
 export const linkTo = (offer: Offer) => `/search/offers/${offer.id}` as const;
 
+/** Opens an offer's screen from its link, and waits for the offer. */
+export async function open(offer: Offer = ac115) {
+  await renderRouter('./src/app', { initialUrl: linkTo(offer) });
+  await screen.findByText('AC 115');
+}
+
+export const press = (name: string) => userEvent.press(screen.getByRole('button', { name }));
+export const pressHold = () => press('Hold for 20 min');
+
 /** The bar at the bottom of the offer's screen. */
 export const holdBar = () => within(screen.getByTestId('hold-bar'));
 
 /** Answers `GET /api/offers/:offerId` with what `answer` returns, for an offer nobody holds or saved. */
-export function answerOffer(answer: () => Response | Promise<Response>) {
+export function answerOffer(answer: (currency: string | null) => Response | Promise<Response>) {
   const asked: { offerId: unknown; currency: string | null }[] = [];
   server.use(
     http.get(`${config.apiUrl}/api/holds`, () => HttpResponse.json([])),
     http.get(`${config.apiUrl}/api/saved`, () => HttpResponse.json([])),
     http.get(`${config.apiUrl}/api/offers/:offerId`, ({ request, params }) => {
-      asked.push({
-        offerId: params.offerId,
-        currency: new URL(request.url).searchParams.get('currency'),
-      });
-      return answer();
+      const currency = new URL(request.url).searchParams.get('currency');
+      asked.push({ offerId: params.offerId, currency });
+      return answer(currency);
     }),
   );
   return asked;
@@ -88,3 +97,23 @@ export const makeHold = (hold: Hold = holdOfAc115()) =>
     serveHold(hold);
     return HttpResponse.json(hold, { status: 201 });
   });
+
+/** Answers `DELETE /api/holds/h1`. Returns how many times it was asked. */
+export function answerRelease(answer: () => Response | Promise<Response>) {
+  const asked: unknown[] = [];
+  server.use(
+    http.delete(`${config.apiUrl}/api/holds/:holdId`, ({ params }) => {
+      asked.push(params.holdId);
+      return answer();
+    }),
+  );
+  return asked;
+}
+
+/** Answers the system's question with the button that has this text. */
+export async function answerAlert(text: string) {
+  const [, , buttons = []] = jest.mocked(Alert.alert).mock.lastCall ?? [];
+  await act(() => {
+    buttons.find((button) => button.text === text)?.onPress?.();
+  });
+}
