@@ -1,11 +1,17 @@
 import { createSlice, type Dispatch, type PayloadAction } from '@reduxjs/toolkit';
+import { getLocales } from 'expo-localization';
 import { Settings } from 'react-native';
 
 export const APPEARANCES = ['system', 'light', 'dark'] as const;
 
+/** The languages the app speaks (docs/adr/0006-translations-with-i18next.md). */
+export const LANGUAGES = ['en', 'fr'] as const;
+export type Language = (typeof LANGUAGES)[number];
+
 /** What the traveller chose in the settings, or what holds until they do (docs/specs/settings.md). */
 export type Preferences = {
   appearance: (typeof APPEARANCES)[number];
+  language: Language;
 };
 
 /** The value iOS keeps for a preference; undefined without one, or for one the app doesn't know. */
@@ -14,11 +20,15 @@ function stored<Value>(key: keyof Preferences, known: readonly Value[]): Value |
   return known.find((each) => each === value);
 }
 
+/** French when it is the device's first language, English otherwise. */
+const deviceLanguage = (): Language => (getLocales().at(0)?.languageCode === 'fr' ? 'fr' : 'en');
+
 export const preferencesSlice = createSlice({
   name: 'preferences',
   // Read when the store is made, so the first screen already follows them.
   initialState: (): Preferences => ({
     appearance: stored('appearance', APPEARANCES) ?? 'system',
+    language: stored('language', LANGUAGES) ?? deviceLanguage(),
   }),
   reducers: {
     chosen: (state, { payload }: PayloadAction<Partial<Preferences>>) => ({ ...state, ...payload }),

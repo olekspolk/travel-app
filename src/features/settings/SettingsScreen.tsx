@@ -4,12 +4,19 @@ import { Stack } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet } from 'react-native';
 
-import { APPEARANCES, choose, selectPreferences, useAppDispatch, useAppSelector } from '@/store';
+import {
+  APPEARANCES,
+  choose,
+  LANGUAGES,
+  selectPreferences,
+  useAppDispatch,
+  useAppSelector,
+} from '@/store';
 
 /** What the traveller can choose, in the system's own form (docs/specs/settings.md). */
 export function SettingsScreen() {
   const { t } = useTranslation('settings');
-  const { appearance } = useAppSelector(selectPreferences);
+  const { appearance, language } = useAppSelector(selectPreferences);
   const dispatch = useAppDispatch();
   return (
     <>
@@ -27,6 +34,23 @@ export function SettingsScreen() {
               modifiers={[pickerStyle('segmented')]}
             >
               {APPEARANCES.map((each) => (
+                <Text key={each} modifiers={[tag(each)]}>
+                  {t(each)}
+                </Text>
+              ))}
+            </Picker>
+          </Section>
+          <Section>
+            <Picker
+              testID="language"
+              label={t('language')}
+              selection={language}
+              onSelectionChange={(chosen) => {
+                dispatch(choose({ language: chosen }));
+              }}
+              modifiers={[pickerStyle('menu')]}
+            >
+              {LANGUAGES.map((each) => (
                 <Text key={each} modifiers={[tag(each)]}>
                   {t(each)}
                 </Text>

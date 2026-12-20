@@ -6,6 +6,10 @@ const en = {
   system: 'System',
   light: 'Light',
   dark: 'Dark',
+  language: 'Language',
+  // Each language in its own words.
+  en: 'English',
+  fr: 'Français',
 };
 
 export const settingsStrings: Strings<keyof typeof en> = {
@@ -16,5 +20,8 @@ export const settingsStrings: Strings<keyof typeof en> = {
     system: 'Système',
     light: 'Clair',
     dark: 'Sombre',
+    language: 'Langue',
+    en: 'English',
+    fr: 'Français',
   },
 };

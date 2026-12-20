@@ -1,20 +1,13 @@
-import { getLocales } from 'expo-localization';
 import { createInstance, type i18n as I18n } from 'i18next';
-import { useState, type ReactNode } from 'react';
+import { useLayoutEffect, useState, type ReactNode } from 'react';
 import { I18nextProvider, initReactI18next, useTranslation } from 'react-i18next';
 
-/** The languages the app speaks (docs/adr/0006-translations-with-i18next.md). */
-type Language = 'en' | 'fr';
+import { selectPreferences, useAppSelector, type Language } from '@/store';
 
 /** A feature's strings: French has every key English has. */
 export type Strings<Keys extends string> = { en: Record<Keys, string>; fr: Record<Keys, string> };
 
-/** French when it is the device's first language, English otherwise. */
-function deviceLanguage(): Language {
-  return getLocales().at(0)?.languageCode === 'fr' ? 'fr' : 'en';
-}
-
-function createTranslations(namespaces: Record<string, Strings<string>>): I18n {
+function createTranslations(namespaces: Record<string, Strings<string>>, first: Language): I18n {
   const translations = createInstance();
   const inLanguage = (language: Language) =>
     Object.fromEntries(
@@ -22,7 +15,7 @@ function createTranslations(namespaces: Record<string, Strings<string>>): I18n {
     );
   const resources = { en: inLanguage('en'), fr: inLanguage('fr') };
   void translations.use(initReactI18next).init({
-    lng: deviceLanguage(),
+    lng: first,
     fallbackLng: 'en',
     resources,
     initAsync: false,
@@ -31,7 +24,7 @@ function createTranslations(namespaces: Record<string, Strings<string>>): I18n {
   return translations;
 }
 
-/** Gives the app its translations, one namespace per feature. Each mount starts afresh, as tests need. */
+/** Gives the app its translations in the language of its settings, one namespace per feature. Each mount starts afresh, as tests need. */
 export function TranslationProvider({
   namespaces,
   children,
@@ -39,7 +32,11 @@ export function TranslationProvider({
   namespaces: Record<string, Strings<string>>;
   children: ReactNode;
 }) {
-  const [translations] = useState(() => createTranslations(namespaces));
+  const { language } = useAppSelector(selectPreferences);
+  const [translations] = useState(() => createTranslations(namespaces, language));
+  useLayoutEffect(() => {
+    void translations.changeLanguage(language);
+  }, [translations, language]);
   return <I18nextProvider i18n={translations}>{children}</I18nextProvider>;
 }
 
