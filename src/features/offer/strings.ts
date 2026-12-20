@@ -21,6 +21,13 @@ const en = {
   pricedFor: '{{currency}} · {{adults}}',
   wentUp: '{{fare}} went up by {{amount}}',
   wentDown: '{{fare}} went down by {{amount}}',
+  hold: 'Hold for 20 min',
+  holding: 'Holding…',
+  held: '{{price}} held',
+  holdFailed: "Couldn't hold the price",
+  priceChanged: 'The price changed before we could hold it',
+  soldOut: 'Sold out',
+  notEnoughSeats: 'Not enough seats',
 };
 
 export const offerStrings: Strings<keyof typeof en> = {
@@ -46,5 +53,12 @@ export const offerStrings: Strings<keyof typeof en> = {
     pricedFor: '{{currency}} · {{adults}}',
     wentUp: '{{fare}} a augmenté de {{amount}}',
     wentDown: '{{fare}} a baissé de {{amount}}',
+    hold: 'Retenir 20 min',
+    holding: 'En cours…',
+    held: '{{price}} retenus',
+    holdFailed: 'Impossible de retenir le prix',
+    priceChanged: 'Le prix a changé avant que nous puissions le retenir',
+    soldOut: 'Complet',
+    notEnoughSeats: 'Pas assez de places',
   },
 };

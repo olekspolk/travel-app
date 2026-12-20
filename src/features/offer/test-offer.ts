@@ -1,6 +1,6 @@
 // AC 115 opened on its own, as the mock API answers it (docs/specs/offer.md, Examples).
 
-import type { Offer } from '@contrail/contract';
+import type { Hold, Offer } from '@contrail/contract';
 import { http, HttpResponse } from 'msw';
 
 import { config } from '@/config';
@@ -8,12 +8,13 @@ import { ac115 } from '@/test/offers';
 import { server } from '@/test/server';
 
 /** The link that opens an offer's screen. */
-export const linkTo = (offer: Offer) => `/search/offers/${offer.id}`;
+export const linkTo = (offer: Offer) => `/search/offers/${offer.id}` as const;
 
-/** Answers `GET /api/offers/:offerId` with an offer, or with what `answer` returns. */
+/** Answers `GET /api/offers/:offerId` with what `answer` returns, for an offer nobody holds. */
 export function answerOffer(answer: () => Response | Promise<Response>) {
   const asked: { offerId: unknown; currency: string | null }[] = [];
   server.use(
+    http.get(`${config.apiUrl}/api/holds`, () => HttpResponse.json([])),
     http.get(`${config.apiUrl}/api/offers/:offerId`, ({ request, params }) => {
       asked.push({
         offerId: params.offerId,
@@ -27,6 +28,52 @@ export function answerOffer(answer: () => Response | Promise<Response>) {
 
 /** Answers the offer's screen with `offer`, by default AC 115. */
 export const serveOffer = (offer: Offer = ac115) => answerOffer(() => HttpResponse.json(offer));
+
+const MINUTE = 60_000;
+
+/** AC 115 Standard, just held for 20 minutes. */
+export function holdOfAc115(changes: Partial<Hold> = {}): Hold {
+  const now = Date.now();
+  return {
+    id: 'h1',
+    offerId: ac115.id,
+    fareId: 'standard',
+    price: { amount: 45500, currency: 'CAD' },
+    status: 'active',
+    expiresAt: new Date(now + 20 * MINUTE).toISOString(),
+    serverTime: new Date(now).toISOString(),
+    ...changes,
+  };
+}
+
+/** Answers with holds the mock API already has, newest first: AC 115's active ones, and by id. */
+export function serveHold(...holds: Hold[]) {
+  server.use(
+    http.get(`${config.apiUrl}/api/holds`, () => HttpResponse.json(holds)),
+    ...holds.map((hold) =>
+      http.get(`${config.apiUrl}/api/holds/${hold.id}`, () => HttpResponse.json(hold)),
+    ),
+  );
+}
+
+/** Answers each `POST /api/holds` with what `answer` returns. Returns the requests, as they arrive. */
+export function answerHolding(answer: () => Response | Promise<Response>) {
+  const asked: { key: string | null; body: unknown }[] = [];
+  server.use(
+    http.post(`${config.apiUrl}/api/holds`, async ({ request }) => {
+      asked.push({ key: request.headers.get('Idempotency-Key'), body: await request.json() });
+      return answer();
+    }),
+  );
+  return asked;
+}
+
+/** Makes the hold the traveller asks for. */
+export const makeHold = (hold: Hold = holdOfAc115()) =>
+  answerHolding(() => {
+    serveHold(hold);
+    return HttpResponse.json(hold, { status: 201 });
+  });
 
 /** AC 115 after the market moved its Basic price; Standard and Flex keep their difference to it. */
 export function ac115At(basic: number, version: number): Offer {

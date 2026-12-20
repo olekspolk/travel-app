@@ -4,26 +4,80 @@ import { useTranslation } from 'react-i18next';
 import { PlatformColor, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { useFlightTexts } from '@/shared';
+import { PillButton, useFlightTexts } from '@/shared';
 
+import type { TimedHold } from './hold-api';
 import { fareOf } from './offer-fares';
+import type { HoldState } from './use-hold';
 
-/** The glass bar at the bottom: the chosen fare's price for all the adults. */
-export function HoldBar({ offer, fareId }: { offer: Offer; fareId: FareId }) {
-  const { t } = useTranslation('offer');
-  const texts = useFlightTexts();
+/** The glass bar at the bottom: the chosen fare's price and its hold. */
+export function HoldBar({
+  offer,
+  fareId,
+  state,
+}: {
+  offer: Offer;
+  fareId: FareId;
+  state: HoldState;
+}) {
   const { bottom } = useSafeAreaInsets();
-  const { price } = fareOf(offer.fares, fareId);
   return (
     <GlassView testID="hold-bar" style={[styles.bar, { bottom: Math.max(bottom, 12) }]}>
-      <View style={styles.texts}>
-        <Text style={styles.price}>{texts.price(price)}</Text>
-        <Text style={styles.secondary}>
-          {t('pricedFor', { currency: price.currency, adults: texts.adults(offer.adults) })}
-        </Text>
-      </View>
+      {state.status === 'held' ? (
+        <HeldFare hold={state.hold} />
+      ) : (
+        <FareToHold offer={offer} fareId={fareId} state={state} />
+      )}
     </GlassView>
   );
+}
+
+function HeldFare({ hold }: { hold: TimedHold }) {
+  const { t } = useTranslation('offer');
+  const texts = useFlightTexts();
+  return (
+    <View style={styles.texts}>
+      <Text style={styles.held}>{t('held', { price: texts.price(hold.price) })}</Text>
+    </View>
+  );
+}
+
+type OpenState = Exclude<HoldState, { status: 'held' }>;
+
+function FareToHold({ offer, fareId, state }: { offer: Offer; fareId: FareId; state: OpenState }) {
+  const { t } = useTranslation('offer');
+  const texts = useFlightTexts();
+  const { price } = fareOf(offer.fares, fareId);
+  const notice = noticeOf(state);
+  return (
+    <>
+      {notice ? <Text style={styles.notice}>{t(notice)}</Text> : null}
+      <View style={styles.row}>
+        <View style={styles.texts}>
+          <Text style={styles.price}>{texts.price(price)}</Text>
+          <Text style={styles.secondary}>
+            {t('pricedFor', { currency: price.currency, adults: texts.adults(offer.adults) })}
+          </Text>
+        </View>
+        <HoldButton offer={offer} state={state} />
+      </View>
+    </>
+  );
+}
+
+function noticeOf({ status }: OpenState) {
+  if (status === 'failed') return 'holdFailed';
+  if (status === 'price-changed') return 'priceChanged';
+  return undefined;
+}
+
+function HoldButton({ offer, state }: { offer: Offer; state: OpenState }) {
+  const { t } = useTranslation('offer');
+  if (state.status === 'pending') return <PillButton label={t('holding')} disabled />;
+  if (state.status === 'failed') return <PillButton label={t('tryAgain')} onPress={state.retry} />;
+  if (offer.seatsLeft === 0) return <PillButton label={t('soldOut')} disabled />;
+  if (offer.seatsLeft < offer.adults) return <PillButton label={t('notEnoughSeats')} disabled />;
+  return <PillButton label={t('hold')} onPress={state.place} />;
 }
 
 const styles = StyleSheet.create({
@@ -31,15 +85,16 @@ const styles = StyleSheet.create({
     position: 'absolute',
     left: 12,
     right: 12,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
+    gap: 8,
     paddingVertical: 12,
     paddingLeft: 20,
     paddingRight: 12,
     borderRadius: 32,
   },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   texts: { flex: 1 },
+  notice: { fontSize: 13, fontWeight: '600', color: PlatformColor('systemRed') },
+  held: { fontSize: 17, fontWeight: '600', color: PlatformColor('label') },
   price: {
     fontSize: 22,
     fontWeight: '700',

@@ -15,7 +15,7 @@ type OfferLookup =
 
 const NOT_FOUND = 404;
 
-const offerApi = api.injectEndpoints({
+const offerApi = api.enhanceEndpoints({ addTagTypes: ['Offer'] }).injectEndpoints({
   endpoints: (build) => ({
     /** `GET /api/offers/:offerId` (docs/specs/mock-api.md, rule 8), kept live. */
     offer: build.query<OfferLookup, { offerId: string; currency: Currency }>({
@@ -24,6 +24,7 @@ const offerApi = api.injectEndpoints({
         params: { currency },
         validateStatus: ({ ok, status }) => ok || status === NOT_FOUND,
       }),
+      providesTags: (_result, _error, { offerId }) => [{ type: 'Offer', id: offerId }],
       // An offer opened again starts from the price it has then.
       keepUnusedDataFor: 0,
       transformResponse: (response: unknown, meta): OfferLookup => {

@@ -4,14 +4,16 @@ import { PlatformColor, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { cardStyles, useFlightTexts } from '@/shared';
 
-/** The three fares of an offer, one of them chosen. */
+/** The three fares of an offer, one of them chosen; `locked` while a hold is on one. */
 export function FareList({
   fares,
   chosen,
+  locked,
   onChoose,
 }: {
   fares: Fare[];
   chosen: FareId;
+  locked: boolean;
   onChoose: (fareId: FareId) => void;
 }) {
   return (
@@ -21,6 +23,7 @@ export function FareList({
           key={fare.id}
           fare={fare}
           chosen={fare.id === chosen}
+          locked={locked}
           onPress={() => {
             onChoose(fare.id);
           }}
@@ -30,7 +33,17 @@ export function FareList({
   );
 }
 
-function FareRow({ fare, chosen, onPress }: { fare: Fare; chosen: boolean; onPress: () => void }) {
+function FareRow({
+  fare,
+  chosen,
+  locked,
+  onPress,
+}: {
+  fare: Fare;
+  chosen: boolean;
+  locked: boolean;
+  onPress: () => void;
+}) {
   const { t } = useTranslation('offer');
   const { price } = useFlightTexts();
   const texts = {
@@ -41,10 +54,16 @@ function FareRow({ fare, chosen, onPress }: { fare: Fare; chosen: boolean; onPre
   return (
     <Pressable
       accessibilityRole="radio"
-      accessibilityState={{ checked: chosen }}
+      accessibilityState={{ checked: chosen, disabled: locked }}
+      disabled={locked}
       accessibilityLabel={t('fareLabel', texts)}
       onPress={onPress}
-      style={[cardStyles.shape, styles.fare, chosen && styles.chosen]}
+      style={[
+        cardStyles.shape,
+        styles.fare,
+        chosen && styles.chosen,
+        locked && !chosen && styles.locked,
+      ]}
     >
       <View style={[styles.mark, chosen && styles.markChosen]} />
       <View style={styles.texts}>
@@ -65,6 +84,7 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     borderColor: 'transparent',
   },
+  locked: { opacity: 0.5 },
   chosen: { borderColor: PlatformColor('systemBlue') },
   mark: {
     width: 22,
