@@ -19,14 +19,18 @@ export function SegmentsCard({ segments }: { segments: Segment[] }) {
         return (
           <Fragment key={segment.flightNumber}>
             {previous ? (
-              <Text style={styles.ground}>
-                {t('onTheGround', {
-                  duration: texts.duration(
-                    minutesBetween(previous.arrival.at, segment.departure.at),
-                  ),
-                  city: segment.fromCity,
-                })}
-              </Text>
+              <View style={styles.ground}>
+                <View style={styles.line} />
+                <Text style={styles.secondary}>
+                  {t('onTheGround', {
+                    duration: texts.duration(
+                      minutesBetween(previous.arrival.at, segment.departure.at),
+                    ),
+                    city: segment.fromCity,
+                  })}
+                </Text>
+                <View style={styles.line} />
+              </View>
             ) : null}
             <SegmentRows segment={segment} />
           </Fragment>
@@ -75,12 +79,7 @@ const styles = StyleSheet.create({
     color: PlatformColor('label'),
   },
   secondary: { fontSize: 13, color: PlatformColor('secondaryLabel') },
-  ground: {
-    paddingVertical: 10,
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderColor: PlatformColor('separator'),
-    fontSize: 13,
-    color: PlatformColor('secondaryLabel'),
-  },
+  ground: { gap: 10 },
+  // Not a border: React Native draws those in the system's appearance, whichever the app has.
+  line: { height: StyleSheet.hairlineWidth, backgroundColor: PlatformColor('separator') },
 });

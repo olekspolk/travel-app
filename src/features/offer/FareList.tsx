@@ -65,7 +65,9 @@ function FareRow({
         locked && !chosen && styles.locked,
       ]}
     >
-      <View style={[styles.mark, chosen && styles.markChosen]} />
+      <View style={[styles.mark, chosen && styles.markChosen]}>
+        <View style={styles.markInside} />
+      </View>
       <View style={styles.texts}>
         <Text style={styles.name}>{texts.name}</Text>
         <Text style={styles.conditions}>{texts.conditions}</Text>
@@ -86,14 +88,20 @@ const styles = StyleSheet.create({
   },
   locked: { opacity: 0.5 },
   chosen: { borderColor: PlatformColor('systemBlue') },
+  // Its ring isn't a border: React Native draws those in the system's appearance, whichever the app has.
   mark: {
     width: 22,
     height: 22,
     borderRadius: 11,
-    borderWidth: 2,
-    borderColor: PlatformColor('systemGray3'),
+    padding: 2,
+    backgroundColor: PlatformColor('systemGray3'),
   },
-  markChosen: { borderWidth: 7, borderColor: PlatformColor('systemBlue') },
+  markChosen: { padding: 7, backgroundColor: PlatformColor('systemBlue') },
+  markInside: {
+    flex: 1,
+    borderRadius: 9,
+    backgroundColor: PlatformColor('secondarySystemGroupedBackground'),
+  },
   texts: { flex: 1, gap: 2 },
   name: { fontSize: 16, fontWeight: '600', color: PlatformColor('label') },
   conditions: { fontSize: 13, color: PlatformColor('secondaryLabel') },
