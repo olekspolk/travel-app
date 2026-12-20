@@ -9,6 +9,7 @@ import { PillButton, useFlightTexts } from '@/shared';
 
 import type { TimedHold } from './hold-api';
 import { fareOf } from './offer-fares';
+import type { Tab } from './tab';
 import { TimeLeft } from './TimeLeft';
 import type { HoldState, OpenState } from './use-hold';
 import { useSecondsLeft } from './use-seconds-left';
@@ -18,16 +19,18 @@ export function HoldBar({
   offer,
   fareId,
   state,
+  tab,
 }: {
   offer: Offer;
   fareId: FareId;
   state: HoldState;
+  tab: Tab;
 }) {
   const { bottom } = useSafeAreaInsets();
   return (
     <GlassView testID="hold-bar" style={[styles.bar, { bottom: Math.max(bottom, 12) }]}>
       {state.status === 'held' ? (
-        <HeldFare hold={state.hold} />
+        <HeldFare hold={state.hold} tab={tab} />
       ) : (
         <FareToHold offer={offer} fareId={fareId} state={state} />
       )}
@@ -35,7 +38,7 @@ export function HoldBar({
   );
 }
 
-function HeldFare({ hold }: { hold: TimedHold }) {
+function HeldFare({ hold, tab }: { hold: TimedHold; tab: Tab }) {
   const { t } = useTranslation('offer');
   const texts = useFlightTexts();
   return (
@@ -48,7 +51,7 @@ function HeldFare({ hold }: { hold: TimedHold }) {
       <PillButton
         label={t('continue')}
         onPress={() => {
-          router.push({ pathname: '/search/holds/[holdId]', params: { holdId: hold.id } });
+          router.push({ pathname: `/${tab}/holds/[holdId]`, params: { holdId: hold.id } });
         }}
       />
     </View>

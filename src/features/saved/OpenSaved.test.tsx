@@ -1,0 +1,53 @@
+// Opening a saved flight inside the Saved tab (docs/specs/saved.md, rules 13–14, 16).
+
+import { router } from 'expo-router';
+import { act, renderRouter, screen } from 'expo-router/testing-library';
+
+import { pressNativeButton } from '@/test/native-controls';
+import { ac115 } from '@/test/offers';
+
+import { fakeSavedApi } from './fake-saved-api';
+import { savedAt } from './test-saved';
+
+const offerLink = `/saved/offers/${ac115.id}`;
+const open = (initialUrl: string) => renderRouter('./src/app', { initialUrl });
+
+test('a tapped flight opens in the Saved tab, and Back leads to the list', async () => {
+  fakeSavedApi({ flights: [savedAt(ac115, 40100)], offers: [ac115] });
+  await open('/saved');
+  await screen.findByText(/^AC 115/);
+
+  await pressNativeButton(`open ${ac115.id}`);
+
+  expect(await screen.findByText('Hold for 20 min')).toBeOnTheScreen();
+  expect(screen).toHavePathname(offerLink);
+  await act(() => router.back());
+  expect(screen).toHavePathname('/saved');
+  expect(await screen.findByText('↓ $12 since saved')).toBeOnTheScreen();
+});
+
+test('a link to a saved flight leaves the list to go back to', async () => {
+  fakeSavedApi({ flights: [savedAt(ac115, 38900)], offers: [ac115] });
+  await open(offerLink);
+  await screen.findByText('Hold for 20 min');
+
+  await act(() => router.back());
+
+  expect(screen).toHavePathname('/saved');
+});
+
+test('VoiceOver reads a saved flight as one button with its change', async () => {
+  fakeSavedApi({ flights: [savedAt(ac115, 40100)], offers: [ac115] });
+  await open('/saved');
+  await screen.findByText(/^AC 115/);
+
+  expect(screen.getByTestId(`open ${ac115.id}`)).toHaveProp(
+    'modifiers',
+    expect.arrayContaining([
+      expect.objectContaining({
+        label:
+          'Toronto → Vancouver, Fri, Jan 15 · 1 adult · Economy, AC 115 · 8:00 a.m., $389, down $12 since saved',
+      }),
+    ]),
+  );
+});

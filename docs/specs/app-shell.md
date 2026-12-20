@@ -13,7 +13,7 @@ Terms are those of `GLOSSARY.md`.
 3. The tab bar is the system's: Search, Saved and Settings, in that order, each with an SF Symbol.
 4. The app opens on Search.
 5. Each tab keeps its own stack. Switching to another tab and back shows the screen the traveller left.
-6. Each tab's first screen has a large title: "Search", "Saved", "Settings". Until its feature lands, it shows only that title.
+6. Each tab's first screen has a large title: "Search", "Saved", "Settings". Until its feature lands, it shows only that title. The tab's label reads the same, both in the app's language.
 7. Deep links open the matching tab: `travelapp:///saved` opens Saved.
 
 ## Examples
@@ -29,7 +29,7 @@ Terms are those of `GLOSSARY.md`.
 ## Out of scope
 
 - Android and iPad: the app targets iPhone only.
-- Translations, the theme choice and every other setting: the settings feature.
+- Choosing the language or the theme, and every other setting: the settings feature.
 - Screens' content: each feature brings its own.
 - A screen for unknown links: Expo Router's default stays.
 

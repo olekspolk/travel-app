@@ -281,3 +281,22 @@ test('says so when the hold can’t load, and loads it on Try again', async () =
 
   expect(await screen.findByText('Toronto → Vancouver')).toBeOnTheScreen();
 });
+
+test('opens and leaves the review in the Saved tab for an offer opened there', async () => {
+  const offerInSaved = `/saved/offers/${ac115.id}`;
+  serveOffer();
+  serveHold(holdOfAc115());
+  answerRelease(() => {
+    serveHold();
+    return new HttpResponse(null, { status: 204 });
+  });
+  await renderRouter('./src/app', { initialUrl: offerInSaved });
+
+  await userEvent.press(await screen.findByRole('button', { name: 'Continue' }));
+  await screen.findByText('Toronto → Vancouver');
+  expect(screen).toHavePathname('/saved/holds/h1');
+  await press('Release hold');
+  await answerAlert('Release');
+
+  await waitFor(() => expect(screen).toHavePathname(offerInSaved));
+});
