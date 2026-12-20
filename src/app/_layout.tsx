@@ -3,6 +3,7 @@ import { NativeTabs } from 'expo-router/native-tabs';
 import { useColorScheme } from 'react-native';
 
 import { offerStrings } from '@/features/offer';
+import { savedStrings } from '@/features/saved';
 import { searchStrings } from '@/features/search';
 import { TranslationProvider } from '@/i18n';
 import { sharedStrings } from '@/shared';
@@ -11,7 +12,12 @@ import { StoreProvider } from '@/store';
 // Catches render errors in any route that doesn't export its own ErrorBoundary.
 export { ErrorBoundary } from 'expo-router';
 
-const namespaces = { shared: sharedStrings, search: searchStrings, offer: offerStrings };
+const namespaces = {
+  shared: sharedStrings,
+  search: searchStrings,
+  offer: offerStrings,
+  saved: savedStrings,
+};
 
 export default function RootLayout() {
   const theme = useColorScheme() === 'dark' ? DarkTheme : DefaultTheme;
