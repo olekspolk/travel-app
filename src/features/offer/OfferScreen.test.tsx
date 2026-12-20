@@ -24,14 +24,17 @@ test('opens from a link, priced in CAD, titled with the flight and its airline',
   expect(asked).toEqual([{ offerId: ac115.id, currency: 'CAD' }]);
 });
 
-test('opens from a card of a search', async () => {
-  const offers = [f8641, ac115];
+test.each([
+  ['an offer', ac115],
+  ['a sold-out offer', { ...ac115, seatsLeft: 0, status: 'sold-out' as const }],
+])('opens %s from its card in a search', async (_what, tapped) => {
+  const offers = [f8641, tapped];
   server.use(
     http.get(`${config.apiUrl}/api/offers`, () =>
       HttpResponse.json({ searchId: 'YYZ-YVR.2027-01-15.1.economy.CAD', offers }),
     ),
   );
-  serveOffer();
+  serveOffer(tapped);
   await renderRouter('./src/app', {
     initialUrl: '/search/offers?from=YYZ&to=YVR&date=2027-01-15&adults=1&cabin=economy',
   });

@@ -16,6 +16,7 @@ import type {
 import { contractAnswer } from '@/shared';
 import { api, streamUpdates } from '@/store';
 
+import { showRefusedPrice } from './api';
 import { NOT_FOUND, okOrNotFound } from './not-found';
 
 /** A hold with its end on this device's clock, however wrong that clock is. */
@@ -27,7 +28,7 @@ export type TimedHold = Hold & {
 /** One request to hold a fare. The same `key` never makes a second hold. */
 export type Attempt = HoldRequest & { key: string };
 
-/** What an attempt came to: the hold, why the API refused it, or no answer to tell by. */
+/** What an attempt came to: the hold, why the API refused it, or no answer that tells. */
 type Outcome =
   | { kind: 'held'; hold: TimedHold }
   | { kind: 'price-changed'; price: Price }
@@ -43,16 +44,6 @@ function timed(hold: Hold): TimedHold {
   return { ...hold, endsAt: Date.now() + timeLeft };
 }
 
-/** A refusal the traveller can act on; any other error is a failure. */
-function refusalOf(response: unknown): Outcome {
-  const { data: refusal } = ApiErrorSchema.safeParse(response);
-  if (refusal?.error === 'price-changed') return { kind: 'price-changed', price: refusal.price };
-  if (refusal?.error === 'sold-out' || refusal?.error === 'not-found') {
-    return { kind: refusal.error };
-  }
-  throw new Error('The refusal of a hold breaks the contract.');
-}
-
 const REFUSED = [NOT_FOUND, 409];
 
 /** A mutation's data; undefined if it failed, which the screen shows from the mutation's own state. */
@@ -62,11 +53,14 @@ const dataOf = <Data>(fulfilled: Promise<{ data: Data }>): Promise<Data | undefi
     () => undefined,
   );
 
-const holdQueries = api.injectEndpoints({
+const taggedApi = api.enhanceEndpoints({ addTagTypes: ['Offer', 'ActiveHolds'] });
+
+const holdQueries = taggedApi.injectEndpoints({
   endpoints: (build) => ({
     /** `GET /api/holds?offerId=`: the offer's active holds, newest first. */
     activeHolds: build.query<TimedHold[], string>({
       query: (offerId) => ({ url: 'api/holds', params: { offerId } }),
+      providesTags: (_result, _error, offerId) => [{ type: 'ActiveHolds', id: offerId }],
       // A traveller who comes back to the offer sees what is held then.
       keepUnusedDataFor: 0,
       transformResponse: (response: unknown) => contractAnswer(HoldsSchema, response).map(timed),
@@ -99,9 +93,18 @@ const holdQueries = api.injectEndpoints({
 type Answer = QueryReturnValue<unknown, FetchBaseQueryError, FetchBaseQueryMeta>;
 type Send = (request: FetchArgs) => Answer | PromiseLike<Answer>;
 
+function refusalOf(response: unknown): Outcome {
+  const { data: refusal } = ApiErrorSchema.safeParse(response);
+  if (refusal?.error === 'price-changed') return { kind: 'price-changed', price: refusal.price };
+  if (refusal?.error === 'sold-out' || refusal?.error === 'not-found') {
+    return { kind: refusal.error };
+  }
+  return { kind: 'failed' };
+}
+
 /**
- * Asks for a hold. A failure is an outcome too: the hold may have been made all the same, and only
- * trying the same attempt again can tell.
+ * Asks for a hold. No answer, or one that breaks the contract, is an outcome too: the hold may have
+ * been made all the same, and only the same attempt sent again can tell.
  */
 async function sendAttempt({ key, ...body }: Attempt, send: Send): Promise<Outcome> {
   const { data, error, meta } = await send({
@@ -113,10 +116,21 @@ async function sendAttempt({ key, ...body }: Attempt, send: Send): Promise<Outco
   });
   if (error) return { kind: 'failed' };
   if (!meta?.response?.ok) return refusalOf(data);
-  return { kind: 'held', hold: timed(contractAnswer(HoldSchema, data)) };
+  const { data: hold } = HoldSchema.safeParse(data);
+  return hold ? { kind: 'held', hold: timed(hold) } : { kind: 'failed' };
 }
 
-const holdApi = holdQueries.enhanceEndpoints({ addTagTypes: ['Offer'] }).injectEndpoints({
+/** Shows a hold just made; a list of holds still on its way was asked for before it. */
+const showHold = (hold: TimedHold) =>
+  holdQueries.util.upsertQueryEntries(
+    [
+      { endpointName: 'activeHolds', arg: hold.offerId, value: [hold] },
+      { endpointName: 'hold', arg: hold.id, value: { kind: 'found', hold } },
+    ],
+    { ignoreEarlierFetches: true },
+  );
+
+const holdApi = holdQueries.injectEndpoints({
   endpoints: (build) => ({
     /** `POST /api/holds`; what the attempt asked for stays with its outcome. */
     placeHold: build.mutation<{ attempt: Attempt; outcome: Outcome }, Attempt>({
@@ -126,16 +140,10 @@ const holdApi = holdQueries.enhanceEndpoints({ addTagTypes: ['Offer'] }).injectE
       }),
       // The seats changed with a hold; the price or the seats did before a refusal.
       invalidatesTags: (_result, _error, { offerId }) => [{ type: 'Offer', id: offerId }],
-      async onQueryStarted({ offerId }, { dispatch, queryFulfilled }) {
+      async onQueryStarted(attempt, { dispatch, queryFulfilled }) {
         const outcome = (await dataOf(queryFulfilled))?.outcome;
-        if (outcome?.kind !== 'held') return;
-        const { hold } = outcome;
-        dispatch(
-          holdQueries.util.upsertQueryEntries([
-            { endpointName: 'activeHolds', arg: offerId, value: [hold] },
-            { endpointName: 'hold', arg: hold.id, value: { kind: 'found', hold } },
-          ]),
-        );
+        if (outcome?.kind === 'price-changed') dispatch(showRefusedPrice(attempt, outcome.price));
+        if (outcome?.kind === 'held') dispatch(showHold(outcome.hold));
       },
     }),
     /** `DELETE /api/holds/:holdId`. One the API doesn't know is gone already. */
@@ -146,9 +154,14 @@ const holdApi = holdQueries.enhanceEndpoints({ addTagTypes: ['Offer'] }).injectE
         validateStatus: okOrNotFound,
       }),
       transformResponse: () => null,
-      // Its seats went back.
-      invalidatesTags: (_result, error, { offerId }) =>
-        error ? [] : [{ type: 'Offer', id: offerId }],
+      // Its seats went back, and an older hold of the offer may be the newest now.
+      invalidatesTags: (_result, error, { offerId: id }) =>
+        error
+          ? []
+          : [
+              { type: 'Offer', id },
+              { type: 'ActiveHolds', id },
+            ],
       async onQueryStarted({ holdId, offerId }, { dispatch, queryFulfilled }) {
         if ((await dataOf(queryFulfilled)) === undefined) return;
         dispatch(

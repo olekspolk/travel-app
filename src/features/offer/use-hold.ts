@@ -1,4 +1,4 @@
-import type { FareId, Offer } from '@contrail/contract';
+import type { FareId, HoldRequest, Offer } from '@contrail/contract';
 import { nanoid } from '@reduxjs/toolkit';
 import { skipToken } from '@reduxjs/toolkit/query';
 import { useState } from 'react';
@@ -23,23 +23,36 @@ function useLiveHold(hold: TimedHold | undefined): TimedHold | undefined {
   return live.kind === 'found' ? live.hold : undefined;
 }
 
-/** Asks for holds of an offer's fare, and tells how the last attempt at this fare and price went. */
-function usePlacing(offer: Offer, fareId: FareId): OpenState {
-  // Shared by every screen of this offer, so leaving and coming back can't ask twice.
-  const [placeHold, placing] = usePlaceHoldMutation({ fixedCacheKey: offer.id });
-  const { price } = fareOf(offer.fares, fareId);
-  const send = (attempt: Attempt) => {
-    void placeHold(attempt);
+/**
+ * Asks for holds of an offer, and tells how the last attempt went. The attempt is shared by every
+ * screen of the offer, so leaving while it is pending and coming back can't ask twice. One that was
+ * over before this screen opened doesn't count: the screen loaded the offer's holds since.
+ */
+function useAttempts(offerId: string) {
+  const [placeHold, placing] = usePlaceHoldMutation({ fixedCacheKey: offerId });
+  const [overBefore] = useState(placing.isLoading ? undefined : placing.requestId);
+  return {
+    send: (attempt: Attempt) => {
+      void placeHold(attempt);
+    },
+    pending: placing.isLoading,
+    last: placing.requestId === overBefore ? undefined : placing.data,
   };
+}
+
+/** Where holding a fare at its price stands, by the last attempt. */
+function openStateOf(
+  request: HoldRequest,
+  { send, pending, last }: ReturnType<typeof useAttempts>,
+): OpenState {
   const place = () => {
-    send({ offerId: offer.id, fareId, expectedPrice: price, key: nanoid() });
+    send({ ...request, key: nanoid() });
   };
-  if (placing.isLoading) return { status: 'pending' };
-  // An answer that breaks the contract: asking again can't get a better one for the same key.
-  if (placing.isError) return { status: 'failed', retry: place };
-  if (placing.data?.attempt.fareId !== fareId) return { status: 'idle', place };
-  const { attempt, outcome } = placing.data;
-  if (outcome.kind === 'failed' && attempt.expectedPrice.amount === price.amount) {
+  if (pending) return { status: 'pending' };
+  if (last?.attempt.fareId !== request.fareId) return { status: 'idle', place };
+  const { attempt, outcome } = last;
+  if (outcome.kind === 'price-changed') return { status: 'price-changed', place };
+  if (outcome.kind === 'failed' && attempt.expectedPrice.amount === request.expectedPrice.amount) {
     return {
       status: 'failed',
       retry: () => {
@@ -47,8 +60,7 @@ function usePlacing(offer: Offer, fareId: FareId): OpenState {
       },
     };
   }
-  const refused = outcome.kind === 'price-changed' && outcome.price.amount === price.amount;
-  return { status: refused ? 'price-changed' : 'idle', place };
+  return { status: 'idle', place };
 }
 
 /** The fare of an offer the traveller is on, and its hold: one they can make, or one they have. */
@@ -59,12 +71,14 @@ export function useFareHold(
   const [picked, setPicked] = useState<FareId>();
   const hold = useLiveHold(newestHold);
   const running = useIsRunning(hold);
-  const fareId = picked ?? hold?.fareId ?? 'standard';
-  const open = usePlacing(offer, fareId);
-
+  const attempts = useAttempts(offer.id);
   if (hold && running) {
     return { fareId: hold.fareId, pickFare: setPicked, state: { status: 'held', hold } };
   }
+
+  const fareId = picked ?? hold?.fareId ?? attempts.last?.attempt.fareId ?? 'standard';
+  const expectedPrice = fareOf(offer.fares, fareId).price;
+  const open = openStateOf({ offerId: offer.id, fareId, expectedPrice }, attempts);
   const ended = hold !== undefined && open.status === 'idle';
   return { fareId, pickFare: setPicked, state: ended ? { ...open, status: 'ended' } : open };
 }
