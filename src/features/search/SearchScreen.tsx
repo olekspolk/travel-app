@@ -13,6 +13,7 @@ import { useTranslation } from 'react-i18next';
 import { PlatformColor, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { useLocale } from '@/i18n';
+import { useFlightTexts } from '@/shared';
 
 import { AirportPicker } from './AirportPicker';
 import {
@@ -124,6 +125,7 @@ function TripControls({
   change: (change: FormChange) => void;
 }) {
   const { t } = useTranslation('search');
+  const texts = useFlightTexts();
   // SwiftUI names locales "fr_CA".
   const nativeLocale = useLocale().replace('-', '_');
   return (
@@ -144,7 +146,7 @@ function TripControls({
       <Host matchContents={{ vertical: true }}>
         <Stepper
           testID="search-adults"
-          label={t('adults', { count: form.adults })}
+          label={texts.adults(form.adults)}
           value={form.adults}
           min={1}
           max={MAX_ADULTS}
@@ -168,7 +170,7 @@ function TripControls({
           >
             {CabinSchema.options.map((cabin: Cabin) => (
               <NativeText key={cabin} modifiers={[tag(cabin)]}>
-                {t(cabin)}
+                {texts.cabin(cabin)}
               </NativeText>
             ))}
           </Picker>

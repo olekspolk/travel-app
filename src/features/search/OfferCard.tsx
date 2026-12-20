@@ -2,36 +2,27 @@ import type { Offer, Price } from '@contrail/contract';
 import { useTranslation } from 'react-i18next';
 import { PlatformColor, StyleSheet, Text, View } from 'react-native';
 
-import { useLocale } from '@/i18n';
+import { cardStyles, endsOf, useFlightTexts } from '@/shared';
 
-import { daysLater, formatClockTime, formatPrice } from './format';
-import { endsOf, priceChangeOf } from './offer';
-
-/** Seats left at or below this many are highlighted. */
-const FEW_SEATS = 5;
-/** Above this many, the card shows "9+ seats". */
-const MANY_SEATS = 9;
+import { priceChangeOf } from './offer';
 
 /** The texts an offer's card shows, in the traveller's language. */
 function useOfferTexts(offer: Offer, firstPrice: Price | undefined) {
   const { t } = useTranslation('search');
-  const locale = useLocale();
+  const flightTexts = useFlightTexts();
   const { first, last } = endsOf(offer);
-  const days = daysLater(first.departure.at, last.arrival.at);
-  const arrival = formatClockTime(last.arrival.at, locale);
-  const hours = Math.floor(offer.durationMinutes / 60);
-  const minutes = offer.durationMinutes % 60;
+  const seats = flightTexts.seats(offer);
   const priceChange = priceChangeOf(offer, firstPrice);
-  const changedBy = formatPrice(
-    { amount: Math.abs(priceChange), currency: offer.price.currency },
-    locale,
-  );
+  const changedBy = flightTexts.price({
+    amount: Math.abs(priceChange),
+    currency: offer.price.currency,
+  });
   const texts = {
     flight: first.flightNumber,
     airline: offer.airline.name,
-    departure: formatClockTime(first.departure.at, locale),
-    arrival: days > 0 ? t('laterDay', { time: arrival, days }) : arrival,
-    duration: t('duration', { hours, minutes, paddedMinutes: String(minutes).padStart(2, '0') }),
+    departure: flightTexts.clockTime(first.departure.at),
+    arrival: flightTexts.arrivalTime(first.departure.at, last.arrival.at),
+    duration: flightTexts.duration(offer.durationMinutes),
     stops:
       offer.stops === 0
         ? t('nonstop')
@@ -42,9 +33,9 @@ function useOfferTexts(offer: Offer, firstPrice: Price | undefined) {
               .map((each) => each.from)
               .join(', '),
           }),
-    seats:
-      offer.seatsLeft > MANY_SEATS ? t('manySeats') : t('seatsLeft', { count: offer.seatsLeft }),
-    price: offer.status === 'sold-out' ? t('soldOut') : formatPrice(offer.price, locale),
+    seats: seats.text,
+    fewSeats: seats.few,
+    price: offer.status === 'sold-out' ? t('soldOut') : flightTexts.price(offer.price),
   };
   if (priceChange === 0) return { ...texts, label: t('offerLabel', texts), priceChange: undefined };
   const down = priceChange < 0;
@@ -61,7 +52,6 @@ function useOfferTexts(offer: Offer, firstPrice: Price | undefined) {
 export function OfferCard({ offer, firstPrice }: { offer: Offer; firstPrice: Price | undefined }) {
   const texts = useOfferTexts(offer, firstPrice);
   const { priceChange } = texts;
-  const fewSeats = offer.status === 'available' && offer.seatsLeft <= FEW_SEATS;
   return (
     <View accessible accessibilityLabel={texts.label} style={[cardStyles.shape, styles.card]}>
       <View style={styles.row}>
@@ -77,7 +67,7 @@ export function OfferCard({ offer, firstPrice }: { offer: Offer; firstPrice: Pri
         <Text style={styles.time}>{texts.arrival}</Text>
       </View>
       <View style={styles.row}>
-        <Text style={[styles.secondary, fewSeats && styles.fewSeats]}>{texts.seats}</Text>
+        <Text style={[styles.secondary, texts.fewSeats && styles.fewSeats]}>{texts.seats}</Text>
         <View style={styles.priceRow}>
           {priceChange ? (
             <Text style={[styles.change, priceChange.down ? styles.down : styles.up]}>
@@ -90,16 +80,6 @@ export function OfferCard({ offer, firstPrice }: { offer: Offer; firstPrice: Pri
     </View>
   );
 }
-
-/** The shape of an offer's card, which its skeleton shares. */
-export const cardStyles = StyleSheet.create({
-  shape: {
-    padding: 16,
-    borderRadius: 22,
-    borderCurve: 'continuous',
-    backgroundColor: PlatformColor('secondarySystemGroupedBackground'),
-  },
-});
 
 const styles = StyleSheet.create({
   card: { gap: 12 },

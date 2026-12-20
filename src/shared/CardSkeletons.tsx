@@ -1,22 +1,16 @@
-import { useTranslation } from 'react-i18next';
 import { PlatformColor, ScrollView, StyleSheet, View } from 'react-native';
 
-import { cardStyles } from './OfferCard';
-
-const CARDS = [1, 2, 3, 4];
-
-/** Four placeholder cards shown while a search loads. */
-export function OfferSkeletons() {
-  const { t } = useTranslation('search');
+/** Placeholder cards shown while a screen loads; `label` says what is loading. */
+export function CardSkeletons({ label, cards }: { label: string; cards: number }) {
   return (
-    <ScrollView testID="offer-skeletons" contentInsetAdjustmentBehavior="automatic">
+    <ScrollView testID="card-skeletons" contentInsetAdjustmentBehavior="automatic">
       <View
         accessible
         accessibilityRole="progressbar"
-        accessibilityLabel={t('loadingFlights')}
+        accessibilityLabel={label}
         style={styles.list}
       >
-        {CARDS.map((card) => (
+        {Array.from({ length: cards }, (_, card) => (
           <View key={card} style={[cardStyles.shape, styles.card]}>
             <View style={[styles.bar, styles.short]} />
             <View style={styles.bar} />
@@ -27,6 +21,16 @@ export function OfferSkeletons() {
     </ScrollView>
   );
 }
+
+/** The shape every card has, loaded or not. */
+export const cardStyles = StyleSheet.create({
+  shape: {
+    padding: 16,
+    borderRadius: 22,
+    borderCurve: 'continuous',
+    backgroundColor: PlatformColor('secondarySystemGroupedBackground'),
+  },
+});
 
 const styles = StyleSheet.create({
   list: { gap: 12, padding: 16 },

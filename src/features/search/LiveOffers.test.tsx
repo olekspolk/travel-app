@@ -6,11 +6,11 @@ import { HttpResponse } from 'msw';
 import { PlatformColor } from 'react-native';
 
 import { fakeSocketServer } from '@/test/fake-socket-server';
+import { ac115 } from '@/test/offers';
 
 import { channelOf, type Offer } from '@contrail/contract';
 
 import {
-  ac115,
   answerSearches,
   card,
   flightNumbersShown,

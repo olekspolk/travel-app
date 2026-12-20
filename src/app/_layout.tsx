@@ -4,6 +4,7 @@ import { useColorScheme } from 'react-native';
 
 import { searchStrings } from '@/features/search';
 import { TranslationProvider } from '@/i18n';
+import { sharedStrings } from '@/shared';
 import { StoreProvider } from '@/store';
 
 // Catches render errors in any route that doesn't export its own ErrorBoundary.
@@ -13,7 +14,7 @@ export default function RootLayout() {
   const theme = useColorScheme() === 'dark' ? DarkTheme : DefaultTheme;
   return (
     <StoreProvider>
-      <TranslationProvider namespaces={{ search: searchStrings }}>
+      <TranslationProvider namespaces={{ shared: sharedStrings, search: searchStrings }}>
         <ThemeProvider value={theme}>
           <NativeTabs>
             <NativeTabs.Trigger name="search">

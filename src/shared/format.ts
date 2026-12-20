@@ -43,7 +43,7 @@ export function daysLater(departure: string, arrival: string): number {
 }
 
 /** "Fri, Jan 15" or "ven. 15 janv." for a date such as "2027-01-15". */
-export function formatSearchDate(date: string, locale: Locale): string {
+export function formatDate(date: string, locale: Locale): string {
   return new Intl.DateTimeFormat(locale, {
     weekday: 'short',
     month: 'short',

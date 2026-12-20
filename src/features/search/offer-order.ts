@@ -1,6 +1,6 @@
 import type { Offer } from '@contrail/contract';
 
-import { endsOf } from './offer';
+import { endsOf } from '@/shared';
 
 /** How the offers can be listed (GLOSSARY.md: Order), in the order the picker shows them. */
 export const ORDERS = ['best', 'cheapest', 'fastest'] as const;

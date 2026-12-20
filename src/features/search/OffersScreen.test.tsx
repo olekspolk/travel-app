@@ -7,14 +7,12 @@ import { HttpResponse } from 'msw';
 import { PlatformColor } from 'react-native';
 
 import { chooseInNativePicker } from '@/test/native-controls';
+import { ac115, f8641, pd2391 } from '@/test/offers';
 
 import {
-  ac115,
   answerSearches,
   card,
-  f8641,
   flightNumbersShown,
-  pd2391,
   torontoToVancouver,
   torontoToVancouverLink,
 } from './test-offers';
@@ -48,7 +46,7 @@ test('shows skeleton cards while the search loads', async () => {
 
   expect(screen.getByLabelText('Loading flights')).toBeOnTheScreen();
   // iOS then starts them below the header, as it does the offers.
-  expect(screen.getByTestId('offer-skeletons')).toHaveProp(
+  expect(screen.getByTestId('card-skeletons')).toHaveProp(
     'contentInsetAdjustmentBehavior',
     'automatic',
   );
