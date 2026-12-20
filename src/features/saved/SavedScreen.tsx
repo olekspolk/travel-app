@@ -28,7 +28,12 @@ function SavedAnswer() {
   // The tab bar mounts every tab at the start: the list loads, and stays live, only while it is
   // shown. `data` keeps the flights last shown, for when the traveller comes back.
   const shown = useIsFocused();
-  const { data: flights, isFetching, isError, refetch } = useSavedQuery(shown ? 'CAD' : skipToken);
+  const {
+    data: flights,
+    isFetching,
+    isError,
+    refetch,
+  } = useSavedQuery(shown ? 'CAD' : skipToken, { refetchOnReconnect: true });
   if (flights?.length === 0) return <Message text={t('none')} detail={t('howToSave')} />;
   if (flights) return <SavedList flights={flights} />;
   if (isFetching) return <CardSkeletons label={t('loading')} cards={3} />;
