@@ -1,3 +1,5 @@
+import { distanceKm } from './distances';
+
 /** A flight that runs every day: its segments, and its starting price and seats for each date. */
 export type ScheduledFlight = {
   airline: { code: string; name: string };
@@ -87,8 +89,19 @@ function seededRandom(text: string): () => number {
   };
 }
 
-function generatedFlight(random: () => number, to: string): ScheduledFlight {
+/** How long a flight takes and what it costs at first (docs/specs/mock-api.md, rule 6). */
+function flownOver(km: number, random: () => number) {
+  const minutes = 40 + km / 13 + random() * 10;
+  const dollars = (90 + km * 0.09) * (0.7 + random() * 0.6);
+  return { minutes: Math.round(minutes / 5) * 5, basePrice: Math.round(dollars) * 100 };
+}
+
+function generatedFlight(
+  random: () => number,
+  { to, km }: { to: string; km: number },
+): ScheduledFlight {
   const between = (low: number, high: number) => low + Math.floor(random() * (high - low + 1));
+  const { minutes: duration, basePrice } = flownOver(km, random);
   const airline = AIRLINES[between(0, AIRLINES.length - 1)] ?? AIR_CANADA;
   const minutesAfterSix = between(0, 180) * 5;
   const hours = String(6 + Math.floor(minutesAfterSix / 60)).padStart(2, '0');
@@ -100,11 +113,11 @@ function generatedFlight(random: () => number, to: string): ScheduledFlight {
       {
         flightNumber: `${airline.code} ${between(100, 2999)}`,
         to,
-        minutes: between(14, 66) * 5,
+        minutes: duration,
         aircraft: AIRCRAFT[between(0, AIRCRAFT.length - 1)] ?? 'Airbus A320neo',
       },
     ],
-    basePrice: between(120, 650) * 100,
+    basePrice,
     seats: between(3, 18),
   };
 }
@@ -114,8 +127,9 @@ export function scheduleOf(from: string, to: string): ScheduledFlight[] {
   const fixed = FIXED[`${from}-${to}`];
   if (fixed) return fixed;
   const random = seededRandom(`${from}-${to}`);
+  const km = distanceKm(from, to);
   const count = 3 + Math.floor(random() * 4);
-  return Array.from({ length: count }, () => generatedFlight(random, to)).sort((a, b) =>
+  return Array.from({ length: count }, () => generatedFlight(random, { to, km })).sort((a, b) =>
     a.departs.localeCompare(b.departs),
   );
 }

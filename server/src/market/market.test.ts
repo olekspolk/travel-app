@@ -202,6 +202,29 @@ describe('search', () => {
     expect(again).toEqual(first);
     expect(offersOf(montrealToCalgary).length).toBeGreaterThan(0);
   });
+  test.each([
+    { to: 'YUL', minutes: [80, 90], dollars: [95, 176] },
+    { to: 'HNL', minutes: [610, 630], dollars: [533, 992] },
+  ])('takes the time and the price of the distance to $to', ({ to, minutes, dollars }) => {
+    const offers = offersOf({ ...torontoToVancouver, to });
+
+    for (const { durationMinutes, price } of offers) {
+      expect(durationMinutes).toBeGreaterThanOrEqual(minutes[0] ?? NaN);
+      expect(durationMinutes).toBeLessThanOrEqual(minutes[1] ?? NaN);
+      expect(price.amount).toBeGreaterThanOrEqual((dollars[0] ?? NaN) * 100);
+      expect(price.amount).toBeLessThanOrEqual((dollars[1] ?? NaN) * 100);
+    }
+  });
+  test('has flights between any two airports', () => {
+    const everyCode =
+      'YYZ YTZ YUL YOW YQB YHM YXU YQT YVR YYJ YLW YYC YEG YZF YXY YWG YQR YXE YHZ YYG YQM YFC YSJ YYT ' +
+      'JFK LGA EWR BOS PHL IAD DCA CLT ATL MIA FLL MCO TPA DTW ORD MDW MSP DFW IAH AUS BNA DEN SLC PHX ' +
+      'LAS LAX SAN SFO SEA PDX HNL';
+
+    for (const to of everyCode.split(' ').filter((code) => code !== 'YYZ')) {
+      expect(offersOf({ ...torontoToVancouver, to }).length).toBeGreaterThanOrEqual(3);
+    }
+  });
   test('returns no offers more than 330 days ahead', () => {
     expect(offersOf({ ...torontoToVancouver, date: '2027-11-15' })).toHaveLength(4);
     expect(offersOf({ ...torontoToVancouver, date: '2027-11-16' })).toEqual([]);
