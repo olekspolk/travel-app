@@ -1,4 +1,4 @@
-import type { FareId, Offer } from '@contrail/contract';
+import type { Fare, FareId, Offer } from '@contrail/contract';
 import { Stack } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -9,6 +9,8 @@ import { CardSkeletons, endsOf, Message, useFlightTexts } from '@/shared';
 import { useOfferQuery } from './api';
 import { FareList } from './FareList';
 import { HoldBar } from './HoldBar';
+import { fareOf } from './offer-fares';
+import { PriceChangeBanner } from './PriceChangeBanner';
 import { SegmentsCard } from './SegmentsCard';
 
 /** One offer, to choose a fare of and hold (docs/specs/offer.md, rules 1–18). */
@@ -26,14 +28,18 @@ export function OfferScreen({ offerId }: { offerId: string }) {
 /** Skeletons while the offer loads, the offer, or why there is none. */
 function OfferAnswer({ offerId }: { offerId: string }) {
   const { t } = useTranslation('offer');
-  const { currentData, isFetching, refetch } = useOfferQuery({ offerId, currency: 'CAD' });
-  if (currentData?.kind === 'found') return <OfferContent offer={currentData.offer} />;
+  const { currentData, isFetching, refetch } = useOfferQuery(
+    { offerId, currency: 'CAD' },
+    { refetchOnReconnect: true },
+  );
+  if (currentData?.kind === 'found')
+    return <OfferContent offer={currentData.offer} firstFares={currentData.firstFares} />;
   if (currentData) return <Message text={t('notAvailable')} />;
   if (isFetching) return <CardSkeletons label={t('loadingFlight')} cards={3} />;
   return <Message text={t('loadFailed')} action={{ label: t('tryAgain'), onPress: refetch }} />;
 }
 
-function OfferContent({ offer }: { offer: Offer }) {
+function OfferContent({ offer, firstFares }: { offer: Offer; firstFares: Fare[] }) {
   const { t } = useTranslation('offer');
   const texts = useFlightTexts();
   const [fareId, setFareId] = useState<FareId>('standard');
@@ -52,6 +58,11 @@ function OfferContent({ offer }: { offer: Offer }) {
         <Text style={styles.trip}>
           {texts.trip({ date, adults: offer.adults, cabin: offer.cabin })}
         </Text>
+        <PriceChangeBanner
+          fareId={fareId}
+          price={fareOf(offer.fares, fareId).price}
+          firstPrice={fareOf(firstFares, fareId).price}
+        />
         <SegmentsCard segments={offer.segments} />
         <View style={styles.fareHeader}>
           <Text accessibilityRole="header" style={styles.heading}>

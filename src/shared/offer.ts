@@ -7,3 +7,8 @@ export function endsOf(offer: Offer): { first: Segment; last: Segment } {
   if (!first || !last) throw new Error('An offer has at least one segment.');
   return { first, last };
 }
+
+/** The newer of two copies of an offer: an older copy never replaces a newer one. */
+export function newerOffer(shown: Offer | undefined, arrived: Offer): Offer {
+  return shown && shown.version > arrived.version ? shown : arrived;
+}

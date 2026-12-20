@@ -1,15 +1,23 @@
-import { OfferSchema, type Currency, type Offer } from '@contrail/contract';
+import { channelOf, OfferSchema, type Currency, type Fare, type Offer } from '@contrail/contract';
 
-import { api } from '@/store';
+import { newerOffer } from '@/shared';
+import { api, streamUpdates } from '@/store';
 
 /** An offer looked up by its id: one the API doesn't know is an answer, not a failure. */
-type OfferLookup = { kind: 'found'; offer: Offer } | { kind: 'not-found' };
+type OfferLookup =
+  | {
+      kind: 'found';
+      offer: Offer;
+      /** The fares as the screen first loaded them, to tell how far each price moved since. */
+      firstFares: Fare[];
+    }
+  | { kind: 'not-found' };
 
 const NOT_FOUND = 404;
 
 const offerApi = api.injectEndpoints({
   endpoints: (build) => ({
-    /** `GET /api/offers/:offerId` (docs/specs/mock-api.md, rule 8). */
+    /** `GET /api/offers/:offerId` (docs/specs/mock-api.md, rule 8), kept live. */
     offer: build.query<OfferLookup, { offerId: string; currency: Currency }>({
       query: ({ offerId, currency }) => ({
         url: `api/offers/${encodeURIComponent(offerId)}`,
@@ -24,8 +32,22 @@ const offerApi = api.injectEndpoints({
         if (!parsed.success) {
           throw new Error('The offer answer breaks the contract.', { cause: parsed.error });
         }
-        return { kind: 'found', offer: parsed.data };
+        return { kind: 'found', offer: parsed.data, firstFares: parsed.data.fares };
       },
+      merge: (shown, loaded) => {
+        if (shown.kind === 'not-found' || loaded.kind === 'not-found') return loaded;
+        shown.offer = newerOffer(shown.offer, loaded.offer);
+        return undefined;
+      },
+      onCacheEntryAdded: ({ offerId, currency }, lifecycle) =>
+        streamUpdates(lifecycle, {
+          channel: channelOf.offer(offerId, currency),
+          apply: (shown, data) => {
+            const changed = OfferSchema.safeParse(data);
+            if (shown.kind === 'not-found' || !changed.success) return;
+            shown.offer = newerOffer(shown.offer, changed.data);
+          },
+        }),
     }),
   }),
 });

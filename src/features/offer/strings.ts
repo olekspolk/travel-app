@@ -19,6 +19,8 @@ const en = {
   flexConditions: 'Standard with free changes',
   fareLabel: '{{name}}, {{conditions}}, {{price}}',
   pricedFor: '{{currency}} · {{adults}}',
+  wentUp: '{{fare}} went up by {{amount}}',
+  wentDown: '{{fare}} went down by {{amount}}',
 };
 
 export const offerStrings: Strings<keyof typeof en> = {
@@ -42,5 +44,7 @@ export const offerStrings: Strings<keyof typeof en> = {
     flexConditions: 'Standard avec modifications gratuites',
     fareLabel: '{{name}}, {{conditions}}, {{price}}',
     pricedFor: '{{currency}} · {{adults}}',
+    wentUp: '{{fare}} a augmenté de {{amount}}',
+    wentDown: '{{fare}} a baissé de {{amount}}',
   },
 };

@@ -10,6 +10,7 @@ import {
   type SearchQuery,
 } from '@contrail/contract';
 
+import { newerOffer } from '@/shared';
 import { api, streamUpdates } from '@/store';
 
 /** A search as the app keeps it: its offers as they stand, and each one's price at first load. */
@@ -19,11 +20,6 @@ type LiveSearch = {
   firstPrices: Record<string, Price>;
 };
 
-/** The newer of two copies of an offer: an older copy never replaces a newer one. */
-function newer(shown: Offer | undefined, arrived: Offer): Offer {
-  return shown && shown.version > arrived.version ? shown : arrived;
-}
-
 /** Puts a change the market sent in place of its offer, unless the offer shown is newer. */
 function applyOfferChange(search: LiveSearch, data: unknown) {
   const parsed = OfferSchema.safeParse(data);
@@ -31,7 +27,7 @@ function applyOfferChange(search: LiveSearch, data: unknown) {
   const changed = parsed.data;
   const index = search.offers.findIndex((offer) => offer.id === changed.id);
   const shown = search.offers[index];
-  if (shown) search.offers[index] = newer(shown, changed);
+  if (shown) search.offers[index] = newerOffer(shown, changed);
 }
 
 const AirportsSchema = AirportSchema.array();
@@ -69,7 +65,7 @@ const searchApi = api.injectEndpoints({
       // them, and the offers the market changed since it answered.
       merge: (shown, loaded) => {
         const shownById = new Map(shown.offers.map((offer) => [offer.id, offer]));
-        shown.offers = loaded.offers.map((offer) => newer(shownById.get(offer.id), offer));
+        shown.offers = loaded.offers.map((offer) => newerOffer(shownById.get(offer.id), offer));
         shown.firstPrices = { ...loaded.firstPrices, ...shown.firstPrices };
       },
       onCacheEntryAdded: (search, lifecycle) =>

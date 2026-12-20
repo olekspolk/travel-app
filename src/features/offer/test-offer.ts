@@ -27,3 +27,18 @@ export function answerOffer(answer: () => Response | Promise<Response>) {
 
 /** Answers the offer's screen with `offer`, by default AC 115. */
 export const serveOffer = (offer: Offer = ac115) => answerOffer(() => HttpResponse.json(offer));
+
+/** AC 115 after the market moved its Basic price; Standard and Flex keep their difference to it. */
+export function ac115At(basic: number, version: number): Offer {
+  const cad = (amount: number) => ({ amount, currency: 'CAD' as const });
+  return {
+    ...ac115,
+    fares: [
+      { id: 'basic', price: cad(basic) },
+      { id: 'standard', price: cad(basic + 6600) },
+      { id: 'flex', price: cad(basic + 20000) },
+    ],
+    price: cad(basic),
+    version,
+  };
+}

@@ -13,7 +13,7 @@ export function HoldBar({ offer, fareId }: { offer: Offer; fareId: FareId }) {
   const { t } = useTranslation('offer');
   const texts = useFlightTexts();
   const { bottom } = useSafeAreaInsets();
-  const { price } = fareOf(offer, fareId);
+  const { price } = fareOf(offer.fares, fareId);
   return (
     <GlassView testID="hold-bar" style={[styles.bar, { bottom: Math.max(bottom, 12) }]}>
       <View style={styles.texts}>
