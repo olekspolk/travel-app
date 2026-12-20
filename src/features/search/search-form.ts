@@ -4,7 +4,8 @@ import type { Airport, Cabin, SearchQuery } from '@contrail/contract';
 export type SearchForm = {
   from: Airport | undefined;
   to: Airport | undefined;
-  date: string;
+  /** The day chosen; until there is one, the form searches tomorrow, whenever that is. */
+  date: string | undefined;
   adults: number;
   cabin: Cabin;
 };
@@ -25,20 +26,23 @@ export function calendarDateOf(day: Date): string {
 }
 
 /** Noon of a "YYYY-MM-DD" day on the device's calendar, `days` later. */
-export function dayOnDevice(date: string, days = 0): Date {
+export function noonOf(date: string, days = 0): Date {
   const [year = 0, month = 1, day = 1] = date.split('-').map(Number);
   return new Date(year, month - 1, day + days, 12);
 }
 
 /** The form a search starts from: tomorrow, 1 adult, Economy, no airports. */
-export function startingForm(now: Date): SearchForm {
-  return {
-    from: undefined,
-    to: undefined,
-    date: calendarDateOf(dayOnDevice(calendarDateOf(now), 1)),
-    adults: 1,
-    cabin: 'economy',
-  };
+export const startingForm: SearchForm = {
+  from: undefined,
+  to: undefined,
+  date: undefined,
+  adults: 1,
+  cabin: 'economy',
+};
+
+/** The day the form searches, `today` being the device's date: the one chosen, or tomorrow. */
+export function dateOf(form: SearchForm, today: string): string {
+  return form.date ?? calendarDateOf(noonOf(today, 1));
 }
 
 export function changeForm(form: SearchForm, change: FormChange): SearchForm {
@@ -57,8 +61,11 @@ export function changeForm(form: SearchForm, change: FormChange): SearchForm {
 }
 
 /** The search the form asks for, once it names two different airports. */
-export function searchOfForm(form: SearchForm): Omit<SearchQuery, 'currency'> | undefined {
-  const { from, to, date, adults, cabin } = form;
+export function searchOfForm(
+  form: SearchForm,
+  today: string,
+): Omit<SearchQuery, 'currency'> | undefined {
+  const { from, to, adults, cabin } = form;
   if (!from || !to || from.code === to.code) return undefined;
-  return { from: from.code, to: to.code, date, adults, cabin };
+  return { from: from.code, to: to.code, date: dateOf(form, today), adults, cabin };
 }

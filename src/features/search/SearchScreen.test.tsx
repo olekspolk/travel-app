@@ -8,6 +8,7 @@ import { http, HttpResponse } from 'msw';
 
 import { config } from '@/config';
 import { chooseInNativePicker, chooseNativeDate, stepNativeStepper } from '@/test/native-controls';
+import { bringAppToForeground } from '@/test/app-state';
 import { server } from '@/test/server';
 
 import { answerSearches } from './test-offers';
@@ -212,4 +213,17 @@ test('says when the airports cannot be looked up, and tries again', async () => 
 
   expect(await screen.findByRole('button', { name: /^YYZ,/ })).toBeOnTheScreen();
   expect(screen.queryByText("Couldn't look up airports")).not.toBeOnTheScreen();
+});
+
+test('searches the day after today when the traveller comes back on a later day', async () => {
+  await renderRouter('./src/app', { initialUrl: '/search' });
+  await choose('From', 'tor', pearson);
+  await choose('To', 'van', vancouver);
+
+  jest.setSystemTime(new Date(2027, 0, 16, 8, 0));
+  await bringAppToForeground();
+  await user.press(searchButton());
+
+  await screen.findByText('AC 115');
+  expect(searchesSent.map((search) => search.date)).toEqual(['2027-01-17']);
 });

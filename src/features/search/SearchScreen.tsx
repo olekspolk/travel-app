@@ -16,20 +16,23 @@ import { AirportPicker } from './AirportPicker';
 import {
   calendarDateOf,
   changeForm,
-  dayOnDevice,
+  dateOf,
+  noonOf,
   searchOfForm,
   startingForm,
   type AirportField,
   type FormChange,
   type SearchForm,
 } from './search-form';
+import { useToday } from './use-today';
 
 /** The Search tab: the form that opens the offers of a search (docs/specs/search.md, rules 1–6). */
 export function SearchScreen() {
   const { t } = useTranslation('search');
-  const [form, change] = useReducer(changeForm, new Date(), startingForm);
+  const [form, change] = useReducer(changeForm, startingForm);
   const [picking, setPicking] = useState<AirportField>();
-  const search = searchOfForm(form);
+  const today = useToday();
+  const search = searchOfForm(form, today);
   return (
     <>
       <Stack.Title large>{t('flights')}</Stack.Title>
@@ -49,7 +52,7 @@ export function SearchScreen() {
             <Text style={styles.swapIcon}>⇅</Text>
           </Pressable>
         </View>
-        <TripControls form={form} change={change} />
+        <TripControls form={form} today={today} change={change} />
         <Pressable
           accessibilityRole="button"
           disabled={!search}
@@ -111,21 +114,22 @@ function AirportRow({
 /** The date, the adults and the cabin, as the system's own controls. */
 function TripControls({
   form,
+  today,
   change,
 }: {
   form: SearchForm;
+  today: string;
   change: (change: FormChange) => void;
 }) {
   const { t } = useTranslation('search');
-  const today = calendarDateOf(new Date());
   return (
     <View style={[styles.group, styles.controls]}>
       <Host matchContents={{ vertical: true }}>
         <DatePicker
           testID="search-date"
           title={t('date')}
-          selection={dayOnDevice(form.date)}
-          range={{ start: dayOnDevice(today), end: dayOnDevice(today, PUBLISHED_DAYS) }}
+          selection={noonOf(dateOf(form, today))}
+          range={{ start: noonOf(today), end: noonOf(today, PUBLISHED_DAYS) }}
           displayedComponents={['date']}
           onDateChange={(day) => {
             change({ kind: 'date', date: calendarDateOf(day) });
