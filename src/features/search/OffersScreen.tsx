@@ -13,12 +13,10 @@ import { OfferCard } from './OfferCard';
 import { orderOffers, type Order } from './offer-order';
 import { OrderPicker } from './OrderPicker';
 import { OfferSkeletons } from './OfferSkeletons';
-import { searchOfLink } from './search-link';
-
-type Params = Record<string, string | string[] | undefined>;
+import { searchOfLink, type LinkParams } from './search-link';
 
 /** The offers of the search a link asks for (docs/specs/search.md, rules 11–20). */
-export function OffersScreen({ params }: { params: Params }) {
+export function OffersScreen({ params }: { params: LinkParams }) {
   const { t } = useTranslation('search');
   const search = searchOfLink(params);
   if (!search) return <Message text={t('incompleteLink')} />;

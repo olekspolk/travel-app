@@ -165,6 +165,10 @@ test.each([
   ['without a date', '/search/offers?from=YYZ&to=YVR&adults=1&cabin=economy'],
   ['with 0 adults', '/search/offers?from=YYZ&to=YVR&date=2027-01-15&adults=0&cabin=economy'],
   ['with an unknown cabin', '/search/offers?from=YYZ&to=YVR&date=2027-01-15&adults=1&cabin=first'],
+  [
+    'to the airport it leaves from',
+    '/search/offers?from=YYZ&to=YYZ&date=2027-01-15&adults=1&cabin=economy',
+  ],
 ])('says a link %s is not complete and sends no search', async (_case, link) => {
   const searchesSent = answerSearches();
 
