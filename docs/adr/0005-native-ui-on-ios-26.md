@@ -9,7 +9,8 @@ The app is a demo of a modern iOS app. iOS 26 brings Liquid Glass: the system ta
 ## Decision
 
 - The app runs on iPhone with iOS 26 or later: `ios.deploymentTarget` is `"26"` in `app.json`, and `supportsTablet` is off. Android is not a target.
-- The tab bar is the system's, through `NativeTabs` from `expo-router/native-tabs`. Each tab holds its own `Stack` with large titles, so the navigation bar is the system's too.
+- The tab bar is the system's, through `NativeTabs` from `expo-router/native-tabs`. Each tab holds its own `Stack`, so the navigation bar is the system's too.
+- A tab's first screen has its large title in the bar's own row (`TabTitle` in `src/shared/`). The system puts a large title under that row, which stays empty without buttons, and `react-native-screens` doesn't offer the system's way to raise it.
 - Glass surfaces of our own use `GlassView` from `expo-glass-effect`. System controls (pickers, toggles, date pickers) come from `@expo/ui/swift-ui`. Each comes with the first feature that needs it.
 - No fallbacks for older iOS versions: they would never run.
 

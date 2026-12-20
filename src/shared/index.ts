@@ -9,3 +9,4 @@ export { onForeground } from './on-foreground';
 export { PillButton } from './PillButton';
 export { endsOf, newerOffer, newestOf } from './offer';
 export { sharedStrings } from './strings';
+export { TabTitle } from './TabTitle';

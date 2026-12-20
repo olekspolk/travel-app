@@ -1,11 +1,10 @@
 import { Host, List } from '@expo/ui/swift-ui';
 import { listStyle } from '@expo/ui/swift-ui/modifiers';
 import { skipToken } from '@reduxjs/toolkit/query';
-import { Stack } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet } from 'react-native';
 
-import { CardSkeletons, Message, useFlightTexts } from '@/shared';
+import { CardSkeletons, Message, TabTitle, useFlightTexts } from '@/shared';
 import { selectPreferences, useAppSelector } from '@/store';
 
 import { useSavedQuery } from './api';
@@ -20,7 +19,7 @@ export function SavedScreen() {
   const { t } = useTranslation('saved');
   return (
     <>
-      <Stack.Title large>{t('title')}</Stack.Title>
+      <TabTitle>{t('title')}</TabTitle>
       <SavedAnswer />
     </>
   );

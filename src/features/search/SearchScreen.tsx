@@ -7,13 +7,13 @@ import {
 } from '@contrail/contract';
 import { DatePicker, Host, Picker, Stepper, Text as NativeText } from '@expo/ui/swift-ui';
 import { environment, pickerStyle, tag } from '@expo/ui/swift-ui/modifiers';
-import { router, Stack } from 'expo-router';
+import { router } from 'expo-router';
 import { useReducer, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { PlatformColor, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { useLocale } from '@/i18n';
-import { PillButton, useFlightTexts, useHaptics } from '@/shared';
+import { PillButton, TabTitle, useFlightTexts, useHaptics } from '@/shared';
 
 import { AirportPicker } from './AirportPicker';
 import {
@@ -39,7 +39,7 @@ export function SearchScreen() {
   const search = searchOfForm(form, today);
   return (
     <>
-      <Stack.Title large>{t('title')}</Stack.Title>
+      <TabTitle>{t('title')}</TabTitle>
       <ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={styles.page}>
         <View style={styles.group}>
           <AirportRow field="from" airport={form.from} onPress={setPicking} />

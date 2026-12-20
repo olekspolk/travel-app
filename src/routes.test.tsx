@@ -25,6 +25,16 @@ test.each(['saved', 'settings'])('a link to /%s opens that tab', async (tab) => 
   expect(screen).toHaveSegments([tab]);
 });
 
+test.each([
+  ['search', 'Search'],
+  ['saved', 'Saved'],
+  ['settings', 'Settings'],
+])('the first screen of /%s has the heading "%s"', async (tab, title) => {
+  await renderRouter('./src/app', { initialUrl: `/${tab}` });
+
+  expect(screen.getByRole('header', { name: title })).toBeOnTheScreen();
+});
+
 // The background colours the host views get: the screens' own come from the navigation theme.
 const backgroundsShown = () =>
   JSON.stringify(screen.toJSON()).match(/(?<="backgroundColor":")[^"]+/g) ?? [];

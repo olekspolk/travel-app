@@ -1,9 +1,10 @@
 import { CurrencySchema } from '@contrail/contract';
 import { Form, Host, Section, Text } from '@expo/ui/swift-ui';
-import { Stack } from 'expo-router';
+import { scrollContentBackground } from '@expo/ui/swift-ui/modifiers';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet } from 'react-native';
 
+import { TabTitle } from '@/shared';
 import { APPEARANCES, LANGUAGES } from '@/store';
 
 import { ChoicePicker } from './ChoicePicker';
@@ -15,9 +16,9 @@ export function SettingsScreen() {
   const { t } = useTranslation('settings');
   return (
     <>
-      <Stack.Title large>{t('title')}</Stack.Title>
+      <TabTitle>{t('title')}</TabTitle>
       <Host style={styles.form}>
-        <Form>
+        <Form modifiers={[scrollContentBackground('hidden')]}>
           <Section title={t('appearance')}>
             <ChoicePicker setting="appearance" values={APPEARANCES} look="segmented" />
           </Section>
