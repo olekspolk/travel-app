@@ -7,16 +7,12 @@ import { PlatformColor } from 'react-native';
 
 import { fakeSocketServer } from '@/test/fake-socket-server';
 import { ac115, ac115At } from '@/test/offers';
+import { answerSearches, torontoToVancouver, torontoToVancouverLink } from '@/test/searches';
+import { unavailable } from '@/test/server';
 
 import { channelOf } from '@contrail/contract';
 
-import {
-  answerSearches,
-  card,
-  flightNumbersShown,
-  torontoToVancouver,
-  torontoToVancouverLink,
-} from './test-offers';
+import { card, flightNumbersShown } from './test-offers';
 
 const channel = channelOf.search(torontoToVancouver.searchId);
 
@@ -137,9 +133,7 @@ test('keeps the offers shown when loading them again after a reconnect fails', a
 
   await act(() => socketServer.goDown());
   await screen.findByText('Reconnecting…');
-  const searchesSent = answerSearches(() =>
-    HttpResponse.json({ error: 'unavailable' }, { status: 503 }),
-  );
+  const searchesSent = answerSearches(unavailable);
   socketServer.restart();
   await act(() => jest.advanceTimersByTimeAsync(1_000));
   await waitFor(() => expect(searchesSent).toHaveLength(1));

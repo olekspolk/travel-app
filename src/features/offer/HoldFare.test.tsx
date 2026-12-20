@@ -8,7 +8,7 @@ import { http, HttpResponse } from 'msw';
 import { config } from '@/config';
 import { fakeSocketServer } from '@/test/fake-socket-server';
 import { ac115, ac115At } from '@/test/offers';
-import { server } from '@/test/server';
+import { server, unavailable } from '@/test/server';
 
 import { channelOf, type Offer } from '@contrail/contract';
 
@@ -38,8 +38,6 @@ async function leave() {
   await act(() => router.back());
   await act(() => jest.advanceTimersByTimeAsync(1_000));
 }
-
-const unavailable = () => HttpResponse.json({ error: 'unavailable' }, { status: 503 });
 
 test('holds the chosen fare at the price shown', async () => {
   serveOffer();

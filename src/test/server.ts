@@ -1,8 +1,8 @@
-import { http, HttpResponse } from 'msw';
+import { HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
 
-/**
- * Fake network for tests: add handlers per test with `server.use(...)`. Every screen with an offer
- * asks for the saved flights, so a test that isn't about them starts with none.
- */
-export const server = setupServer(http.get('*/api/saved', () => HttpResponse.json([])));
+/** Fake network for tests: add handlers per test with `server.use(...)`. */
+export const server = setupServer();
+
+/** The mock API's answer while it can't serve a request. */
+export const unavailable = () => HttpResponse.json({ error: 'unavailable' }, { status: 503 });

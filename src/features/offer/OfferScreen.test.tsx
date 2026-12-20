@@ -3,12 +3,12 @@
 import { userEvent } from '@testing-library/react-native';
 import { router } from 'expo-router';
 import { act, renderRouter, screen, within } from 'expo-router/testing-library';
-import { http, HttpResponse } from 'msw';
+import { HttpResponse } from 'msw';
 import { PlatformColor } from 'react-native';
 
-import { config } from '@/config';
 import { ac115, f8641 } from '@/test/offers';
-import { server } from '@/test/server';
+import { answerSearches, torontoToVancouver, torontoToVancouverLink } from '@/test/searches';
+import { unavailable } from '@/test/server';
 
 import { holdBar, answerOffer, linkTo, serveOffer } from './test-offer';
 
@@ -28,16 +28,9 @@ test.each([
   ['an offer', ac115],
   ['a sold-out offer', { ...ac115, seatsLeft: 0, status: 'sold-out' as const }],
 ])('opens %s from its card in a search', async (_what, tapped) => {
-  const offers = [f8641, tapped];
-  server.use(
-    http.get(`${config.apiUrl}/api/offers`, () =>
-      HttpResponse.json({ searchId: 'YYZ-YVR.2027-01-15.1.economy.CAD', offers }),
-    ),
-  );
+  answerSearches(() => HttpResponse.json({ ...torontoToVancouver, offers: [f8641, tapped] }));
   serveOffer(tapped);
-  await renderRouter('./src/app', {
-    initialUrl: '/search/offers?from=YYZ&to=YVR&date=2027-01-15&adults=1&cabin=economy',
-  });
+  await renderRouter('./src/app', { initialUrl: torontoToVancouverLink });
 
   await userEvent.press(await screen.findByLabelText(/^AC 115,/));
 
@@ -138,7 +131,7 @@ test('shows skeletons while the offer loads', async () => {
 });
 
 test('says so when the offer can’t load, and loads it on Try again', async () => {
-  answerOffer(() => HttpResponse.json({ error: 'unavailable' }, { status: 503 }));
+  answerOffer(unavailable);
   await open();
   expect(await screen.findByText("Couldn't load this flight")).toBeOnTheScreen();
 

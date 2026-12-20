@@ -2,7 +2,16 @@
 // the large titles are native views; the simulator shows how they look.
 
 import { renderRouter, screen } from 'expo-router/testing-library';
+import { http, HttpResponse } from 'msw';
 import { useColorScheme } from 'react-native';
+
+import { config } from '@/config';
+import { server } from '@/test/server';
+
+// The Saved tab asks for its flights as soon as it is shown.
+beforeEach(() => {
+  server.use(http.get(`${config.apiUrl}/api/saved`, () => HttpResponse.json([])));
+});
 
 test('the app opens on Search', async () => {
   await renderRouter('./src/app');

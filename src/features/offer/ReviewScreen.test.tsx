@@ -9,7 +9,7 @@ import { Alert } from 'react-native';
 import { config } from '@/config';
 import { fakeSocketServer } from '@/test/fake-socket-server';
 import { ac115 } from '@/test/offers';
-import { server } from '@/test/server';
+import { server, unavailable } from '@/test/server';
 
 import { channelOf } from '@contrail/contract';
 
@@ -232,7 +232,7 @@ test('can’t release the hold twice by leaving the review and coming back', asy
 });
 
 test('keeps the hold and says so when the release fails', async () => {
-  answerRelease(() => HttpResponse.json({ error: 'unavailable' }, { status: 503 }));
+  answerRelease(unavailable);
   await openReview();
 
   await press('Release hold');
@@ -267,11 +267,7 @@ test('says a hold the API doesn’t know isn’t available', async () => {
 });
 
 test('says so when the hold can’t load, and loads it on Try again', async () => {
-  server.use(
-    http.get(`${config.apiUrl}/api/holds/h1`, () =>
-      HttpResponse.json({ error: 'unavailable' }, { status: 503 }),
-    ),
-  );
+  server.use(http.get(`${config.apiUrl}/api/holds/h1`, unavailable));
   await renderRouter('./src/app', { initialUrl: linkToHold });
   expect(await screen.findByText("Couldn't load your hold")).toBeOnTheScreen();
 

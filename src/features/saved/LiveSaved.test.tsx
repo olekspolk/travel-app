@@ -7,6 +7,7 @@ import { HttpResponse } from 'msw';
 
 import { fakeSocketServer } from '@/test/fake-socket-server';
 import { ac115, ac115At, ws701 } from '@/test/offers';
+import { unavailable } from '@/test/server';
 
 import { answerSaved, flightNumbersShown, row, savedAt, serveSaved } from './test-saved';
 
@@ -87,7 +88,7 @@ test('stays on the list when loading it again fails', async () => {
   const socketServer = await openSavedListening();
 
   await act(() => socketServer.goDown());
-  const asked = answerSaved(() => HttpResponse.json({ error: 'unavailable' }, { status: 503 }));
+  const asked = answerSaved(unavailable);
   socketServer.restart();
   await act(() => jest.advanceTimersByTimeAsync(1_000));
   await waitFor(() => expect(asked).toHaveLength(1));

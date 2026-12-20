@@ -7,6 +7,7 @@ import { HttpResponse } from 'msw';
 import { PlatformColor } from 'react-native';
 
 import { ac115, ws701 } from '@/test/offers';
+import { unavailable } from '@/test/server';
 
 import { answerSaved, flightNumbersShown, row, savedAt, serveSaved } from './test-saved';
 
@@ -85,7 +86,7 @@ test('tells how to save a flight when none is saved', async () => {
 });
 
 test('loads the list again after a failure', async () => {
-  answerSaved(() => HttpResponse.json({ error: 'unavailable' }, { status: 503 }));
+  answerSaved(unavailable);
   await openSaved();
   await screen.findByText("Couldn't load your saved flights");
   serveSaved(savedAt(ac115, 38900));

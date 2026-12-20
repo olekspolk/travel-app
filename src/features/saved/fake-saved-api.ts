@@ -4,19 +4,15 @@ import type { Offer, SavedFlight } from '@contrail/contract';
 import { http, HttpResponse } from 'msw';
 
 import { config } from '@/config';
-import { server } from '@/test/server';
+import { answerSearches, torontoToVancouver } from '@/test/searches';
+import { server, unavailable } from '@/test/server';
 
 import { savedAt } from './test-saved';
 
-/** The link that opens the search `fakeSavedApi` serves. */
-export const searchLink = '/search/offers?from=YYZ&to=YVR&date=2027-01-15&adults=1&cabin=economy';
-
 /** Answers a search and each offer of it opened on its own, held by nobody. */
 function serveOffers(...offers: Offer[]) {
+  answerSearches(() => HttpResponse.json({ ...torontoToVancouver, offers }));
   server.use(
-    http.get(`${config.apiUrl}/api/offers`, () =>
-      HttpResponse.json({ searchId: 'YYZ-YVR.2027-01-15.1.economy.CAD', offers }),
-    ),
     ...offers.map((offer) =>
       http.get(`${config.apiUrl}/api/offers/${offer.id}`, () => HttpResponse.json(offer)),
     ),
@@ -56,7 +52,7 @@ function createAnswers() {
   return {
     /** Answers with what `answer` returns, decided when the request arrives. */
     async give(answer: () => Response) {
-      const given = down ? HttpResponse.json({ error: 'unavailable' }, { status: 503 }) : answer();
+      const given = down ? unavailable() : answer();
       await released;
       return given;
     },

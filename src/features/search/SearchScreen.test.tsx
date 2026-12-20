@@ -9,9 +9,8 @@ import { http, HttpResponse } from 'msw';
 import { config } from '@/config';
 import { chooseInNativePicker, chooseNativeDate, stepNativeStepper } from '@/test/native-controls';
 import { bringAppToForeground } from '@/test/app-state';
-import { server } from '@/test/server';
-
-import { answerSearches } from './test-offers';
+import { server, unavailable } from '@/test/server';
+import { answerSearches } from '@/test/searches';
 
 const zone = { timeZone: 'America/Toronto' };
 const billyBishop: Airport = {
@@ -198,9 +197,7 @@ test('says when the airports cannot be looked up, and tries again', async () => 
   let failing = true;
   server.use(
     http.get(`${config.apiUrl}/api/airports`, () =>
-      failing
-        ? HttpResponse.json({ error: 'unavailable' }, { status: 503 })
-        : HttpResponse.json([billyBishop, pearson]),
+      failing ? unavailable() : HttpResponse.json([billyBishop, pearson]),
     ),
   );
   await renderRouter('./src/app', { initialUrl: '/search' });

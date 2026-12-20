@@ -7,8 +7,9 @@ import { Alert } from 'react-native';
 
 import { fakeSocketServer } from '@/test/fake-socket-server';
 import { ac115, ws701 } from '@/test/offers';
+import { torontoToVancouverLink } from '@/test/searches';
 
-import { fakeSavedApi, searchLink } from './fake-saved-api';
+import { fakeSavedApi } from './fake-saved-api';
 import { flightNumbersShown, row, savedAt } from './test-saved';
 
 const open = (initialUrl: string) => renderRouter('./src/app', { initialUrl });
@@ -31,7 +32,7 @@ beforeEach(() => {
 test('fills the hearts of saved offers only', async () => {
   fakeSavedApi({ flights: [savedAt(ac115, 38900)], offers: [ac115, ws701] });
 
-  await open(searchLink);
+  await open(torontoToVancouverLink);
 
   expect(await screen.findByRole('button', { name: filledHeart })).toBeOnTheScreen();
   expect(heart('Save WS 701')).toBeOnTheScreen();
@@ -39,7 +40,7 @@ test('fills the hearts of saved offers only', async () => {
 
 test('fills the heart before the API answers, with one request however often it is tapped', async () => {
   const api = fakeSavedApi({ offers: [ac115, ws701] });
-  await open(searchLink);
+  await open(torontoToVancouverLink);
   await screen.findByText('AC 115');
   const empty = await readyHeart(emptyHeart);
   const answer = api.holdBack();
@@ -56,7 +57,7 @@ test('fills the heart before the API answers, with one request however often it 
 
 test('empties a filled heart before the API answers', async () => {
   const api = fakeSavedApi({ flights: [savedAt(ac115, 38900)], offers: [ac115] });
-  await open(searchLink);
+  await open(torontoToVancouverLink);
   await screen.findByText('AC 115');
   const filled = await readyHeart(filledHeart);
   const answer = api.holdBack();
@@ -81,7 +82,7 @@ test.each([
   'puts the heart back and says so when the API fails to $what',
   async ({ flights, name, alert }) => {
     const api = fakeSavedApi({ flights, offers: [ac115] });
-    await open(searchLink);
+    await open(torontoToVancouverLink);
     await screen.findByText('AC 115');
     const before = await readyHeart(name);
     api.setDown(true);
@@ -96,7 +97,7 @@ test.each([
 test('loads the saved flights again when their loading failed, before anything is saved', async () => {
   const api = fakeSavedApi({ flights: [savedAt(ac115, 38900)], offers: [ac115] });
   api.setDown(true);
-  await open(searchLink);
+  await open(torontoToVancouverLink);
   await screen.findByText('AC 115');
   const unknown = await readyHeart(emptyHeart);
   api.setDown(false);
@@ -111,7 +112,7 @@ test('keeps the heart filled when a list asked for before the tap arrives after 
   jest.useFakeTimers();
   const socketServer = fakeSocketServer();
   const api = fakeSavedApi({ offers: [ac115] });
-  await open(searchLink);
+  await open(torontoToVancouverLink);
   await screen.findByText('Live');
   await readyHeart(emptyHeart);
   // The connection comes back, and the list asked for then is slow to arrive.
@@ -136,7 +137,7 @@ test('keeps the heart filled when a list asked for before the tap arrives after 
 
 test('shows a flight just saved first in the Saved tab, before the API answers', async () => {
   const api = fakeSavedApi({ flights: [savedAt(ws701, 34200)], offers: [ac115, ws701] });
-  await open(searchLink);
+  await open(torontoToVancouverLink);
   await screen.findByText('AC 115');
   const empty = await readyHeart(emptyHeart);
   api.holdBack();
@@ -150,7 +151,7 @@ test('shows a flight just saved first in the Saved tab, before the API answers',
 
 test('saves the offer from its own screen, and its card in the search shows it', async () => {
   const api = fakeSavedApi({ offers: [ac115] });
-  await open(searchLink);
+  await open(torontoToVancouverLink);
   await userEvent.press(await screen.findByLabelText(/^AC 115,/));
   await screen.findByText('Hold for 20 min');
 

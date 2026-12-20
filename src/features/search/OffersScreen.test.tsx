@@ -8,14 +8,10 @@ import { PlatformColor } from 'react-native';
 
 import { chooseInNativePicker } from '@/test/native-controls';
 import { ac115, f8641, pd2391 } from '@/test/offers';
+import { answerSearches, torontoToVancouver, torontoToVancouverLink } from '@/test/searches';
+import { unavailable } from '@/test/server';
 
-import {
-  answerSearches,
-  card,
-  flightNumbersShown,
-  torontoToVancouver,
-  torontoToVancouverLink,
-} from './test-offers';
+import { card, flightNumbersShown } from './test-offers';
 
 test('searches what the link asks for, in CAD', async () => {
   const searchesSent = answerSearches();
@@ -147,7 +143,7 @@ test('says so when the date has no flights', async () => {
 });
 
 test('offers to try again when the search fails', async () => {
-  answerSearches(() => HttpResponse.json({ error: 'unavailable' }, { status: 503 }));
+  answerSearches(unavailable);
   await renderRouter('./src/app', { initialUrl: torontoToVancouverLink });
   expect(await screen.findByText("Couldn't load flights")).toBeOnTheScreen();
 
@@ -164,7 +160,7 @@ test('never shows the offers of the search before under a new one', async () => 
   const { promise: answered, resolve: answer } = Promise.withResolvers<void>();
   answerSearches(async () => {
     await answered;
-    return HttpResponse.json({ error: 'unavailable' }, { status: 503 });
+    return unavailable();
   });
 
   await act(() => router.setParams({ to: 'YUL' }));

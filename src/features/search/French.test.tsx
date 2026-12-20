@@ -2,7 +2,9 @@
 
 import { renderRouter, screen } from 'expo-router/testing-library';
 
-import { answerSearches, card, torontoToVancouverLink } from './test-offers';
+import { answerSearches, torontoToVancouverLink } from '@/test/searches';
+
+import { card } from './test-offers';
 
 // The device's languages come from a native module: here, French first.
 jest.mock('expo-localization', () => ({

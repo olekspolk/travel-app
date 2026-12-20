@@ -14,11 +14,12 @@ export const linkTo = (offer: Offer) => `/search/offers/${offer.id}` as const;
 /** The bar at the bottom of the offer's screen. */
 export const holdBar = () => within(screen.getByTestId('hold-bar'));
 
-/** Answers `GET /api/offers/:offerId` with what `answer` returns, for an offer nobody holds. */
+/** Answers `GET /api/offers/:offerId` with what `answer` returns, for an offer nobody holds or saved. */
 export function answerOffer(answer: () => Response | Promise<Response>) {
   const asked: { offerId: unknown; currency: string | null }[] = [];
   server.use(
     http.get(`${config.apiUrl}/api/holds`, () => HttpResponse.json([])),
+    http.get(`${config.apiUrl}/api/saved`, () => HttpResponse.json([])),
     http.get(`${config.apiUrl}/api/offers/:offerId`, ({ request, params }) => {
       asked.push({
         offerId: params.offerId,
