@@ -13,7 +13,7 @@ Terms are those of `GLOSSARY.md`. Searches go to the mock API (`docs/specs/mock-
 1. The Search tab shows the form: From, To, Date, Adults and Cabin, and a Search flights button.
 2. The form starts with no airports, tomorrow's date on the device, 1 adult and Economy.
 3. Tapping From or To opens the airport picker. Tapping the swap button exchanges From and To.
-4. The date picker offers today to 330 days ahead on the device. Adults are 1 to 9. Cabins are Economy, Premium Economy and Business.
+4. The date picker offers today to 330 days ahead on the device. Adults are 1 to 9. Cabins are Economy, Premium Economy and Business. A date that has passed while the app stayed open gives way to tomorrow's.
 5. Search flights is disabled until From and To are both chosen and differ.
 6. The form keeps its values while the traveller moves between tabs and screens.
 

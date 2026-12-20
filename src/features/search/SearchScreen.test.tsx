@@ -227,3 +227,31 @@ test('searches the day after today when the traveller comes back on a later day'
   await screen.findByText('AC 115');
   expect(searchesSent.map((search) => search.date)).toEqual(['2027-01-17']);
 });
+
+test('goes back to tomorrow once the date the traveller picked has passed', async () => {
+  await renderRouter('./src/app', { initialUrl: '/search' });
+  await choose('From', 'tor', pearson);
+  await choose('To', 'van', vancouver);
+  await chooseNativeDate('search-date', new Date(2027, 0, 15, 12));
+
+  jest.setSystemTime(new Date(2027, 0, 16, 8, 0));
+  await bringAppToForeground();
+  await user.press(searchButton());
+
+  await screen.findByText('AC 115');
+  expect(searchesSent.map((search) => search.date)).toEqual(['2027-01-17']);
+});
+
+test('keeps the date the traveller picked while it is today', async () => {
+  await renderRouter('./src/app', { initialUrl: '/search' });
+  await choose('From', 'tor', pearson);
+  await choose('To', 'van', vancouver);
+  await chooseNativeDate('search-date', new Date(2027, 0, 16, 12));
+
+  jest.setSystemTime(new Date(2027, 0, 16, 8, 0));
+  await bringAppToForeground();
+  await user.press(searchButton());
+
+  await screen.findByText('AC 115');
+  expect(searchesSent.map((search) => search.date)).toEqual(['2027-01-16']);
+});

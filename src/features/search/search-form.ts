@@ -40,9 +40,13 @@ export const startingForm: SearchForm = {
   cabin: 'economy',
 };
 
-/** The day the form searches, `today` being the device's date: the one chosen, or tomorrow. */
+/**
+ * The day the form searches, `today` being the device's date: the one chosen, or tomorrow if there
+ * is none or it has passed.
+ */
 export function dateOf(form: SearchForm, today: string): string {
-  return form.date ?? calendarDateOf(noonOf(today, 1));
+  const { date } = form;
+  return date !== undefined && date >= today ? date : calendarDateOf(noonOf(today, 1));
 }
 
 export function changeForm(form: SearchForm, change: FormChange): SearchForm {
