@@ -7,6 +7,7 @@ import { Alert, Settings } from 'react-native';
 
 import { phone } from '@/test/fake-notifications';
 import { switchNativeToggle } from '@/test/native-controls';
+import { ac115 } from '@/test/offers';
 import { unavailable } from '@/test/server';
 
 import {
@@ -14,6 +15,7 @@ import {
   answerHolding,
   answerRelease,
   holdOfAc115,
+  linkTo,
   makeHold,
   open,
   press,
@@ -143,4 +145,16 @@ test('opens the review when the tap starts the app', async () => {
   await waitFor(() => expect(screen).toHavePathname('/search/holds/h1'));
   await act(() => router.back());
   expect(screen).toHavePathname('/search');
+});
+
+test('leaves the review as it is when tapped on it', async () => {
+  await hold();
+  await waitFor(() => expect(phone.scheduled()).toHaveLength(1));
+  await press('Continue');
+  await screen.findByText('Release hold');
+
+  await phone.tap();
+  await act(() => router.back());
+
+  expect(screen).toHavePathname(linkTo(ac115));
 });

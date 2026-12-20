@@ -21,4 +21,5 @@ The settings feature brings two notifications: a hold about to end, and a saved 
 ## Consequences
 
 - A traveller who closes the app hears of a cheaper flight only once they open it and the price falls again.
+- The endpoint that releases a hold imports `src/notifications/` instead of taking it through the thunk `extra` argument (ADR 0001): the package holds no connection a store has to own.
 - Tests use the fake phone in `src/test/fake-notifications.ts`, which stands in for the package.

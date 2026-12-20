@@ -16,7 +16,8 @@ export function useNotificationTaps() {
   useEffect(() => {
     if (!isAppLink(link)) return;
     // The tab's first screen is under it, as under a screen opened from a link.
-    router.push(link, { withAnchor: true });
+    // It opens no second copy of a screen already shown.
+    router.navigate(link, { withAnchor: true });
     clearLastNotificationResponse();
   }, [link, router]);
 }
