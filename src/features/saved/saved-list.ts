@@ -27,6 +27,10 @@ export const shownFlights = ({ flights, changes }: SavedList): SavedFlight[] =>
     flights,
   );
 
+/** Whether a request to save, remove or restore the offer is still on its way. */
+export const isPending = ({ changes }: SavedList, offerId: string): boolean =>
+  changes[offerId] !== undefined;
+
 /** Puts a change the market sent in place of its offer, unless the offer shown is newer. */
 export function applyOfferChange({ flights }: SavedList, data: unknown) {
   const { data: changed } = OfferSchema.safeParse(data);

@@ -120,8 +120,8 @@ function changedOffers(
   });
 }
 
-/** Who hears about the flight of an offer known by its id alone. */
-function audienceOfOffer(audiences: Map<string, Audience>, offerId: string) {
+/** Adds an offer known by its id alone to its flight's audience; returns that. */
+function followOffer(audiences: Map<string, Audience>, offerId: string) {
   const found = flightOfOffer(offerId, 'CAD');
   return found && addAudience(audiences, found);
 }
@@ -167,18 +167,18 @@ export function createFlightBook(channels: Channels, firstVersion: number) {
     },
     /** Keeps a saved offer's flight changing, and sends its changes to who saved it too. */
     watchSaved(offerId: string) {
-      const audience = audienceOfOffer(audiences, offerId);
+      const audience = followOffer(audiences, offerId);
       if (!audience) return;
       audience.saved.add(offerId);
       watched.add(audience.key);
     },
     /** Stops sending the offer's changes as a saved one's. */
     unwatchSaved(offerId: string) {
-      audienceOfOffer(audiences, offerId)?.saved.delete(offerId);
+      followOffer(audiences, offerId)?.saved.delete(offerId);
     },
     /** Sends the offer's changes on its channels, without making the market move it. */
     follow(offerId: string) {
-      audienceOfOffer(audiences, offerId);
+      followOffer(audiences, offerId);
     },
     /** The channel's offers that changed since the server started, as they stand now. */
     changedOn: (channel: string) => changedOffers(channel, audiences, states),

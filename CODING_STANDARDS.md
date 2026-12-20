@@ -42,7 +42,7 @@ async function loadTrip(id: string): Promise<TripLookup> {
 
 ## React Native
 
-- Long or unbounded lists use `FlatList`, never `.map()` inside a `ScrollView`.
+- Long or unbounded lists use `FlatList`, never `.map()` inside a `ScrollView`. Rows with the system's swipe actions go in a SwiftUI `List` from `@expo/ui`.
 - Styles live in `StyleSheet.create` at the bottom of the file.
 - Anything pressable without visible text has `accessibilityRole` and `accessibilityLabel`.
 

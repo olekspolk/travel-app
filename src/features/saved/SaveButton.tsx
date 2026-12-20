@@ -6,43 +6,52 @@ import { Alert, PlatformColor, Pressable, StyleSheet } from 'react-native';
 import { endsOf } from '@/shared';
 
 import { LIST_CURRENCY, useRemoveMutation, useSavedQuery, useSaveMutation } from './api';
-import { shownFlights } from './saved-list';
+import { isPending, shownFlights, type SavedList } from './saved-list';
 
-/** Whether the offer is saved, and the tap that changes it. */
+type Status = 'loading' | 'unknown' | 'saved' | 'not-saved' | 'saving' | 'removing';
+
+function statusOf(offerId: string, list: SavedList | undefined, isFetching: boolean): Status {
+  if (!list) return isFetching ? 'loading' : 'unknown';
+  const saved = shownFlights(list).some(({ offer }) => offer.id === offerId);
+  if (isPending(list, offerId)) return saved ? 'saving' : 'removing';
+  return saved ? 'saved' : 'not-saved';
+}
+
+/** Where the offer stands among the saved flights, and the tap that changes it. */
 function useSaving(offer: Offer) {
   const { t } = useTranslation('saved');
-  const { loaded, saved, busy, refetch } = useSavedQuery(LIST_CURRENCY, {
+  const { status, refetch } = useSavedQuery(LIST_CURRENCY, {
     refetchOnReconnect: true,
-    selectFromResult: ({ data: list, isFetching }) => ({
-      loaded: list !== undefined,
-      saved: list ? shownFlights(list).some((flight) => flight.offer.id === offer.id) : false,
-      busy: list ? list.changes[offer.id] !== undefined : isFetching,
-    }),
+    selectFromResult: ({ data, isFetching }) => ({ status: statusOf(offer.id, data, isFetching) }),
   });
   const [save] = useSaveMutation();
   const [remove] = useRemoveMutation();
   const toggle = async () => {
     // Without the list nobody knows what a tap would mean, so it loads the list first.
-    if (!loaded) {
+    if (status === 'unknown') {
       await refetch();
       return;
     }
+    const saved = status === 'saved';
     const { error } = saved ? await remove(offer.id) : await save(offer);
     if (error) Alert.alert(t(saved ? 'removeFailed' : 'saveFailed'));
   };
-  return { saved, busy, toggle };
+  return { status, toggle };
 }
+
+const IGNORES_TAPS: Status[] = ['loading', 'saving', 'removing'];
 
 /** The heart that saves an offer or removes it from the saved ones (docs/specs/saved.md). */
 export function SaveButton({ offer }: { offer: Offer }) {
   const { t } = useTranslation('saved');
-  const { saved, busy, toggle } = useSaving(offer);
+  const { status, toggle } = useSaving(offer);
+  const saved = status === 'saved' || status === 'saving';
   const flight = endsOf(offer).first.flightNumber;
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={t(saved ? 'remove' : 'save', { flight })}
-      disabled={busy}
+      disabled={IGNORES_TAPS.includes(status)}
       onPress={toggle}
       style={styles.button}
     >

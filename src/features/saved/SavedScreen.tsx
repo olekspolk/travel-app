@@ -8,7 +8,7 @@ import { StyleSheet } from 'react-native';
 import { CardSkeletons, Message, useFlightTexts } from '@/shared';
 
 import { LIST_CURRENCY, useSavedQuery } from './api';
-import { shownFlights, type SavedList } from './saved-list';
+import { isPending, shownFlights, type SavedList } from './saved-list';
 import { SavedRow } from './SavedRow';
 import { UndoBar } from './UndoBar';
 import { useRemoval } from './use-removal';
@@ -28,7 +28,8 @@ export function SavedScreen() {
 function SavedAnswer() {
   const { t } = useTranslation('saved');
   // The tab bar mounts every tab at the start: the list loads, and stays live, only while this
-  // one is shown, also under a flight opened from it. `data` keeps the flights last shown, for when the traveller comes back.
+  // one is shown, also under a flight opened from it. `data` keeps the flights last shown, for
+  // when the traveller comes back.
   const shown = useSegments()[0] === 'saved';
   const {
     data: list,
@@ -52,7 +53,6 @@ function SavedFlights({ list }: { list: SavedList }) {
   const { route } = useFlightTexts();
   const { removed, remove, undo } = useRemoval();
   const flights = shownFlights(list);
-  const isPending = (offerId: string) => list.changes[offerId] !== undefined;
   return (
     <>
       {flights.length === 0 ? (
@@ -65,7 +65,7 @@ function SavedFlights({ list }: { list: SavedList }) {
               <SavedRow
                 key={flight.offer.id}
                 flight={flight}
-                pending={isPending(flight.offer.id)}
+                pending={isPending(list, flight.offer.id)}
                 onRemove={() => {
                   void remove(flight);
                 }}
@@ -77,7 +77,7 @@ function SavedFlights({ list }: { list: SavedList }) {
       {removed ? (
         <UndoBar
           route={route(removed.offer)}
-          pending={isPending(removed.offer.id)}
+          pending={isPending(list, removed.offer.id)}
           onUndo={() => undo(removed)}
         />
       ) : null}
