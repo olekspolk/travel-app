@@ -90,7 +90,8 @@ const styles = StyleSheet.create({
   trip: { flex: 1, gap: 4 },
   route: { fontSize: 17, fontWeight: '600', color: PlatformColor('label') },
   secondary: { fontSize: 13, color: PlatformColor('secondaryLabel') },
-  price: { alignItems: 'flex-end', gap: 4 },
+  // A long change, as in French, wraps rather than pushing the price off the card.
+  price: { flexShrink: 1, alignItems: 'flex-end', gap: 4 },
   amount: {
     fontSize: 19,
     fontWeight: '700',
@@ -100,8 +101,13 @@ const styles = StyleSheet.create({
 });
 
 const toneStyles = StyleSheet.create({
-  down: { fontSize: 12, fontWeight: '600', color: PlatformColor('systemGreen') },
-  up: { fontSize: 12, fontWeight: '600', color: PlatformColor('systemRed') },
+  down: {
+    fontSize: 12,
+    fontWeight: '600',
+    textAlign: 'right',
+    color: PlatformColor('systemGreen'),
+  },
+  up: { fontSize: 12, fontWeight: '600', textAlign: 'right', color: PlatformColor('systemRed') },
   same: { fontSize: 12, color: PlatformColor('secondaryLabel') },
   soldOut: { fontSize: 15, fontWeight: '600', color: PlatformColor('secondaryLabel') },
 });
