@@ -6,11 +6,13 @@ import {
   type Cabin,
 } from '@contrail/contract';
 import { DatePicker, Host, Picker, Stepper, Text as NativeText } from '@expo/ui/swift-ui';
-import { pickerStyle, tag } from '@expo/ui/swift-ui/modifiers';
+import { environment, pickerStyle, tag } from '@expo/ui/swift-ui/modifiers';
 import { router, Stack } from 'expo-router';
 import { useReducer, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { PlatformColor, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+
+import { useLocale } from '@/i18n';
 
 import { AirportPicker } from './AirportPicker';
 import {
@@ -122,6 +124,8 @@ function TripControls({
   change: (change: FormChange) => void;
 }) {
   const { t } = useTranslation('search');
+  // SwiftUI names locales "fr_CA".
+  const nativeLocale = useLocale().replace('-', '_');
   return (
     <View style={[styles.group, styles.controls]}>
       <Host matchContents={{ vertical: true }}>
@@ -131,6 +135,7 @@ function TripControls({
           selection={noonOf(dateOf(form, today))}
           range={{ start: noonOf(today), end: noonOf(today, PUBLISHED_DAYS) }}
           displayedComponents={['date']}
+          modifiers={[environment({ key: 'locale', value: nativeLocale })]}
           onDateChange={(day) => {
             change({ kind: 'date', date: calendarDateOf(day) });
           }}

@@ -1,4 +1,4 @@
-// The offers screen when the device's first language is French (docs/specs/search.md, rule 21).
+// The search screens when the device's first language is French (docs/specs/search.md, rule 21).
 
 import { renderRouter, screen } from 'expo-router/testing-library';
 
@@ -11,6 +11,15 @@ jest.mock('expo-localization', () => ({
 
 // Intl's French puts a no-break space between an amount and its currency sign.
 const nbsp = '\u00a0';
+
+test('shows the date of the form in French', async () => {
+  await renderRouter('./src/app', { initialUrl: '/search' });
+
+  // SwiftUI draws the date itself, in the locale it is given.
+  expect(screen.getByTestId('search-date')).toHaveProp('modifiers', [
+    expect.objectContaining({ key: 'locale', value: 'fr_CA' }),
+  ]);
+});
 
 test('shows the offers in French', async () => {
   answerSearches();
