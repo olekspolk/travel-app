@@ -9,8 +9,7 @@
   ],
   "scripts": {
     "start": "expo start",
-    "android": "expo start --android",
-    "ios": "expo start --ios",
+    "ios": "expo run:ios",
     "server": "npm run dev -w @contrail/server",
     "typecheck": "expo customize tsconfig.json > /dev/null && tsc --noEmit && tsc --noEmit -p server",
     "lint": "eslint . --max-warnings 0 --cache --cache-location node_modules/.cache/eslint/",
