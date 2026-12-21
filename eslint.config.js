@@ -46,8 +46,15 @@ const flowAndErrors = {
 // network directly.
 const boundaryPatterns = [
   {
-    group: ['@/features/*/*', '@/store/*', '@/realtime/*'],
-    message: 'Import a module only through its index: @/features/<name>, @/store, @/realtime.',
+    group: [
+      '@/features/*/*',
+      '@/store/*',
+      '@/realtime/*',
+      '@/shared/*',
+      '@/i18n/*',
+      '@/notifications/*',
+    ],
+    message: 'Import a module only through its index: @/features/<name>, @/store, @/shared.',
   },
   {
     group: ['@/app', '@/app/*'],
