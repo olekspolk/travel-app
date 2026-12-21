@@ -10,7 +10,7 @@ import {
 } from '@expo/ui/swift-ui/modifiers';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { PlatformColor, StyleSheet, Text, View } from 'react-native';
+import { PlatformColor, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
 import { cardStyles } from '@/shared';
 
@@ -22,6 +22,9 @@ const looksLikeCard = [
   listRowSeparator('hidden'),
   listRowInsets({ top: 6, bottom: 6, leading: 16, trailing: 16 }),
 ];
+
+/** The text size, relative to the usual one, from which a trip and its price don't fit side by side. */
+const STACKED_FROM = 1.2;
 
 /**
  * One saved flight in the native list: a tap opens it, swiping it left removes it, unless a change is
@@ -38,6 +41,7 @@ export function SavedRow({
 }) {
   const { t } = useTranslation('saved');
   const texts = useSavedTexts(flight);
+  const stacked = useWindowDimensions().fontScale > STACKED_FROM;
   const offerId = flight.offer.id;
   return (
     <SwipeActions modifiers={looksLikeCard}>
@@ -56,16 +60,18 @@ export function SavedRow({
           <View
             testID={`saved ${offerId}`}
             pointerEvents="none"
-            style={[cardStyles.shape, styles.row]}
+            style={[cardStyles.shape, stacked ? styles.stack : styles.row]}
           >
-            <View style={styles.trip}>
+            <View style={stacked ? styles.stacked : styles.trip}>
               <Text style={styles.route}>{texts.route}</Text>
               <Text style={styles.secondary}>{texts.trip}</Text>
               <Text style={styles.secondary}>{texts.departure}</Text>
             </View>
-            <View style={styles.price}>
+            <View style={stacked ? styles.stacked : styles.price}>
               {texts.price ? <Text style={styles.amount}>{texts.price}</Text> : null}
-              <Text style={toneStyles[texts.standing.tone]}>{texts.standing.text}</Text>
+              <Text style={[toneStyles[texts.standing.tone], !stacked && styles.atRight]}>
+                {texts.standing.text}
+              </Text>
             </View>
           </View>
         </RNHostView>
@@ -87,11 +93,14 @@ export function SavedRow({
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  stack: { gap: 12 },
+  stacked: { gap: 4 },
   trip: { flex: 1, gap: 4 },
   route: { fontSize: 17, fontWeight: '600', color: PlatformColor('label') },
   secondary: { fontSize: 13, color: PlatformColor('secondaryLabel') },
   // A long change, as in French, wraps rather than pushing the price off the card.
   price: { flexShrink: 1, alignItems: 'flex-end', gap: 4 },
+  atRight: { textAlign: 'right' },
   amount: {
     fontSize: 19,
     fontWeight: '700',
@@ -100,7 +109,7 @@ const styles = StyleSheet.create({
   },
 });
 
-const change = { fontSize: 12, fontWeight: '600', textAlign: 'right' } as const;
+const change = { fontSize: 12, fontWeight: '600' } as const;
 
 const toneStyles = StyleSheet.create({
   down: { ...change, color: PlatformColor('systemGreen') },

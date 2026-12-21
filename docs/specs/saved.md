@@ -70,6 +70,7 @@ AC 115 YYZ → YVR on 2027-01-15, 1 adult, Economy, CAD: Basic 38900.
 
 ## Edge cases
 
+- The iPhone's text is large: a saved flight's price stands under its trip, so both can be read whole.
 - The price moved between the card and the save: the saved price is the mock API's, so the list loads again after a save.
 - An answer to a request sent before a heart was tapped never undoes the tap.
 - The same flight saved for other adults or another cabin is another saved flight.
