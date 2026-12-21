@@ -12,16 +12,6 @@
       "bundleIdentifier": "com.example.travelapp",
       "deploymentTarget": "26"
     },
-    "android": {
-      "package": "com.example.travelapp",
-      "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
-        "foregroundImage": "./assets/android-icon-foreground.png",
-        "backgroundImage": "./assets/android-icon-background.png",
-        "monochromeImage": "./assets/android-icon-monochrome.png"
-      },
-      "predictiveBackGestureEnabled": false
-    },
     "plugins": [
       "expo-router",
       "expo-localization",
