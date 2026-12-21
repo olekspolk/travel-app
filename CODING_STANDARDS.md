@@ -48,6 +48,6 @@ async function loadTrip(id: string): Promise<TripLookup> {
 
 ## Tests
 
-- One behaviour per test, named in domain words: `"a held fare expires after 15 minutes"`.
+- One behaviour per test, named in domain words: `"a held fare expires after 20 minutes"`.
 - Query the screen the way a user perceives it (role, text, label). Use `testID` only when nothing visible identifies the element.
 - No snapshot tests of whole screens.

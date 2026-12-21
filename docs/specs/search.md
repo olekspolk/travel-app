@@ -30,7 +30,7 @@ Terms are those of `GLOSSARY.md`. Searches go to the mock API (`docs/specs/mock-
 12. While the search loads, the offers screen shows 4 skeleton cards.
 13. Each offer shows the airline and flight number, departure and arrival in the local time of each airport (with "+1" when it lands the next day), the duration, nonstop or the stops and their airports, the seats left, the price and the **price change**.
 14. Seats left show as "N seats left" up to 9 seats, highlighted at 5 or fewer, and "9+ seats" above. A sold-out offer shows "Sold out" in place of its price.
-15. Prices show in the device's language, whole amounts without cents.
+15. Prices show in the app's language, whole amounts without cents.
 16. The offers are ordered Best, Cheapest or Fastest, Best first. Best: fewest stops, then lowest price, then earliest departure. Cheapest: lowest price, then earliest departure. Fastest: shortest duration, then earliest departure. A live change re-orders them.
 17. While the search is open, each change the market sends updates its offer in place: price, seats left and status. A change older than the offer shown (a lower `version`) is ignored. A change made before the connection opened arrives when it does.
 18. The offers screen shows "Live" while the connection is up and "Reconnecting…" while it is down. After the connection comes back, the search loads again, since changes sent while it was down are lost, also when the mock API restarted meanwhile. The price change still counts from the first load.
@@ -39,7 +39,7 @@ Terms are those of `GLOSSARY.md`. Searches go to the mock API (`docs/specs/mock-
 
 ### Language
 
-21. The app speaks English or French: French when it is the device's first language, English otherwise. Choosing a language comes with the settings feature.
+21. The app speaks English or French: the one chosen in Settings, or until then French when it is the device's first language and English otherwise.
 
 ## Examples
 
@@ -69,7 +69,7 @@ YYZ → YVR on 2027-01-15, 1 adult, Economy, CAD, as the mock API serves it.
 
 ## Out of scope
 
-- Choosing the currency or the language: the settings feature.
+- Choosing the currency or the language: see `docs/specs/settings.md`.
 - Saving an offer and the offer's details and hold: their own features.
 - Filters and recent searches.
 - Round trips and more than one cabin or passenger type.

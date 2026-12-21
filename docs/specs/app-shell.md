@@ -9,13 +9,13 @@ Every feature of the app lives in one of three places: searching for flights, th
 Terms are those of `GLOSSARY.md`.
 
 1. The app runs on iPhone with iOS 26 or later.
-2. The app follows the system's light or dark appearance. A choice of its own comes with the settings feature.
+2. The app follows the system's light or dark appearance, unless the traveller chose one in Settings.
 3. The tab bar is the system's: Search, Saved and Settings, in that order, each with an SF Symbol.
 4. The app opens on Search.
 5. Each tab keeps its own stack. Switching to another tab and back shows the screen the traveller left.
-6. Each tab's first screen has a large title: "Search", "Saved", "Settings", at the very top, with no empty row above it. It stays there while the screen scrolls under it. Until its feature lands, it shows only that title. The tab's label reads the same, both in the app's language.
+6. Each tab's first screen has a large title: "Search", "Saved", "Settings", at the very top, with no empty row above it. It stays there while the screen scrolls under it. The tab's label reads the same, both in the app's language.
 7. Deep links open the matching tab: `travelapp:///saved` opens Saved. A link to a path the app doesn't have shows "This page doesn't exist" and a Go to Search button.
-8. If a screen breaks, it shows "Something went wrong" and a Try again button that opens it afresh. The tabs stay, so the traveller can go elsewhere.
+8. If a screen breaks, it shows "Something went wrong" and a Try again button that opens it afresh. The tabs stay, or Back on a screen without them, so the traveller can go elsewhere.
 9. Both messages are in the app's language.
 
 ## Examples
@@ -32,7 +32,7 @@ Terms are those of `GLOSSARY.md`.
 ## Out of scope
 
 - Android and iPad: the app targets iPhone only.
-- Choosing the language or the theme, and every other setting: the settings feature.
+- Choosing the language or the theme, and every other setting: see `docs/specs/settings.md`.
 - Screens' content: each feature brings its own.
 
 ## Edge cases
