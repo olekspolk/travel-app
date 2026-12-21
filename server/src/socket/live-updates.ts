@@ -9,9 +9,9 @@ import {
 } from '@nestjs/common';
 import { HttpAdapterHost } from '@nestjs/core';
 
-import { MARKET } from './http/tokens';
-import type { Market } from './market/market';
-import { createSocketHub } from './socket/socket-hub';
+import type { Market } from '../market/market';
+import { MARKET } from '../market/market.module';
+import { createSocketHub } from './socket-hub';
 
 /** Puts the socket hub on Nest's HTTP server: upgrades to `/socket` go to it. */
 @Injectable()

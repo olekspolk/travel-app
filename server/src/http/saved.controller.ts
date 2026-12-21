@@ -14,8 +14,8 @@ import { CurrencySchema } from '@travel-app/contract';
 import type { Response } from 'express';
 
 import type { Market } from '../market/market';
+import { MARKET } from '../market/market.module';
 import { invalid, notFound } from './replies';
-import { MARKET } from './tokens';
 
 @Controller('api/saved')
 export class SavedController {

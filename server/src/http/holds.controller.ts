@@ -16,8 +16,8 @@ import type { Response } from 'express';
 
 import type { HoldResult } from '../market/holds';
 import type { Market } from '../market/market';
+import { MARKET } from '../market/market.module';
 import { failed, fieldOf, invalid, notFound } from './replies';
-import { MARKET } from './tokens';
 
 function replyTo(response: Response, result: HoldResult) {
   switch (result.kind) {

@@ -2,8 +2,8 @@ import { Controller, Get, Inject, Query, Res } from '@nestjs/common';
 import type { Response } from 'express';
 
 import type { Market } from '../market/market';
+import { MARKET } from '../market/market.module';
 import { invalid } from './replies';
-import { MARKET } from './tokens';
 
 @Controller('api/airports')
 export class AirportsController {

@@ -11,7 +11,7 @@ The app needs a fare API with live prices, holds and saved flights. There is no 
 - The mock API lives in this repository, in `server/`, as its own npm workspace.
 - It runs on NestJS with the Express adapter: one controller per resource serves REST under `/api`.
 - The socket of ADR 2 is not a Nest gateway, whose adapters expect `{ event, data }` frames. A small hub on `ws` takes the upgrades to `/socket` on Nest's HTTP server.
-- All behaviour sits in one module, the market, behind a small interface. Controllers and the socket hub only translate HTTP and the ADR 2 protocol into its calls. The market is one Nest provider.
+- All behaviour sits in one module, the market, behind a small interface. Controllers and the socket hub only translate HTTP and the ADR 2 protocol into its calls. The market is one Nest provider in a module of its own, which the REST API's and the socket's modules import.
 - `tsx` runs the server and emits no decorator metadata, so every injection names its token with `@Inject`.
 - No database: offers are generated from the route and date, state lives in memory, and a restart starts clean.
 - `npm run server` starts it; `docker compose up mock-api` runs the same in a container.

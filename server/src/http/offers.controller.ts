@@ -3,8 +3,8 @@ import { CurrencySchema, SearchQuerySchema } from '@travel-app/contract';
 import type { Response } from 'express';
 
 import type { Market } from '../market/market';
+import { MARKET } from '../market/market.module';
 import { failed, fieldOf, invalid, notFound } from './replies';
-import { MARKET } from './tokens';
 
 @Controller('api/offers')
 export class OffersController {
