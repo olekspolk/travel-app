@@ -27,7 +27,7 @@ export function instantOf(date: string, time: string, timeZone: string): Date {
   return new Date(wallClock - offsetMinutes(new Date(first), timeZone) * 60_000);
 }
 
-/** ISO 8601 with the time zone's offset: 2027-01-15T18:25:00Z in Vancouver is 2027-01-15T10:25:00-08:00. */
+/** ISO 8601 with the time zone's offset: 2027-01-15T18:25:00Z in Vancouver is 2027-01-15T11:25:00-07:00. */
 export function localIso(instant: Date, timeZone: string): string {
   const offset = offsetMinutes(instant, timeZone);
   const wallClock = new Date(instant.getTime() + offset * 60_000).toISOString().slice(0, 19);

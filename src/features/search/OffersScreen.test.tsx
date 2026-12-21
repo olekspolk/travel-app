@@ -88,7 +88,7 @@ test('shows a nonstop offer with its times, duration, seats and price', async ()
 
   await screen.findByText('AC 115');
   const ac = card('AC 115');
-  for (const text of ['Air Canada', '8:00 a.m.', '10:25 a.m.', '5h 25m', 'Nonstop', '$389']) {
+  for (const text of ['Air Canada', '8:00 a.m.', '11:25 a.m.', '5h 25m', 'Nonstop', '$389']) {
     expect(ac.getByText(text)).toBeOnTheScreen();
   }
   expect(ac.getByText('4 seats left')).toHaveStyle({ color: PlatformColor('systemRed') });
@@ -101,7 +101,7 @@ test('shows the stops of an offer with a connection', async () => {
 
   await screen.findByText('F8 641');
   const f8 = card('F8 641');
-  for (const text of ['6:00 a.m.', '11:10 a.m.', '8h 10m', '1 stop · YYC']) {
+  for (const text of ['6:00 a.m.', '12:10 p.m.', '8h 10m', '1 stop · YYC']) {
     expect(f8.getByText(text)).toBeOnTheScreen();
   }
   expect(f8.getByText('6 seats left')).not.toHaveStyle({ color: PlatformColor('systemRed') });
@@ -113,7 +113,7 @@ test('marks a flight that lands the next day', async () => {
     ...pd2391,
     segments: pd2391.segments.map((each) => ({
       ...each,
-      arrival: { ...each.arrival, at: '2027-01-16T00:20:00-08:00' },
+      arrival: { ...each.arrival, at: '2027-01-16T00:20:00-07:00' },
     })),
   };
   answerSearches(() => HttpResponse.json({ ...torontoToVancouver, offers: [lateArrival] }));

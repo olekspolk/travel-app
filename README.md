@@ -15,7 +15,7 @@ Booking and payment are left out, and so are Android and iPad.
 
 ## Running it
 
-You need a Mac with Xcode and a simulator with iOS 26 or later, and Node 24 (see `.nvmrc`).
+You need a Mac with Xcode and a simulator with iOS 26 or later, and Node 24.24 or a later 24 (see `.nvmrc`): older ones have outdated winter time zones for western Canada.
 
 ```bash
 npm install

@@ -55,10 +55,10 @@ test('shows a segment with its airports, local times, duration and aircraft', as
 
   const segment = within(
     await screen.findByLabelText(
-      'Toronto YYZ, 8:00 a.m., to Vancouver YVR, 10:25 a.m., 5h 25m, Boeing 737 MAX 8',
+      'Toronto YYZ, 8:00 a.m., to Vancouver YVR, 11:25 a.m., 5h 25m, Boeing 737 MAX 8',
     ),
   );
-  for (const text of ['Toronto YYZ', '8:00 a.m.', 'Vancouver YVR', '10:25 a.m.']) {
+  for (const text of ['Toronto YYZ', '8:00 a.m.', 'Vancouver YVR', '11:25 a.m.']) {
     expect(segment.getByText(text)).toBeOnTheScreen();
   }
   expect(segment.getByText('5h 25m · Boeing 737 MAX 8')).toBeOnTheScreen();
@@ -70,11 +70,11 @@ test('shows the time on the ground between two segments', async () => {
   await open(f8641);
 
   expect(
-    await screen.findByLabelText(/^Toronto YYZ, 6:00 a\.m\., to Calgary YYC, 8:35 a\.m\., 4h 35m/),
+    await screen.findByLabelText(/^Toronto YYZ, 6:00 a\.m\., to Calgary YYC, 9:35 a\.m\., 4h 35m/),
   ).toBeOnTheScreen();
   expect(screen.getByText('1h 25m in Calgary')).toBeOnTheScreen();
   expect(
-    screen.getByLabelText(/^Calgary YYC, 10:00 a\.m\., to Vancouver YVR, 11:10 a\.m\., 2h 10m/),
+    screen.getByLabelText(/^Calgary YYC, 11:00 a\.m\., to Vancouver YVR, 12:10 p\.m\., 2h 10m/),
   ).toBeOnTheScreen();
 });
 

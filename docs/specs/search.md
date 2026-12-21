@@ -57,13 +57,13 @@ YYZ → YVR on 2027-01-15, 1 adult, Economy, CAD, as the mock API serves it.
 | —                                     | the traveller searches                                | the offers order Best: WS 701 $342, AC 115 $389, PD 2391 $418, F8 641 $219                                 |
 | —                                     | the traveller picks Cheapest                          | F8 641 $219, WS 701 $342, AC 115 $389, PD 2391 $418                                                        |
 | —                                     | the traveller picks Fastest                           | PD 2391 5h 15m, AC 115 5h 25m, WS 701 5h 25m, F8 641 8h 10m                                                |
-| —                                     | the offers load                                       | AC 115: 8:00 a.m. YYZ → 10:25 a.m. YVR, 5h 25m, Nonstop, "4 seats left" highlighted, $389, no price change |
-| —                                     | the offers load                                       | F8 641: 6:00 a.m. → 11:10 a.m., 8h 10m, "1 stop · YYC", "6 seats left"                                     |
+| —                                     | the offers load                                       | AC 115: 8:00 a.m. YYZ → 11:25 a.m. YVR, 5h 25m, Nonstop, "4 seats left" highlighted, $389, no price change |
+| —                                     | the offers load                                       | F8 641: 6:00 a.m. → 12:10 p.m., 8h 10m, "1 stop · YYC", "6 seats left"                                     |
 | —                                     | the offers load                                       | PD 2391 "9+ seats"                                                                                         |
 | AC 115 loaded at 38900 CAD, version 0 | the market sends AC 115 at 37700 CAD, version 1       | $377, price change "↓ $12"                                                                                 |
 | AC 115 shown at version 2, 40100 CAD  | a message with version 1 arrives                      | still $401, price change "↑ $12"                                                                           |
 | AC 115 at 4 seats                     | the market sends seats left 0, sold-out               | "Sold out"                                                                                                 |
-| the device's first language is French | the offers load                                       | AC 115: 8 h 00 → 10 h 25, 5 h 25, Direct, 4 places restantes, 389 $                                        |
+| the device's first language is French | the offers load                                       | AC 115: 8 h 00 → 11 h 25, 5 h 25, Direct, 4 places restantes, 389 $                                        |
 | the mock API answers 503              | the traveller searches                                | "Couldn't load flights", Try again                                                                         |
 | —                                     | a link without `date` opens                           | "This search link isn't complete", no request                                                              |
 

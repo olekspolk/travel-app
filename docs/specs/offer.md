@@ -58,9 +58,9 @@ AC 115 YYZ → YVR on 2027-01-15, 1 adult, Economy, CAD: Basic 38900, Standard 4
 
 | Given                                                   | When                                   | Then                                                                                |
 | ------------------------------------------------------- | -------------------------------------- | ----------------------------------------------------------------------------------- |
-| —                                                       | the screen opens                       | Toronto YYZ 8:00 a.m. → Vancouver YVR 10:25 a.m., 5h 25m, Boeing 737 MAX 8          |
+| —                                                       | the screen opens                       | Toronto YYZ 8:00 a.m. → Vancouver YVR 11:25 a.m., 5h 25m, Boeing 737 MAX 8          |
 | —                                                       | the screen opens                       | Basic $389, Standard $455 chosen, Flex $589, "4 seats left" highlighted, bar $455   |
-| F8 641, one stop                                        | the screen opens                       | YYZ 6:00 a.m. → YYC 8:35 a.m., "1h 25m in Calgary", YYC 10:00 a.m. → YVR 11:10 a.m. |
+| F8 641, one stop                                        | the screen opens                       | YYZ 6:00 a.m. → YYC 9:35 a.m., "1h 25m in Calgary", YYC 11:00 a.m. → YVR 12:10 p.m. |
 | Standard chosen                                         | the market sends Standard at 46800     | $468, "Standard went up by $13"                                                     |
 | Standard chosen, $468 shown                             | the market sends Standard at 45500     | $455, no banner                                                                     |
 | seats left 1, 2 adults                                  | —                                      | "Not enough seats", the button is disabled                                          |
@@ -73,7 +73,7 @@ AC 115 YYZ → YVR on 2027-01-15, 1 adult, Economy, CAD: Basic 38900, Standard 4
 | AC 115 Standard is held                                 | the app restarts and opens AC 115      | $455 held, the time left                                                            |
 | the hold is active                                      | 20 minutes pass                        | "Your hold ended", the current price, the fare can be held                          |
 | the hold is active                                      | the traveller releases it and confirms | back on AC 115, "Hold for 20 min"                                                   |
-| the device's first language is French                   | the screen opens                       | Standard 455 $, 8 h 00 → 10 h 25, 4 places restantes                                |
+| the device's first language is French                   | the screen opens                       | Standard 455 $, 8 h 00 → 11 h 25, 4 places restantes                                |
 
 ## Out of scope
 

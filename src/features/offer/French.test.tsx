@@ -20,7 +20,7 @@ test('shows the offer in French', async () => {
   await renderRouter('./src/app', { initialUrl: linkTo(ac115) });
 
   await screen.findByText('AC 115');
-  for (const text of ['8 h 00', '10 h 25', '4 places restantes', 'Tarif']) {
+  for (const text of ['8 h 00', '11 h 25', '4 places restantes', 'Tarif']) {
     expect(screen.getByText(text)).toBeOnTheScreen();
   }
   const bar = holdBar();

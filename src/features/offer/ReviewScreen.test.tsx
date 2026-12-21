@@ -61,7 +61,7 @@ test('sums up the trip, the held price and the time left', async () => {
 
   for (const text of [
     'Fri, Jan 15 · 1 adult · Economy',
-    '8:00 a.m. YYZ → 10:25 a.m. YVR',
+    '8:00 a.m. YYZ → 11:25 a.m. YVR',
     'Air Canada AC 115 · Standard',
     'Total (CAD)',
     '$455',

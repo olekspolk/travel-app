@@ -60,15 +60,15 @@ function offer(
 export const f8641 = offer(
   { code: 'F8', name: 'Flair Airlines' },
   [
-    segment('F8 641', [toronto, '06:00:00-05:00'], [calgary, '08:35:00-07:00']),
-    segment('F8 643', [calgary, '10:00:00-07:00'], [vancouver, '11:10:00-08:00']),
+    segment('F8 641', [toronto, '06:00:00-05:00'], [calgary, '09:35:00-06:00']),
+    segment('F8 643', [calgary, '11:00:00-06:00'], [vancouver, '12:10:00-07:00']),
   ],
   { duration: 490, basic: 21900, seats: 6 },
 );
 
 export const pd2391 = offer(
   { code: 'PD', name: 'Porter Airlines' },
-  [segment('PD 2391', [toronto, '07:15:00-05:00'], [vancouver, '09:30:00-08:00'])],
+  [segment('PD 2391', [toronto, '07:15:00-05:00'], [vancouver, '10:30:00-07:00'])],
   { duration: 315, basic: 41800, seats: 12 },
 );
 
@@ -78,7 +78,7 @@ export const ac115 = offer(
     segment(
       'AC 115',
       [toronto, '08:00:00-05:00'],
-      [vancouver, '10:25:00-08:00', 'Boeing 737 MAX 8'],
+      [vancouver, '11:25:00-07:00', 'Boeing 737 MAX 8'],
     ),
   ],
   { duration: 325, basic: 38900, seats: 4 },
@@ -93,7 +93,7 @@ export const ac115At = (basic: number, version: number): Offer => ({
 
 export const ws701 = offer(
   { code: 'WS', name: 'WestJet' },
-  [segment('WS 701', [toronto, '10:30:00-05:00'], [vancouver, '12:55:00-08:00'])],
+  [segment('WS 701', [toronto, '10:30:00-05:00'], [vancouver, '13:55:00-07:00'])],
   { duration: 325, basic: 34200, seats: 15 },
 );
 

@@ -1,5 +1,5 @@
 # Built from the repository root: docker compose up mock-api
-FROM node:24-alpine
+FROM node:24.24-alpine
 WORKDIR /repo
 
 COPY package.json package-lock.json ./

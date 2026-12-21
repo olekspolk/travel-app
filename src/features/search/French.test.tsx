@@ -32,7 +32,7 @@ test('shows the offers in French', async () => {
   const ac = card('AC 115');
   for (const text of [
     '8 h 00',
-    '10 h 25',
+    '11 h 25',
     '5 h 25',
     'Direct',
     '4 places restantes',

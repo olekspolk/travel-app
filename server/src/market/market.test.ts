@@ -151,7 +151,7 @@ describe('search', () => {
         to: 'YVR',
         toCity: 'Vancouver',
         departure: { at: '2027-01-15T08:00:00-05:00', timeZone: 'America/Toronto' },
-        arrival: { at: '2027-01-15T10:25:00-08:00', timeZone: 'America/Vancouver' },
+        arrival: { at: '2027-01-15T11:25:00-07:00', timeZone: 'America/Vancouver' },
         aircraft: 'Boeing 737 MAX 8',
       },
     ]);
@@ -162,8 +162,8 @@ describe('search', () => {
     const offer = offerOf(torontoToVancouver, 'F8 641');
 
     expect(offer.segments.map((segment) => [segment.departure.at, segment.arrival.at])).toEqual([
-      ['2027-01-15T06:00:00-05:00', '2027-01-15T08:35:00-07:00'],
-      ['2027-01-15T10:00:00-07:00', '2027-01-15T11:10:00-08:00'],
+      ['2027-01-15T06:00:00-05:00', '2027-01-15T09:35:00-06:00'],
+      ['2027-01-15T11:00:00-06:00', '2027-01-15T12:10:00-07:00'],
     ]);
     expect(offer.stops).toBe(1);
     expect(offer.durationMinutes).toBe(490);

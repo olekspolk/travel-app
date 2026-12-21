@@ -39,7 +39,7 @@ export function useFlightTexts() {
     clockTime,
     /** "2:32 p.m.", on this device's clock, of milliseconds since the epoch. */
     deviceTime: (instant: number) => formatDeviceTime(instant, locale),
-    /** "10:25 a.m.", or "12:20 a.m. +1" for a flight that lands the next day. */
+    /** "11:25 a.m.", or "12:20 a.m. +1" for a flight that lands the next day. */
     arrivalTime(departure: string, arrival: string): string {
       const time = clockTime(arrival);
       const days = daysLater(departure, arrival);
