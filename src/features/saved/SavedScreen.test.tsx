@@ -9,7 +9,7 @@ import { PlatformColor } from 'react-native';
 import { ac115, ws701 } from '@/test/offers';
 import { unavailable } from '@/test/server';
 
-import { answerSaved, flightNumbersShown, row, savedAt, serveSaved } from './test-saved';
+import { answerSaved, flightNumbersShown, row, savedAt, serveSaved } from './test/saved-flights';
 
 const openSaved = () => renderRouter('./src/app', { initialUrl: '/saved' });
 

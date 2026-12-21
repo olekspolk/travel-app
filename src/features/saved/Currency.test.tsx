@@ -13,7 +13,7 @@ import { ac115, ac115InUsd } from '@/test/offers';
 import { torontoToVancouverLink } from '@/test/searches';
 import { pickUsDollars } from '@/test/settings';
 
-import { fakeSavedApi } from './fake-saved-api';
+import { fakeSavedApi } from './test/fake-saved-api';
 import {
   answerSaved,
   emptyHeart,
@@ -23,7 +23,7 @@ import {
   readyHeart,
   row,
   savedAt,
-} from './test-saved';
+} from './test/saved-flights';
 
 const inUsd = savedAt(ac115InUsd, 29273);
 

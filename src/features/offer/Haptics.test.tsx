@@ -8,7 +8,7 @@ import { Settings } from 'react-native';
 
 import { unavailable } from '@/test/server';
 
-import { answerHolding, makeHold, open, pressHold, serveOffer } from './test-offer';
+import { answerHolding, makeHold, open, pressHold, serveOffer } from './test/offer-screen';
 
 // The Taptic Engine is a native module's.
 jest.mock('expo-haptics', () => ({

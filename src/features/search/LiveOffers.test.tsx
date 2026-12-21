@@ -12,7 +12,7 @@ import { unavailable } from '@/test/server';
 
 import { channelOf } from '@travel-app/contract';
 
-import { card, flightNumbersShown } from './test-offers';
+import { card, flightNumbersShown } from './test/offer-cards';
 
 const channel = channelOf.search(torontoToVancouver.searchId);
 

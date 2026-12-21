@@ -7,7 +7,7 @@ import { config } from '@/config';
 import { answerSearches, torontoToVancouver } from '@/test/searches';
 import { server, unavailable } from '@/test/server';
 
-import { savedAt } from './test-saved';
+import { savedAt } from './saved-flights';
 
 /** Answers a search and each offer of it opened on its own, held by nobody. */
 function serveOffers(...offers: Offer[]) {

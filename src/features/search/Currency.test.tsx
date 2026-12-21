@@ -10,7 +10,7 @@ import { ac115At, ac115InUsd } from '@/test/offers';
 import { answerSearches, torontoToVancouver, torontoToVancouverLink } from '@/test/searches';
 import { pickUsDollars } from '@/test/settings';
 
-import { card } from './test-offers';
+import { card } from './test/offer-cards';
 
 const usdSearchId = 'YYZ-YVR.2027-01-15.1.economy.USD';
 const inUsd = { searchId: usdSearchId, offers: [ac115InUsd] };

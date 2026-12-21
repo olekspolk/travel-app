@@ -16,7 +16,7 @@ import {
   open,
   pressHold,
   serveOffer,
-} from './test-offer';
+} from './test/offer-screen';
 
 /** AC 115 as it is in the currency each request asks for. */
 const serveInBoth = () =>

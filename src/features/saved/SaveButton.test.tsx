@@ -9,7 +9,7 @@ import { fakeSocketServer } from '@/test/fake-socket-server';
 import { ac115, ws701 } from '@/test/offers';
 import { torontoToVancouverLink } from '@/test/searches';
 
-import { fakeSavedApi } from './fake-saved-api';
+import { fakeSavedApi } from './test/fake-saved-api';
 import {
   emptyHeart,
   filledHeart,
@@ -18,7 +18,7 @@ import {
   readyHeart,
   row,
   savedAt,
-} from './test-saved';
+} from './test/saved-flights';
 
 const open = (initialUrl: string) => renderRouter('./src/app', { initialUrl });
 

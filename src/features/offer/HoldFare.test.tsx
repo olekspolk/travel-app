@@ -24,7 +24,7 @@ import {
   pressHold,
   serveHold,
   serveOffer,
-} from './test-offer';
+} from './test/offer-screen';
 
 const button = (name: string) => holdBar().getByRole('button', { name });
 const pickFare = (name: RegExp) => userEvent.press(screen.getByRole('radio', { name }));

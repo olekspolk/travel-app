@@ -17,7 +17,7 @@ import {
   passInBackground,
   serveHold,
   serveOffer,
-} from './test-offer';
+} from './test/offer-screen';
 
 const SECOND = 1_000;
 

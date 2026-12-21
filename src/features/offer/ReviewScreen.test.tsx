@@ -24,7 +24,7 @@ import {
   press,
   serveHold,
   serveOffer,
-} from './test-offer';
+} from './test/offer-screen';
 
 const linkToHold = '/search/holds/h1';
 

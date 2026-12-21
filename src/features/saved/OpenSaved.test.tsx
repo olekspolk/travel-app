@@ -9,8 +9,8 @@ import { pressNativeButton } from '@/test/native-controls';
 import { ac115 } from '@/test/offers';
 import { server } from '@/test/server';
 
-import { fakeSavedApi } from './fake-saved-api';
-import { answerSaved, savedAt } from './test-saved';
+import { fakeSavedApi } from './test/fake-saved-api';
+import { answerSaved, savedAt } from './test/saved-flights';
 
 const offerLink = `/saved/offers/${ac115.id}`;
 const open = (initialUrl: string) => renderRouter('./src/app', { initialUrl });

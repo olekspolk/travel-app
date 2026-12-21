@@ -13,8 +13,8 @@ import { switchNativeToggle } from '@/test/native-controls';
 import { ac115, ac115At, ws701 } from '@/test/offers';
 import { torontoToVancouverLink } from '@/test/searches';
 
-import { fakeSavedApi } from './fake-saved-api';
-import { emptyHeart, filledHeart, readyHeart, savedAt, serveSaved } from './test-saved';
+import { fakeSavedApi } from './test/fake-saved-api';
+import { emptyHeart, filledHeart, readyHeart, savedAt, serveSaved } from './test/saved-flights';
 
 const channel = channelOf.saved('CAD');
 

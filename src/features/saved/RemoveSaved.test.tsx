@@ -9,8 +9,8 @@ import { pressNativeButton } from '@/test/native-controls';
 import { ac115, pd2391, ws701 } from '@/test/offers';
 import type { Offer } from '@travel-app/contract';
 
-import { fakeSavedApi } from './fake-saved-api';
-import { flightNumbersShown, row, savedAt } from './test-saved';
+import { fakeSavedApi } from './test/fake-saved-api';
+import { flightNumbersShown, row, savedAt } from './test/saved-flights';
 
 const swipeAway = (offer: Offer) => pressNativeButton(`remove ${offer.id}`);
 const undo = () => screen.getByRole('button', { name: 'Undo' });

@@ -10,7 +10,7 @@ import { ac115, f8641 } from '@/test/offers';
 import { answerSearches, torontoToVancouver, torontoToVancouverLink } from '@/test/searches';
 import { unavailable } from '@/test/server';
 
-import { holdBar, answerOffer, linkTo, serveOffer } from './test-offer';
+import { holdBar, answerOffer, linkTo, serveOffer } from './test/offer-screen';
 
 const open = (offer = ac115) => renderRouter('./src/app', { initialUrl: linkTo(offer) });
 

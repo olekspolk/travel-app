@@ -4,7 +4,7 @@ import { renderRouter, screen } from 'expo-router/testing-library';
 
 import { ac115 } from '@/test/offers';
 
-import { holdBar, holdOfAc115, linkTo, serveHold, serveOffer } from './test-offer';
+import { holdBar, holdOfAc115, linkTo, serveHold, serveOffer } from './test/offer-screen';
 
 // The device's languages come from a native module: here, French first.
 jest.mock('expo-localization', () => ({

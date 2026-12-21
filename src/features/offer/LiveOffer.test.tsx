@@ -8,7 +8,7 @@ import { ac115, ac115At } from '@/test/offers';
 
 import { channelOf, type Offer } from '@travel-app/contract';
 
-import { holdBar, linkTo, serveOffer } from './test-offer';
+import { holdBar, linkTo, serveOffer } from './test/offer-screen';
 
 const channel = channelOf.offer(ac115.id, 'CAD');
 

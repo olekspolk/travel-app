@@ -22,7 +22,7 @@ import {
   pressHold,
   serveHold,
   serveOffer,
-} from './test-offer';
+} from './test/offer-screen';
 
 const reminder = {
   title: 'Hold ends in 5 min',

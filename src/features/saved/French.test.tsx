@@ -8,8 +8,8 @@ import { fakeSocketServer } from '@/test/fake-socket-server';
 import { pressNativeButton } from '@/test/native-controls';
 import { ac115, ac115At } from '@/test/offers';
 
-import { fakeSavedApi } from './fake-saved-api';
-import { savedAt, serveSaved } from './test-saved';
+import { fakeSavedApi } from './test/fake-saved-api';
+import { savedAt, serveSaved } from './test/saved-flights';
 
 // The device's languages come from a native module: here, French first.
 jest.mock('expo-localization', () => ({

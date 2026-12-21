@@ -11,7 +11,7 @@ import { ac115, f8641, pd2391 } from '@/test/offers';
 import { answerSearches, torontoToVancouver, torontoToVancouverLink } from '@/test/searches';
 import { unavailable } from '@/test/server';
 
-import { card, flightNumbersShown } from './test-offers';
+import { card, flightNumbersShown } from './test/offer-cards';
 
 test('searches what the link asks for, in CAD', async () => {
   const searchesSent = answerSearches();

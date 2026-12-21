@@ -9,7 +9,7 @@ import { fakeSocketServer } from '@/test/fake-socket-server';
 import { ac115, ac115At, ws701 } from '@/test/offers';
 import { unavailable } from '@/test/server';
 
-import { answerSaved, flightNumbersShown, row, savedAt, serveSaved } from './test-saved';
+import { answerSaved, flightNumbersShown, row, savedAt, serveSaved } from './test/saved-flights';
 
 const channel = channelOf.saved('CAD');
 
