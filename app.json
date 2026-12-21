@@ -5,9 +5,9 @@
     "scheme": "travelapp",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "ios": {
+      "icon": "./assets/travel.icon",
       "supportsTablet": false,
       "bundleIdentifier": "com.example.travelapp",
       "deploymentTarget": "26"
