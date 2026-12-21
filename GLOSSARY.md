@@ -1,6 +1,6 @@
-# Contrail
+# Travel app
 
-Contrail finds one-way flights for a date, keeps their prices live and lets the traveller hold a fare before booking.
+The app finds one-way flights for a date, keeps their prices live and lets the traveller hold a fare before booking.
 
 ## Language
 

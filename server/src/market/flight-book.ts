@@ -4,7 +4,7 @@ import {
   type Currency,
   type Offer,
   type SearchQuery,
-} from '@contrail/contract';
+} from '@travel-app/contract';
 
 import { offerIdOf, offerOf, searchOfOfferId, type FlightState } from './offers';
 import { scheduleOf, type ScheduledFlight } from './schedules';

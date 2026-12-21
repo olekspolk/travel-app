@@ -1,4 +1,4 @@
-import type { Segment } from '@contrail/contract';
+import type { Segment } from '@travel-app/contract';
 import { Fragment } from 'react';
 import { useTranslation } from 'react-i18next';
 import { PlatformColor, StyleSheet, Text, View } from 'react-native';

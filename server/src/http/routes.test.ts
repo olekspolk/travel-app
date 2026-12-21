@@ -1,6 +1,8 @@
 // The REST API as clients see it, from docs/specs/mock-api.md: status codes, validation and
 // bodies that match the contract, over HTTP on a random port.
 
+import type { INestApplication } from '@nestjs/common';
+import { Test } from '@nestjs/testing';
 import {
   AirportSchema,
   ApiErrorSchema,
@@ -8,9 +10,7 @@ import {
   OfferSchema,
   SavedFlightSchema,
   SearchSchema,
-} from '@contrail/contract';
-import type { INestApplication } from '@nestjs/common';
-import { Test } from '@nestjs/testing';
+} from '@travel-app/contract';
 import { z } from 'zod';
 
 import { ApiModule } from './api.module';

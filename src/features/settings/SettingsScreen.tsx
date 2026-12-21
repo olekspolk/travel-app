@@ -1,6 +1,6 @@
-import { CurrencySchema } from '@contrail/contract';
 import { Form, Host, Section, Text } from '@expo/ui/swift-ui';
 import { scrollContentBackground } from '@expo/ui/swift-ui/modifiers';
+import { CurrencySchema } from '@travel-app/contract';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet } from 'react-native';
 

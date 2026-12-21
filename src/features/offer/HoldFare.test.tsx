@@ -10,7 +10,7 @@ import { fakeSocketServer } from '@/test/fake-socket-server';
 import { ac115, ac115At } from '@/test/offers';
 import { server, unavailable } from '@/test/server';
 
-import { channelOf } from '@contrail/contract';
+import { channelOf } from '@travel-app/contract';
 
 import {
   holdBar,

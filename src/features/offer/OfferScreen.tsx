@@ -1,4 +1,4 @@
-import type { Fare, Offer } from '@contrail/contract';
+import type { Fare, Offer } from '@travel-app/contract';
 import { Stack } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { PlatformColor, ScrollView, StyleSheet, Text, View } from 'react-native';

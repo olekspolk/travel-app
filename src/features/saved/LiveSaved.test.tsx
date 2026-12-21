@@ -1,6 +1,6 @@
 // The Saved tab kept live by the market (docs/specs/saved.md, rule 9).
 
-import { channelOf } from '@contrail/contract';
+import { channelOf } from '@travel-app/contract';
 import { router } from 'expo-router';
 import { act, renderRouter, screen, waitFor } from 'expo-router/testing-library';
 import { HttpResponse } from 'msw';

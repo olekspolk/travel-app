@@ -1,6 +1,5 @@
 import { setTimeout as delay } from 'node:timers/promises';
 
-import type { ApiError } from '@contrail/contract';
 import {
   Inject,
   Injectable,
@@ -8,6 +7,7 @@ import {
   type ExecutionContext,
   type NestInterceptor,
 } from '@nestjs/common';
+import type { ApiError } from '@travel-app/contract';
 import type { Response } from 'express';
 import { of } from 'rxjs';
 import { z } from 'zod';

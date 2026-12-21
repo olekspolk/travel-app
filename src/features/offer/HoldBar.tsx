@@ -1,4 +1,4 @@
-import type { FareId, Offer } from '@contrail/contract';
+import type { FareId, Offer } from '@travel-app/contract';
 import { GlassView } from 'expo-glass-effect';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';

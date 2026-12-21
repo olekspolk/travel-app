@@ -1,5 +1,5 @@
-import { CurrencySchema, SearchQuerySchema } from '@contrail/contract';
 import { Controller, Get, Inject, Param, Query, Res } from '@nestjs/common';
+import { CurrencySchema, SearchQuerySchema } from '@travel-app/contract';
 import type { Response } from 'express';
 
 import type { Market } from '../market/market';

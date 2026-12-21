@@ -1,4 +1,3 @@
-import { HoldRequestSchema } from '@contrail/contract';
 import {
   Body,
   Controller,
@@ -12,6 +11,7 @@ import {
   Query,
   Res,
 } from '@nestjs/common';
+import { HoldRequestSchema } from '@travel-app/contract';
 import type { Response } from 'express';
 
 import type { HoldResult } from '../market/holds';

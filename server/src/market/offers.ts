@@ -5,7 +5,7 @@ import {
   type Offer,
   type SearchQuery,
   type Segment,
-} from '@contrail/contract';
+} from '@travel-app/contract';
 
 import { airportByCode } from './airports';
 import { faresOf } from './pricing';

@@ -1,4 +1,4 @@
-import { OfferSchema, type SavedFlight } from '@contrail/contract';
+import { OfferSchema, type SavedFlight } from '@travel-app/contract';
 
 import { newerOffer, newestOf } from '@/shared';
 

@@ -1,4 +1,3 @@
-import type { SavedFlight } from '@contrail/contract';
 import { Button, RNHostView, SwipeActions } from '@expo/ui/swift-ui';
 import {
   accessibilityAddTraits,
@@ -8,6 +7,7 @@ import {
   listRowInsets,
   listRowSeparator,
 } from '@expo/ui/swift-ui/modifiers';
+import type { SavedFlight } from '@travel-app/contract';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { PlatformColor, StyleSheet, Text, useWindowDimensions, View } from 'react-native';

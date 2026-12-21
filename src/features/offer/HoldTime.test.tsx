@@ -8,7 +8,7 @@ import { fakeSocketServer } from '@/test/fake-socket-server';
 import { ac115, ac115At } from '@/test/offers';
 import { server } from '@/test/server';
 
-import { channelOf, type Hold } from '@contrail/contract';
+import { channelOf, type Hold } from '@travel-app/contract';
 
 import {
   holdBar,

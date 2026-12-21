@@ -1,4 +1,3 @@
-import { CurrencySchema } from '@contrail/contract';
 import {
   Controller,
   Delete,
@@ -11,6 +10,7 @@ import {
   Query,
   Res,
 } from '@nestjs/common';
+import { CurrencySchema } from '@travel-app/contract';
 import type { Response } from 'express';
 
 import type { Market } from '../market/market';

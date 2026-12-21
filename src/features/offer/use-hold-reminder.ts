@@ -1,4 +1,4 @@
-import type { Offer } from '@contrail/contract';
+import type { Offer } from '@travel-app/contract';
 import { useTranslation } from 'react-i18next';
 
 import { askToNotify, notify, takeBack, takeBackAllSet } from '@/notifications';

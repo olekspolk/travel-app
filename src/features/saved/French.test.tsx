@@ -1,6 +1,6 @@
 // The Saved tab and the tab bar when the device's first language is French (docs/specs/saved.md, rule 15).
 
-import { channelOf } from '@contrail/contract';
+import { channelOf } from '@travel-app/contract';
 import { act, renderRouter, screen, waitFor } from 'expo-router/testing-library';
 
 import { phone } from '@/test/fake-notifications';

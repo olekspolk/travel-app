@@ -1,4 +1,4 @@
-import type { Cabin, Offer, Price } from '@contrail/contract';
+import type { Cabin, Offer, Price } from '@travel-app/contract';
 import { useTranslation } from 'react-i18next';
 
 import { useLocale } from '@/i18n';

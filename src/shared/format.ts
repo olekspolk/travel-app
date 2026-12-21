@@ -1,4 +1,4 @@
-import type { Price } from '@contrail/contract';
+import type { Price } from '@travel-app/contract';
 
 import type { Locale } from '@/i18n';
 

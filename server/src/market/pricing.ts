@@ -5,7 +5,7 @@ import {
   type Fare,
   type FareId,
   type Price,
-} from '@contrail/contract';
+} from '@travel-app/contract';
 
 /** What Standard and Flex cost on top of Basic, per adult, in CAD cents. */
 const FARE_EXTRA: Record<FareId, number> = { basic: 0, standard: 6600, flex: 20000 };

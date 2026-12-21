@@ -1,5 +1,5 @@
-import { CurrencySchema, type Currency } from '@contrail/contract';
 import { createSlice, type Dispatch, type PayloadAction } from '@reduxjs/toolkit';
+import { CurrencySchema, type Currency } from '@travel-app/contract';
 import { getLocales } from 'expo-localization';
 import { Settings } from 'react-native';
 

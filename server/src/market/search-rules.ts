@@ -1,4 +1,4 @@
-import { PUBLISHED_DAYS, type SearchQuery } from '@contrail/contract';
+import { PUBLISHED_DAYS, type SearchQuery } from '@travel-app/contract';
 
 import { airportByCode } from './airports';
 import { localDate } from './zoned-time';

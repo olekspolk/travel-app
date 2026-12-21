@@ -6,7 +6,7 @@ import {
   type HoldRequest,
   type Offer,
   type Price,
-} from '@contrail/contract';
+} from '@travel-app/contract';
 
 import { contractAnswer, newerOffer } from '@/shared';
 import { api, streamUpdates } from '@/store';

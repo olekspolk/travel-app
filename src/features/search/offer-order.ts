@@ -1,4 +1,4 @@
-import type { Offer } from '@contrail/contract';
+import type { Offer } from '@travel-app/contract';
 
 import { endsOf } from '@/shared';
 

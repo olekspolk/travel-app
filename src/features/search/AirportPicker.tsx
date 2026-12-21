@@ -1,4 +1,4 @@
-import type { Airport } from '@contrail/contract';
+import type { Airport } from '@travel-app/contract';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {

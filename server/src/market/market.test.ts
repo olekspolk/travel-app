@@ -1,6 +1,6 @@
 // The market's behaviour, from docs/specs/mock-api.md. Each todo becomes a test, then code, one at a time.
 
-import { HoldSchema, OfferSchema, type FareId, type SearchQuery } from '@contrail/contract';
+import { HoldSchema, OfferSchema, type FareId, type SearchQuery } from '@travel-app/contract';
 
 import { createMarket, type Market } from './market';
 

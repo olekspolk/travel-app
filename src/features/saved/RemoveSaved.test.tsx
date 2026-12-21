@@ -5,9 +5,9 @@ import { router } from 'expo-router';
 import { act, renderRouter, screen, waitFor } from 'expo-router/testing-library';
 import { Alert } from 'react-native';
 
-import type { Offer } from '@contrail/contract';
 import { pressNativeButton } from '@/test/native-controls';
 import { ac115, pd2391, ws701 } from '@/test/offers';
+import type { Offer } from '@travel-app/contract';
 
 import { fakeSavedApi } from './fake-saved-api';
 import { flightNumbersShown, row, savedAt } from './test-saved';

@@ -1,7 +1,7 @@
 // Toronto to Vancouver on 2027-01-15, 1 adult, economy, CAD, as the mock API serves it
 // (docs/specs/mock-api.md, Examples). Tests spread an offer to change a copy.
 
-import type { Offer, Segment } from '@contrail/contract';
+import type { Offer, Segment } from '@travel-app/contract';
 
 type Airport = { code: string; city: string; timeZone: string };
 const toronto = { code: 'YYZ', city: 'Toronto', timeZone: 'America/Toronto' };

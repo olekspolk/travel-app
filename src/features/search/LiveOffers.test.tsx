@@ -10,7 +10,7 @@ import { ac115, ac115At } from '@/test/offers';
 import { answerSearches, torontoToVancouver, torontoToVancouverLink } from '@/test/searches';
 import { unavailable } from '@/test/server';
 
-import { channelOf } from '@contrail/contract';
+import { channelOf } from '@travel-app/contract';
 
 import { card, flightNumbersShown } from './test-offers';
 

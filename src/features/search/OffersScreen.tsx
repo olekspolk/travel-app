@@ -1,4 +1,4 @@
-import type { SearchQuery } from '@contrail/contract';
+import type { SearchQuery } from '@travel-app/contract';
 import { Stack } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';

@@ -8,7 +8,7 @@ import {
   type Offer,
   type Price,
   type SearchQuery,
-} from '@contrail/contract';
+} from '@travel-app/contract';
 
 import { contractAnswer, newerOffer, newestOf } from '@/shared';
 import { api, streamUpdates } from '@/store';

@@ -1,6 +1,12 @@
 import { randomUUID } from 'node:crypto';
 
-import { channelOf, type Fare, type Hold, type HoldRequest, type Price } from '@contrail/contract';
+import {
+  channelOf,
+  type Fare,
+  type Hold,
+  type HoldRequest,
+  type Price,
+} from '@travel-app/contract';
 
 import type { FlightBook } from './flight-book';
 

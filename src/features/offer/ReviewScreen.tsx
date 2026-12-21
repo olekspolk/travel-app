@@ -1,5 +1,5 @@
-import type { Offer } from '@contrail/contract';
 import { skipToken } from '@reduxjs/toolkit/query';
+import type { Offer } from '@travel-app/contract';
 import { router, Stack, useNavigation } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';

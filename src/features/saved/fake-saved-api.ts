@@ -1,6 +1,6 @@
 // The mock API's saved flights (docs/specs/mock-api.md, rules 21–23), with the offers to save.
 
-import type { Offer, SavedFlight } from '@contrail/contract';
+import type { Offer, SavedFlight } from '@travel-app/contract';
 import { http, HttpResponse } from 'msw';
 
 import { config } from '@/config';

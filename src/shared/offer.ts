@@ -1,4 +1,4 @@
-import type { Offer, Segment } from '@contrail/contract';
+import type { Offer, Segment } from '@travel-app/contract';
 
 /** An offer's first and last segment; the contract gives every offer at least one. */
 export function endsOf(offer: Offer): { first: Segment; last: Segment } {

@@ -1,4 +1,4 @@
-import type { Fare, FareId } from '@contrail/contract';
+import type { Fare, FareId } from '@travel-app/contract';
 
 /** The fare with that id; the contract gives every offer all three. */
 export function fareOf(fares: Fare[], fareId: FareId): Fare {

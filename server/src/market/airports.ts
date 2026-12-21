@@ -1,4 +1,4 @@
-import type { Airport } from '@contrail/contract';
+import type { Airport } from '@travel-app/contract';
 
 const MAX_AIRPORTS = 10;
 

@@ -1,7 +1,7 @@
 // Saved flights as the mock API answers them (docs/specs/saved.md, Examples).
 
-import type { Offer, SavedFlight } from '@contrail/contract';
 import { screen, waitFor, within } from '@testing-library/react-native';
+import type { Offer, SavedFlight } from '@travel-app/contract';
 import { http, HttpResponse } from 'msw';
 
 import { config } from '@/config';

@@ -1,11 +1,11 @@
+import type { ThunkDispatch, UnknownAction } from '@reduxjs/toolkit';
 import {
   channelOf,
   SavedFlightSchema,
   type Currency,
   type Offer,
   type SavedFlight,
-} from '@contrail/contract';
-import type { ThunkDispatch, UnknownAction } from '@reduxjs/toolkit';
+} from '@travel-app/contract';
 
 import { contractAnswer, dataOf } from '@/shared';
 import { api, streamUpdates } from '@/store';

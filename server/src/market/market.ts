@@ -8,7 +8,7 @@ import {
   type SavedFlight,
   type Search,
   type SearchQuery,
-} from '@contrail/contract';
+} from '@travel-app/contract';
 
 import { findAirports } from './airports';
 import { createChannels, offerIdOfChannel } from './channels';

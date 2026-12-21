@@ -1,5 +1,5 @@
 {
-  "name": "@contrail/server",
+  "name": "@travel-app/server",
   "version": "1.0.0",
   "private": true,
   "description": "Mock fare API: REST and live updates on one port (docs/specs/mock-api.md).",
@@ -9,10 +9,10 @@
     "start": "tsx src/main.ts"
   },
   "dependencies": {
-    "@contrail/contract": "^1.0.0",
     "@nestjs/common": "^12.7.3",
     "@nestjs/core": "^12.7.3",
     "@nestjs/platform-express": "^12.7.3",
+    "@travel-app/contract": "^1.0.0",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.2",
     "ws": "^8.23.4",

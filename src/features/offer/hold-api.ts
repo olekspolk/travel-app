@@ -1,3 +1,9 @@
+import type {
+  FetchArgs,
+  FetchBaseQueryError,
+  FetchBaseQueryMeta,
+  QueryReturnValue,
+} from '@reduxjs/toolkit/query';
 import {
   ApiErrorSchema,
   channelOf,
@@ -5,13 +11,7 @@ import {
   type Hold,
   type HoldRequest,
   type Price,
-} from '@contrail/contract';
-import type {
-  FetchArgs,
-  FetchBaseQueryError,
-  FetchBaseQueryMeta,
-  QueryReturnValue,
-} from '@reduxjs/toolkit/query';
+} from '@travel-app/contract';
 
 import { contractAnswer, dataOf } from '@/shared';
 import { api, streamUpdates } from '@/store';

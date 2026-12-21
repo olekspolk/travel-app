@@ -1,4 +1,4 @@
-import type { Currency, SavedFlight } from '@contrail/contract';
+import type { Currency, SavedFlight } from '@travel-app/contract';
 
 import type { FlightBook } from './flight-book';
 import { inCurrency } from './pricing';

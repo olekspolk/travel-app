@@ -1,4 +1,4 @@
-import type { Airport, Cabin, SearchQuery } from '@contrail/contract';
+import type { Airport, Cabin, SearchQuery } from '@travel-app/contract';
 
 /** What the traveller has chosen so far. Dates are "YYYY-MM-DD" on the device's calendar. */
 export type SearchForm = {

@@ -1,7 +1,7 @@
 // The saved flights in the currency the traveller picks (docs/specs/settings.md, rules 7–8).
 
-import { channelOf } from '@contrail/contract';
 import { userEvent } from '@testing-library/react-native';
+import { channelOf } from '@travel-app/contract';
 import { router } from 'expo-router';
 import { act, renderRouter, screen, waitFor } from 'expo-router/testing-library';
 import { HttpResponse } from 'msw';

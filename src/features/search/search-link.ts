@@ -1,4 +1,4 @@
-import { SearchQuerySchema, type Currency, type SearchQuery } from '@contrail/contract';
+import { SearchQuerySchema, type Currency, type SearchQuery } from '@travel-app/contract';
 
 /** A link's params, as the router reads them. */
 export type LinkParams = Record<string, string | string[] | undefined>;

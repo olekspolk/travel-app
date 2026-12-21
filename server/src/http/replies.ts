@@ -1,4 +1,4 @@
-import type { ApiError } from '@contrail/contract';
+import type { ApiError } from '@travel-app/contract';
 import type { Response } from 'express';
 
 /** Sets the status of a failure and gives its body, for a handler to return. */

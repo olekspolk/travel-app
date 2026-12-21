@@ -1,12 +1,12 @@
+import { DatePicker, Host, Picker, Stepper, Text as NativeText } from '@expo/ui/swift-ui';
+import { environment, pickerStyle, tag } from '@expo/ui/swift-ui/modifiers';
 import {
   CabinSchema,
   MAX_ADULTS,
   PUBLISHED_DAYS,
   type Airport,
   type Cabin,
-} from '@contrail/contract';
-import { DatePicker, Host, Picker, Stepper, Text as NativeText } from '@expo/ui/swift-ui';
-import { environment, pickerStyle, tag } from '@expo/ui/swift-ui/modifiers';
+} from '@travel-app/contract';
 import { router } from 'expo-router';
 import { useReducer, useState } from 'react';
 import { useTranslation } from 'react-i18next';

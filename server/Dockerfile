@@ -5,10 +5,10 @@ WORKDIR /repo
 COPY package.json package-lock.json ./
 COPY contract/package.json contract/
 COPY server/package.json server/
-RUN npm ci -w @contrail/server -w @contrail/contract
+RUN npm ci -w @travel-app/server -w @travel-app/contract
 
 COPY contract contract
 COPY server server
 
 EXPOSE 3000
-CMD ["npm", "start", "-w", "@contrail/server"]
+CMD ["npm", "start", "-w", "@travel-app/server"]

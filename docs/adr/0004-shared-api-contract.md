@@ -9,7 +9,7 @@ The app and the mock API must agree on every request, response and socket messag
 ## Decision
 
 - npm workspaces: the app stays at the root, `contract/` and `server/` are workspaces.
-- `contract/` (`@contrail/contract`) holds the API's schemas, written with Zod, and exports each schema with the type inferred from it. It is written together with the server; the app imports it as it is.
+- `contract/` (`@travel-app/contract`) holds the API's schemas, written with Zod, and exports each schema with the type inferred from it. It is written together with the server; the app imports it as it is.
 - The server parses every request with these schemas and answers a 400 when one fails. Its tests parse every response with them.
 - The app parses every response and socket message with the same schemas, in `transformResponse` and in `apply`: they stay the type guards at the edge that AGENTS.md asks for.
 
@@ -20,5 +20,5 @@ The app and the mock API must agree on every request, response and socket messag
 
 ## Consequences
 
-- Metro has to resolve the `@contrail/contract` workspace; Expo's monorepo guide covers it.
+- Metro has to resolve the `@travel-app/contract` workspace; Expo's monorepo guide covers it.
 - Zod becomes a dependency of the app bundle.

@@ -1,7 +1,7 @@
 // AC 115 opened on its own, as the mock API answers it (docs/specs/offer.md, Examples).
 
-import type { Hold, Offer } from '@contrail/contract';
 import { userEvent, within } from '@testing-library/react-native';
+import type { Hold, Offer } from '@travel-app/contract';
 import { act, renderRouter, screen } from 'expo-router/testing-library';
 import { http, HttpResponse } from 'msw';
 import { Alert } from 'react-native';

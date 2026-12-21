@@ -1,6 +1,6 @@
-import type { FareId, HoldRequest, Offer } from '@contrail/contract';
 import { nanoid } from '@reduxjs/toolkit';
 import { skipToken } from '@reduxjs/toolkit/query';
+import type { FareId, HoldRequest, Offer } from '@travel-app/contract';
 import { useState } from 'react';
 
 import { useHaptics } from '@/shared';

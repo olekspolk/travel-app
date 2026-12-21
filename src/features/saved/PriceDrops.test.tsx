@@ -1,7 +1,7 @@
 // "Price dropped" notifications (docs/specs/settings.md, rules 11 and 13–16).
 
-import { channelOf } from '@contrail/contract';
 import { userEvent } from '@testing-library/react-native';
+import { channelOf } from '@travel-app/contract';
 import { router } from 'expo-router';
 import { act, renderRouter, screen, waitFor } from 'expo-router/testing-library';
 import { Settings } from 'react-native';

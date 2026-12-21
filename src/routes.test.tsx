@@ -1,8 +1,8 @@
 // The app shell from docs/specs/app-shell.md: which tab a start or a link opens. The tab bar and
 // the large titles are native views; the simulator shows how they look.
 
-import type { Offer } from '@contrail/contract';
 import { userEvent } from '@testing-library/react-native';
+import type { Offer } from '@travel-app/contract';
 import { renderRouter, screen } from 'expo-router/testing-library';
 import { http, HttpResponse } from 'msw';
 import { useColorScheme } from 'react-native';

@@ -1,5 +1,5 @@
-import type { Offer } from '@contrail/contract';
 import { Host, Image } from '@expo/ui/swift-ui';
+import type { Offer } from '@travel-app/contract';
 import { useTranslation } from 'react-i18next';
 import { Alert, PlatformColor, Pressable, StyleSheet } from 'react-native';
 

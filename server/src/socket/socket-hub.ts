@@ -1,7 +1,7 @@
 import type { IncomingMessage } from 'node:http';
 import type { Duplex } from 'node:stream';
 
-import { SocketRequestSchema, type SocketMessage, type SocketRequest } from '@contrail/contract';
+import { SocketRequestSchema, type SocketMessage, type SocketRequest } from '@travel-app/contract';
 import { WebSocketServer, type RawData, type WebSocket } from 'ws';
 
 import type { Market } from '../market/market';

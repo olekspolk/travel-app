@@ -1,6 +1,6 @@
 // The search from Toronto to Vancouver as the mock API answers it.
 
-import type { Search } from '@contrail/contract';
+import type { Search } from '@travel-app/contract';
 import { http, HttpResponse } from 'msw';
 
 import { config } from '@/config';

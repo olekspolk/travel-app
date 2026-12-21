@@ -3,7 +3,12 @@
 
 import { createServer, type Server } from 'node:http';
 
-import { HoldSchema, OfferSchema, SocketMessageSchema, type HoldRequest } from '@contrail/contract';
+import {
+  HoldSchema,
+  OfferSchema,
+  SocketMessageSchema,
+  type HoldRequest,
+} from '@travel-app/contract';
 import { WebSocket } from 'ws';
 
 import { createMarket, type Market } from '../market/market';

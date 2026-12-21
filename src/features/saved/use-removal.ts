@@ -1,4 +1,4 @@
-import type { SavedFlight } from '@contrail/contract';
+import type { SavedFlight } from '@travel-app/contract';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert } from 'react-native';

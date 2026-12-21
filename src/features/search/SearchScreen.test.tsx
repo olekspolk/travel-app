@@ -1,7 +1,7 @@
 // The search form and its airport picker (docs/specs/search.md, rules 1–10).
 
-import type { Airport } from '@contrail/contract';
 import { userEvent } from '@testing-library/react-native';
+import type { Airport } from '@travel-app/contract';
 import { router } from 'expo-router';
 import { act, renderRouter, screen } from 'expo-router/testing-library';
 import { http, HttpResponse } from 'msw';

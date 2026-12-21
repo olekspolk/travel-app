@@ -1,4 +1,4 @@
-import type { FareId, Price } from '@contrail/contract';
+import type { FareId, Price } from '@travel-app/contract';
 import { useTranslation } from 'react-i18next';
 import { PlatformColor, StyleSheet, Text } from 'react-native';
 

@@ -1,4 +1,3 @@
-import type { ApiError } from '@contrail/contract';
 import {
   BadRequestException,
   Catch,
@@ -7,6 +6,7 @@ import {
   type ArgumentsHost,
   type ExceptionFilter,
 } from '@nestjs/common';
+import type { ApiError } from '@travel-app/contract';
 import type { Response } from 'express';
 
 import { CHAOS, failsOnPurpose, unavailable, type Chaos } from './chaos';
